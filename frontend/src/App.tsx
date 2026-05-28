@@ -4,14 +4,38 @@ import Account from "./parts/Account";
 import Install from "./parts/Install";
 import Settings from "./parts/Settings";
 import { getClient } from "./lib/client";
+import { usePlatform } from "./PlatformContext";
+import { Trans } from "react-i18next";
 
 export const client = await getClient();
 await client.init();
 
 function App() {
+  const { platform } = usePlatform();
   return (
     <>
       <Header />
+      {platform === "web" && (
+        <div className="bg-yellow-100 text-yellow-800 p-4">
+          <Trans
+            i18nKey="next.web_warnings.official_banner"
+            components={{
+              strong: <strong />,
+              url: <span
+                onClick={() =>
+                  client.openUrl("https://iloader.app")
+                }
+                role="link"
+                className="underline cursor-pointer"
+              />
+            }}
+            values={{
+              address:
+                "iloader.app"
+            }}
+          />
+        </div>
+      )}
       <main className="flex gap-5 m-2 mt-3 flex-wrap">
         <Account />
         <Devices />

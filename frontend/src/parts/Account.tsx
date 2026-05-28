@@ -47,8 +47,74 @@ function Account() {
 
   const { t } = useTranslation();
 
+  const [warningOpen, setWarningOpen] = useState<boolean>(false);
+  const [warningAcknowledged, setWarningAcknowledged] = useState<boolean>(false);
+
+  useEffect(() => {
+    const acknowledged = localStorage.getItem("login_warning_acknowledged");
+    setWarningAcknowledged(acknowledged === "true");
+  }, []);
+
   return (
     <>
+      <Dialog
+        open={warningOpen}
+        onOpenChange={(open) => {
+          if (open) setWarningOpen(open);
+        }}
+      >
+        <DialogContent showCloseButton={false} className="sm:max-w-lg">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setWarningOpen(false);
+              setWarningAcknowledged(true);
+              localStorage.setItem("login_warning_acknowledged", "true");
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Warning: Logging in on iloader web</DialogTitle>
+              <DialogDescription>
+                There are security risks associated with entering your Apple ID credentials into any website.
+              </DialogDescription>
+              <ul className="list-disc ml-6  text-left text-muted-foreground">
+                <li>
+                  Malicious websites could impersonate iloader and steal your credentials. Always make sure you are on the official iloader website
+                </li>
+                <li>
+                  Requests to Apple's servers are forwarded through a proxy. If the proxy were malicious, it could compromise your account
+                </li>
+                <li>
+                  Do not enter your credentials into ANY website unless you
+                  understand the risks and completely trust the site!
+                </li>
+                <li>It is recommended to use the desktop version</li>
+                <li>If you use the web version, use a burner account</li>
+              </ul>
+              <DialogDescription>Only continue if you completely understand the risks.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Field>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                >
+                  Continue
+                </Button>
+              </Field>
+              <Button
+                onClick={() =>
+                  client.openUrl(
+                    "https://github.com/nab138/iloader-next/releases",
+                  )
+                }
+              >
+                Download Desktop App
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={dialogOpen}
         onOpenChange={(open) => {
@@ -168,7 +234,7 @@ function Account() {
                         type="email"
                         required
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => { if (!warningAcknowledged) setWarningOpen(true); setEmail(e.target.value); }}
                       />
                     </Field>
                     <Field className="mb-5">
@@ -181,7 +247,7 @@ function Account() {
                         type="password"
                         required
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => { if (!warningAcknowledged) setWarningOpen(true); setPassword(e.target.value); }}
                       />
                     </Field>
                   </FieldGroup>

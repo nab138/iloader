@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { LogIn, LogOut } from "lucide-react";
 import { useSideloader } from "@/lib/SideloaderContext";
+import { usePlatform } from "@/lib/PlatformContext";
 
 function Account() {
   const [email, setEmail] = useState("");
@@ -30,7 +31,7 @@ function Account() {
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const resolve2FARef = useRef<((code: string) => void) | null>(null);
-  const { loggedInAs, setLoggedInAs } = useSideloader()
+  const { loggedInAs, setLoggedInAs } = useSideloader();
 
   const checkLoggedInStatus = async () => {
     try {
@@ -46,9 +47,11 @@ function Account() {
   }, []);
 
   const { t } = useTranslation();
+  const { platform } = usePlatform();
 
   const [warningOpen, setWarningOpen] = useState<boolean>(false);
-  const [warningAcknowledged, setWarningAcknowledged] = useState<boolean>(false);
+  const [warningAcknowledged, setWarningAcknowledged] =
+    useState<boolean>(false);
 
   useEffect(() => {
     const acknowledged = localStorage.getItem("login_warning_acknowledged");
@@ -65,7 +68,7 @@ function Account() {
     }
 
     return rawWarnings as string[];
-  }
+  };
 
   return (
     <>
@@ -98,16 +101,13 @@ function Account() {
                   <li key={index}>{notice}</li>
                 ))}
               </ul>
-              <DialogDescription className="mb-3">{t("next.web_warnings.login.confirm_prompt")}</DialogDescription>
+              <DialogDescription className="mb-3">
+                {t("next.web_warnings.login.confirm_prompt")}
+              </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Field>
-                <Button
-
-                  variant="destructive"
-                >
-                  Continue
-                </Button>
+                <Button variant="destructive">Continue</Button>
               </Field>
               <Button
                 onClick={() =>
@@ -241,7 +241,11 @@ function Account() {
                         type="email"
                         required
                         value={email}
-                        onChange={(e) => { if (!warningAcknowledged) setWarningOpen(true); setEmail(e.target.value); }}
+                        onChange={(e) => {
+                          if (!warningAcknowledged && platform === "web")
+                            setWarningOpen(true);
+                          setEmail(e.target.value);
+                        }}
                       />
                     </Field>
                     <Field className="mb-5">
@@ -254,7 +258,11 @@ function Account() {
                         type="password"
                         required
                         value={password}
-                        onChange={(e) => { if (!warningAcknowledged) setWarningOpen(true); setPassword(e.target.value); }}
+                        onChange={(e) => {
+                          if (!warningAcknowledged && platform === "web")
+                            setWarningOpen(true);
+                          setPassword(e.target.value);
+                        }}
                       />
                     </Field>
                   </FieldGroup>

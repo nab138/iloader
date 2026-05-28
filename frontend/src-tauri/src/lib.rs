@@ -97,7 +97,6 @@ async fn install_sidestore_operation(
     let op = Operation::new("install_sidestore".to_string(), &emitter);
     op.start("download")?;
     let download_url = get_download_url(live_container, nightly);
-    // download and send progress updates
     let response = reqwest::get(&download_url)
         .await
         .map_err(|e| AppError::Misc(format!("Failed to download sidestore: {e}")))?;

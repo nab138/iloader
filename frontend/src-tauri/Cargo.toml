@@ -22,14 +22,16 @@ serde.workspace  = true
 log = "0.4"
 tauri = { version = "2.11.0", features = [] }
 iloader-core     = { path = "../../rust/iloader-core" }
-reqwest.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy", "stream"]}
 idevice = { version = "0.1.60", default-features = false, features = ["usbmuxd", "ring"] }
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"
-isideload = { version = "0.3.0" } # , path = "../../../isideload/isideload" }
+isideload = { version = "0.3.9" }#,  path = "../../../isideload/isideload" }
 rustls = { version = "0.23.40", default-features = false, features = ["ring"] }
 tauri-plugin-store = "2"
 tracing.workspace = true
 tracing-subscriber.workspace = true
 tracing-appender = "0.2.5"
+tauri-plugin-dialog = "2"
+isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }

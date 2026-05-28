@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
 
 export const tauriClient: iloaderAPI = {
-  async init() { },
+  async init() {},
 
   async getDevices(): Promise<DeviceInfo[]> {
     const devices =
@@ -70,11 +70,17 @@ export const tauriClient: iloaderAPI = {
 
   installSidestoreOperation: function (
     nightly: boolean,
-    livecontainer: boolean,
+    liveContainer: boolean,
   ): Promise<void> {
-    return invoke("install_sidestore_operation", { nightly, livecontainer });
+    return invoke("install_sidestore_operation", { nightly, liveContainer });
   },
   installAppOperation: function (): Promise<void> {
     return invoke("install_app_operation");
+  },
+  selectDevice: function (deviceInfo: DeviceInfo): Promise<void> {
+    return invoke("select_device", { deviceInfo });
+  },
+  get_selected_device: function (): Promise<DeviceInfo | null> {
+    return invoke("get_selected_device");
   },
 };

@@ -28,7 +28,7 @@ pub async fn sign_and_install_app<F, Fut>(
     sideloader: &mut Sideloader,
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
-    yield_callback: Option<F>,
+    yield_callback: F,
 ) -> Result<(), AppError>
 where
     F: Fn() -> Fut,
@@ -50,9 +50,7 @@ where
                 Some(async |progress| {
                     let _ = op.progress("sign", 0.2 + (progress as f32 * 0.8));
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
-                    if let Some(ref callback) = yield_callback {
-                        callback().await;
-                    }
+                    yield_callback().await;
                 }),
             )
             .await
@@ -84,8 +82,7 @@ where
     op.fail_if_err(
         "install",
         isideload::sideload::install::install_app(device_provider, &signed_app_path, |progress| {
-            info!("Installing: {}%", progress);
-            let _ = op.progress("install", 0.2 + 0.8 * (progress as f32 / 100.0));
+            let _ = op.progress("install", 0.15 + 0.85 * (progress as f32 / 100.0));
         })
         .await
         .map_err(|e| AppError::from(e)),

@@ -4,6 +4,7 @@ import initWasm, {
   logged_in_as,
   install_app_operation,
   install_sidestore_operation,
+  get_selected_device,
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
 
@@ -61,5 +62,15 @@ export const wasmClient: iloaderAPI = {
     livecontainer: boolean,
   ): Promise<void> {
     return install_sidestore_operation(nightly, livecontainer);
+  },
+  selectDevice: function (_: DeviceInfo): Promise<void> {
+    return Promise.resolve();
+  },
+  get_selected_device: async function (): Promise<DeviceInfo | null> {
+    let device = await get_selected_device();
+    if (device === undefined) {
+      return null;
+    }
+    return device;
   },
 };

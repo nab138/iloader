@@ -10,7 +10,7 @@ import {
 import type { DeviceInfo } from "@/lib/client";
 import { client } from "@/App";
 import { CheckIcon, RefreshCw, TabletSmartphone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -18,6 +18,20 @@ function Devices() {
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
   const { t } = useTranslation();
+
+  const checkDevice = async () => {
+    try {
+      const device = await client.get_selected_device();
+      setSelectedDevice(device);
+    } catch (e) {
+      toast.error("Failed to check device: " + e);
+      setSelectedDevice(null);
+    }
+  };
+
+  useEffect(() => {
+    checkDevice();
+  }, []);
 
   return (
     <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))] flex-2">
@@ -50,7 +64,12 @@ function Devices() {
                   ? " border border-primary"
                   : "")
               }
-              onClick={() => setSelectedDevice(device)}
+              onClick={async () => {
+                if ("__TAURI_INTERNALS__" in window) {
+                  await client.selectDevice(device);
+                  checkDevice();
+                }
+              }}
             >
               {device.udid === selectedDevice?.udid && (
                 <CheckIcon className="mr-3 h-5 w-5" />
@@ -73,25 +92,29 @@ function Devices() {
       <CardFooter>
         <Button
           onClick={async () => {
-            try {
-              const response = await client.getDevices();
-              setDevices(response);
-              const len = response.length;
-              if (len === 0) {
-                toast.warning("No devices found");
-              } else {
-                toast.success(
-                  "Found " + len + " device" + (len > 1 ? "s" : ""),
-                );
-              }
-            } catch (e) {
-              console.log(e);
-              if (e instanceof Object && "message" in e) {
-                toast.error(e.message as string);
-              } else {
-                toast.error("Failed to get devices: " + e);
-              }
-            }
+            toast
+              .promise(client.getDevices(), {
+                loading: "Getting devices...",
+                success: (response) => {
+                  setDevices(response);
+                  const len = response.length;
+                  if (len === 0) {
+                    return "No devices found";
+                  } else {
+                    return "Found " + len + " device" + (len > 1 ? "s" : "");
+                  }
+                },
+                error: (e) => {
+                  console.log(e);
+                  if (e instanceof Object && "message" in e) {
+                    return e.message as string;
+                  } else {
+                    return "Failed to get devices: " + e;
+                  }
+                },
+              })
+              .unwrap()
+              .then(checkDevice);
           }}
         >
           <RefreshCw />

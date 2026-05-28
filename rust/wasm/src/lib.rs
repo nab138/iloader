@@ -33,7 +33,7 @@ use crate::{
     local_storage::LocalStorage, operation::WasmOperationUpdateEmitter, webusb::get_webusb_provider,
 };
 
-static IDEVICE: OnceLock<Mutex<Option<UsbMuxProvider>>> = OnceLock::new();
+static IDEVICE: OnceLock<Mutex<Option<(UsbMuxProvider, DeviceInfo)>>> = OnceLock::new();
 static SIDELOADER: OnceLock<Mutex<Option<(Sideloader, Account)>>> = OnceLock::new();
 
 #[wasm_bindgen(inline_js = r#"
@@ -141,10 +141,25 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
     }];
 
     let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
-    *mutex.lock().unwrap() = Some(provider);
+    *mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))? =
+        Some((provider, devices[0].clone()));
 
     Ok(serde_wasm_bindgen::to_value(&devices)
         .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)
+}
+
+#[wasm_bindgen]
+pub fn get_selected_device() -> Result<Option<DeviceInfo>, WasmError> {
+    let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+    let device_guard = mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))?;
+
+    let device_info = device_guard.as_ref().map(|(_, info)| info.clone());
+
+    Ok(device_info)
 }
 
 #[wasm_bindgen]
@@ -334,7 +349,7 @@ async fn install_app_internal<'a>(op: &Operation<'a>, buffer: Vec<u8>) -> Result
             .lock()
             .map_err(|e| AppError::Misc(format!("Failed to lock idevice mutex: {e:?}"))),
     )?;
-    let device_provider = op.fail_if_err(
+    let (device_provider, _) = op.fail_if_err(
         "sign",
         device_provider_lock
             .as_ref()
@@ -345,15 +360,9 @@ async fn install_app_internal<'a>(op: &Operation<'a>, buffer: Vec<u8>) -> Result
 
     let path = op.fail_if_err("sign", extract_ipa_to_vfs(&buffer, "/"))?;
 
-    sign_and_install_app(
-        op,
-        sideloader,
-        device_provider,
-        path,
-        Some(async || {
-            yield_to_browser().await;
-        }),
-    )
+    sign_and_install_app(op, sideloader, device_provider, path, async || {
+        yield_to_browser().await;
+    })
     .await?;
 
     Ok(())

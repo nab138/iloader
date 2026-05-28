@@ -40,10 +40,8 @@ export const LogProvider: React.FC<{ children: React.ReactNode }> = ({
           (event) => {
             switch (event.level) {
               case LogLevel.Trace:
-                console.debug(event.message);
                 break;
               case LogLevel.Debug:
-                console.debug(event.message);
                 break;
               case LogLevel.Info:
                 console.info(event.message);

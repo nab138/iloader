@@ -1,10 +1,14 @@
 use idevice::{
     IdeviceService,
     lockdown::LockdownClient,
+    provider::UsbmuxdProvider,
     usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
 use iloader_core::device::{ConnectionType, DeviceInfo};
 use iloader_core::error::AppError;
+use tauri::State;
+
+use crate::DeviceMutex;
 
 pub async fn get_usbmuxd() -> Result<UsbmuxdConnection, AppError> {
     UsbmuxdConnection::default()
@@ -13,7 +17,9 @@ pub async fn get_usbmuxd() -> Result<UsbmuxdConnection, AppError> {
 }
 
 #[tauri::command]
-pub async fn get_devices() -> Result<Vec<Result<DeviceInfo, AppError>>, AppError> {
+pub async fn get_devices(
+    device_state: State<'_, DeviceMutex>,
+) -> Result<Vec<Result<DeviceInfo, AppError>>, AppError> {
     let mut usbmuxd = get_usbmuxd().await?;
 
     let devs = usbmuxd.get_devices().await.map_err(|e| {
@@ -94,5 +100,53 @@ pub async fn get_devices() -> Result<Vec<Result<DeviceInfo, AppError>>, AppError
         .collect();
 
     let device_infos = futures::future::join_all(device_info_futures).await;
+
+    if let Some(selected_device_info) = &*device_state.lock().await {
+        if !devs.iter().any(|d| d.udid == selected_device_info.udid) {
+            *device_state.lock().await = None;
+        }
+    }
     Ok(device_infos)
+}
+
+#[tauri::command]
+pub async fn select_device(
+    device_state: State<'_, DeviceMutex>,
+    device_info: DeviceInfo,
+) -> Result<(), AppError> {
+    let mut device_lock = device_state.lock().await;
+    *device_lock = Some(device_info);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn get_selected_device(
+    device_state: State<'_, DeviceMutex>,
+) -> Result<Option<DeviceInfo>, AppError> {
+    let device_lock = device_state.lock().await;
+    Ok(device_lock.as_ref().cloned())
+}
+
+pub async fn get_provider(device_info: &DeviceInfo) -> Result<UsbmuxdProvider, AppError> {
+    get_provider_from_connection(device_info, &mut (get_usbmuxd().await?)).await
+}
+
+pub async fn get_provider_from_connection(
+    device_info: &DeviceInfo,
+    connection: &mut UsbmuxdConnection,
+) -> Result<UsbmuxdProvider, AppError> {
+    let device = connection
+        .get_device(&device_info.udid)
+        .await
+        .map_err(|e| {
+            AppError::DeviceComsWithMessage("Failed to get device".into(), e.to_string())
+        })?;
+
+    let provider = device.to_provider(
+        UsbmuxdAddr::from_env_var().map_err(|e| {
+            AppError::DeviceComsWithMessage("Failed to get USBMUXD address".into(), e.to_string())
+        })?,
+        "iloader",
+    );
+    Ok(provider)
 }

@@ -1,9 +1,16 @@
 export type DeviceInfo = {
   udid: string;
   name: string;
-  connection_type: "USB" | "Network" | "Unknown" | "WebUSB";
+  connection_type: ConnectionType;
   version: string;
 };
+
+export enum ConnectionType {
+  USB = 0,
+  Network = 1,
+  WebUSB = 2,
+  Unknown = 3,
+}
 
 export type AccountInfo = {
   email: string;
@@ -15,12 +22,14 @@ export interface iloaderAPI {
   init(): Promise<void>;
   openUrl(url: string): Promise<void>;
   getDevices(): Promise<DeviceInfo[]>;
+  selectDevice(deviceInfo: DeviceInfo): Promise<void>;
   login(
     email: string,
     password: string,
     get2FA: () => Promise<string>,
   ): Promise<void>;
   logged_in_as(): Promise<AccountInfo | null>;
+  get_selected_device(): Promise<DeviceInfo | null>;
 
   listen<T>(event: string, callback: (data: T) => void): Promise<() => void>;
 

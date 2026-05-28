@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::error::AppError;
 
-pub trait OperationUpdateEmitter {
+pub trait OperationUpdateEmitter: Send + Sync {
     fn emit_operation_update(&self, id: &str, update: OperationUpdate) -> Result<(), AppError>;
 }
 

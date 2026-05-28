@@ -9,6 +9,7 @@
     "core:default",
     "shell:default",
     "opener:default",
-    "store:default"
+    "store:default",
+    "dialog:default"
   ]
 }

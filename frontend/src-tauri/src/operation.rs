@@ -4,7 +4,7 @@ use iloader_core::{
 };
 use tauri::Emitter;
 
-struct TauriOperationUpdateEmitter<'a> {
+pub struct TauriOperationUpdateEmitter<'a> {
     window: &'a tauri::Window,
 }
 

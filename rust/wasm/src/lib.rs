@@ -15,16 +15,15 @@ use iloader_core::{
     device::{ConnectionType, DeviceInfo},
     error::{AppError, WasmError},
     operation::Operation,
+    sideload::{get_download_url, sign_and_install_app},
 };
 use isideload::{
     anisette::remote_v3::RemoteV3AnisetteProvider,
     auth::builder::AppleAccountBuilder,
-    dev::{developer_session::DeveloperSession, devices::DevicesApi},
+    dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
-    util::device::IdeviceInfo,
 };
 use netmuxd::usb::provider::UsbMuxProvider;
-use tracing::info;
 use tracing_subscriber::{Layer, Registry, layer::SubscriberExt, util::SubscriberInitExt};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -41,7 +40,7 @@ static SIDELOADER: OnceLock<Mutex<Option<(Sideloader, Account)>>> = OnceLock::ne
 export async function download_with_progress_js(url, on_progress) {
     const response = await fetch(url);
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Failed to download, status: ${response.status}`);
     }
     const contentLen = response.headers.get("content-length");
     const total = contentLen ? parseInt(contentLen, 10) : 0;
@@ -273,30 +272,19 @@ pub async fn install_sidestore_operation(
     let emitter = WasmOperationUpdateEmitter {};
     let op = Operation::new("install_sidestore".to_string(), &emitter);
     op.start("download")?;
-    let url = if live_container {
-        if nightly {
-            "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer+SideStore.ipa"
-        } else {
-            "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer+SideStore.ipa"
-        }
-    } else if nightly {
-        "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa"
-    } else {
-        "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa"
-    };
+
+    let url = get_download_url(live_container, nightly);
     let proxied_url = format!(
         "https://worker.nabdev.workers.dev/?url={}",
-        urlencoding::encode(url)
+        urlencoding::encode(&url)
     );
 
-    // JS callback for progress tracking
     let on_progress_closure = Closure::wrap(Box::new(move |progress: f64| {
         let emitter = WasmOperationUpdateEmitter {};
         let temp_op = Operation::new("install_sidestore".to_string(), &emitter);
         let _ = temp_op.progress("download", progress as f32);
     }) as Box<dyn FnMut(f64)>);
 
-    // Call our embedded JS download function
     let result_val = op.fail_if_err(
         "download",
         download_with_progress_js(&proxied_url, on_progress_closure.as_ref().unchecked_ref())
@@ -304,10 +292,8 @@ pub async fn install_sidestore_operation(
             .map_err(|e| AppError::Misc(format!("Failed to download IPA using fetch: {:?}", e))),
     )?;
 
-    // We can clean up the memory for the closure now that the async function is done
     on_progress_closure.forget();
 
-    // Convert result to Vec<u8>
     let uint8_array: js_sys::Uint8Array = result_val
         .dyn_into()
         .map_err(|_| AppError::Misc("Failed to cast result to Uint8Array".into()))?;
@@ -359,64 +345,16 @@ async fn install_app_internal<'a>(op: &Operation<'a>, buffer: Vec<u8>) -> Result
 
     let path = op.fail_if_err("sign", extract_ipa_to_vfs(&buffer, "/"))?;
 
-    let _ = op.progress("sign", 0.15);
-
-    let team = sideloader.get_team().await?;
-
-    let _ = op.progress("sign", 0.2);
-
-    let (signed_app_path, _) = op.fail_if_err(
-        "sign",
-        sideloader
-            .sign_app(
-                path,
-                Some(team.clone()),
-                false,
-                Some(async |progress| {
-                    let _ = op.progress("sign", 0.2 + (progress as f32 * 0.8));
-                    // without this, the browser will just hang until signing is done, this lets progress updates be seen
-                    yield_to_browser().await;
-                }),
-            )
-            .await
-            .map_err(|e| AppError::from(e)),
-    )?;
-
-    op.move_on("sign", "install")?;
-
-    let device_info = op.fail_if_err(
-        "install",
-        IdeviceInfo::from_device(device_provider)
-            .await
-            .map_err(|e| AppError::from(e)),
-    )?;
-
-    op.fail_if_err(
-        "install",
-        sideloader
-            .get_dev_session()
-            .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)
-            .await
-            .map_err(|e| AppError::from(e)),
-    )?;
-
-    let _ = op.progress("install", 0.15);
-
-    info!("Transferring App...");
-
-    op.fail_if_err(
-        "install",
-        isideload::sideload::install::install_app(device_provider, &signed_app_path, |progress| {
-            info!("Installing: {}%", progress);
-            let _ = op.progress("install", 0.2 + 0.8 * (progress as f32 / 100.0));
-        })
-        .await
-        .map_err(|e| AppError::from(e)),
-    )?;
-
-    let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
-
-    op.complete("install")?;
+    sign_and_install_app(
+        op,
+        sideloader,
+        device_provider,
+        path,
+        Some(async || {
+            yield_to_browser().await;
+        }),
+    )
+    .await?;
 
     Ok(())
 }

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
 
 export const tauriClient: iloaderAPI = {
-  async init() {},
+  async init() { },
 
   async getDevices(): Promise<DeviceInfo[]> {
     const devices =
@@ -67,13 +67,14 @@ export const tauriClient: iloaderAPI = {
       resolve(unlisten);
     });
   },
+
   installSidestoreOperation: function (
     nightly: boolean,
     livecontainer: boolean,
   ): Promise<void> {
-    throw new Error("Function not implemented.");
+    return invoke("install_sidestore_operation", { nightly, livecontainer });
   },
   installAppOperation: function (): Promise<void> {
-    throw new Error("Function not implemented.");
+    return invoke("install_app_operation");
   },
 };

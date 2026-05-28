@@ -1,21 +1,22 @@
 use std::{sync::Mutex, time::Duration};
 
 use idevice::provider::UsbmuxdProvider;
-use iloader_core::{account::Account, error::AppError};
+use iloader_core::{account::Account, error::AppError, operation::Operation};
 use isideload::{
     auth::builder::AppleAccountBuilder,
     dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
 };
-use tauri::{Emitter, Listener, Manager, State};
+use tauri::{Emitter, Listener, Manager, State, Window};
 
 pub mod device;
 pub mod logging;
-mod operation;
+pub mod operation;
 pub type ProviderMutex = Mutex<Option<UsbmuxdProvider>>;
 pub type SideloaderMutex = Mutex<Option<(Sideloader, Account)>>;
 
 use device::get_devices;
+use operation::TauriOperationUpdateEmitter;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tauri::command]
@@ -62,7 +63,10 @@ async fn login(
         // .max_certs_behavior(MaxCertsBehavior::Prompt(Box::new(max_certs_callback)))
         .build();
 
-    *sideloader_state.lock().unwrap() = Some((sideloader, Account::from_account(&account)?));
+    *sideloader_state
+        .lock()
+        .map_err(|_| AppError::Misc("Failed to acquire sideloader lock".to_string()))? =
+        Some((sideloader, Account::from_account(&account)?));
 
     Ok(())
 }
@@ -71,8 +75,38 @@ async fn login(
 async fn logged_in_as(
     sideloader_state: State<'_, SideloaderMutex>,
 ) -> Result<Option<Account>, AppError> {
-    let sideloader_lock = sideloader_state.lock().unwrap();
+    let sideloader_lock = sideloader_state
+        .lock()
+        .map_err(|_| AppError::Misc("Failed to acquire sideloader lock".to_string()))?;
     Ok(sideloader_lock.as_ref().map(|(_, account)| account.clone()))
+}
+
+#[tauri::command]
+async fn install_sidestore_operation(
+    window: Window,
+    sideloader_state: State<'_, SideloaderMutex>,
+    device_state: State<'_, ProviderMutex>,
+    nightly: bool,
+    livecontainer: bool,
+) -> Result<(), AppError> {
+    let emitter = TauriOperationUpdateEmitter::new(&window);
+    let op = Operation::new("install_sidestore".to_string(), &emitter);
+    op.start("download")?;
+
+    Ok(())
+}
+
+#[tauri::command]
+async fn install_app_operation(
+    window: Window,
+    sideloader_state: State<'_, SideloaderMutex>,
+    device_state: State<'_, ProviderMutex>,
+) -> Result<(), AppError> {
+    let emitter = TauriOperationUpdateEmitter::new(&window);
+    let op = Operation::new("sideload".to_string(), &emitter);
+    op.start("sign")?;
+
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -117,7 +151,13 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_devices, login, logged_in_as])
+        .invoke_handler(tauri::generate_handler![
+            get_devices,
+            login,
+            logged_in_as,
+            install_sidestore_operation,
+            install_app_operation
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

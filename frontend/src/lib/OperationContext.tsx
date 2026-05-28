@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
-import { client } from "./App";
+import { client } from "../App";
 
-import type { AppError } from "./lib/error";
+import type { AppError } from "./error";
 import OperationView from "./OperationView";
 
 export type Operation = {
@@ -127,8 +127,8 @@ export const OperationContext = createContext<{
   clearOperation: () => void;
 }>({
   state: null,
-  startOperation: async () => {},
-  clearOperation: () => {},
+  startOperation: async () => { },
+  clearOperation: () => { },
 });
 
 export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({

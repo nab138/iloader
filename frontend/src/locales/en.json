@@ -32,7 +32,6 @@
     "active_device": "Active: {{name}}",
     "select_device": "Select a device",
     "installers": "Installers",
-    "choose_build": "Choose a build",
     "sidestore_stable": "SideStore (Stable)",
     "sidestore_nightly": "SideStore (Nightly)",
     "livecontainer_sidestore_stable": "LiveContainer + SideStore (Stable)",

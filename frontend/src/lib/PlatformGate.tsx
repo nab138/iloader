@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button } from "./components/ui/button";
-import { client } from "./App";
-import Header from "./parts/Header";
+import { Button } from "@/components/ui/button";
+import { client } from "../App";
+import Header from "../parts/Header";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "./components/ui/dialog";
-import { Field, FieldGroup, FieldSet } from "./components/ui/field";
-import { Input } from "./components/ui/input";
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { useTranslation } from "react-i18next";
 
 function PlatformGate({ children }: { children: React.ReactNode }) {
@@ -34,9 +34,8 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-
-  windows = false;
-  webusb = true;
+  // windows = false;
+  // webusb = true;
   if (!webusb || windows) {
     return (
       <>

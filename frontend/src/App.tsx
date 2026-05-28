@@ -4,7 +4,7 @@ import Account from "./parts/Account";
 import Install from "./parts/Install";
 import Settings from "./parts/Settings";
 import { getClient } from "./lib/client";
-import { usePlatform } from "./PlatformContext";
+import { usePlatform } from "./lib/PlatformContext";
 import { Trans } from "react-i18next";
 
 export const client = await getClient();

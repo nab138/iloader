@@ -30,7 +30,7 @@ import { client } from "@/App";
 import { useEffect, useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { LogLevel, useLogs } from "@/LogContext";
+import { LogLevel, useLogs } from "@/lib/LogContext";
 import { Virtuoso } from "react-virtuoso";
 import {
   FileClock,

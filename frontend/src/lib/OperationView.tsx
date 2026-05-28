@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "./components/ui/dialog";
+} from "@/components/ui/dialog";
 import { useOperations } from "./OperationContext";
 import {
   Circle,
@@ -16,15 +16,15 @@ import {
   CircleX,
   LoaderCircle,
 } from "lucide-react";
-import { Button } from "./components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   getErrorSuggestions,
   parseLinkToken,
   type ErrorVariant,
-} from "./lib/error";
+} from "./error";
 import { usePlatform } from "./PlatformContext";
-import { useStore } from "./lib/StoreContext";
-import { client } from "./App";
+import { useStore } from "./StoreContext";
+import { client } from "../App";
 import { toast } from "sonner";
 
 function OperationView() {
@@ -258,11 +258,11 @@ function OperationView() {
                 onClick={() => {
                   navigator.clipboard.writeText(
                     "```\n" +
-                      (state.failed[0]?.extra_details?.message.replace(
-                        /^\n+/,
-                        "",
-                      ) ?? t("common.no_error")) +
-                      "\n```",
+                    (state.failed[0]?.extra_details?.message.replace(
+                      /^\n+/,
+                      "",
+                    ) ?? t("common.no_error")) +
+                    "\n```",
                   );
                   toast.success(t("common.copied_success"));
                 }}

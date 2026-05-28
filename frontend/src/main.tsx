@@ -2,12 +2,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
-import { Toaster } from "@/components/ui/sonner";
-import PlatformGate from "./PlatformGate.tsx";
+import { Toaster } from "@/components/ui/sonner.tsx";
+import PlatformGate from "./lib/PlatformGate.tsx";
 import { StoreProvider } from "./lib/StoreContext.tsx";
-import { LogProvider } from "./LogContext.tsx";
-import { OperationProvider } from "./OperationContext.tsx";
-import { PlatformProvider } from "./PlatformContext.tsx";
+import { LogProvider } from "./lib/LogContext.tsx";
+import { OperationProvider } from "./lib/OperationContext.tsx";
+import { PlatformProvider } from "./lib/PlatformContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -24,7 +24,7 @@ import {
   installSideStoreOperation,
   sideloadOperation,
   useOperations,
-} from "@/OperationContext";
+} from "@/lib/OperationContext";
 
 export type variant = "stable" | "nightly" | "lcstable" | "lcnightly";
 

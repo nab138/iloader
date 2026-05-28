@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { client } from "./App";
+import { client } from "../App";
 
 export interface ExtendedLogRecord {
   level: number;

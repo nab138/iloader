@@ -12,8 +12,10 @@ import {
 } from "./components/ui/dialog";
 import { Field, FieldGroup, FieldSet } from "./components/ui/field";
 import { Input } from "./components/ui/input";
+import { useTranslation } from "react-i18next";
 
 function PlatformGate({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   if ("__TAURI_INTERNALS__" in window) {
     return children;
   }
@@ -24,7 +26,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
   const [certification, setCertification] = useState<string>("");
 
   useEffect(() => {
-    const acknowledged = localStorage.getItem("web_warning_acknowledged");
+    const acknowledged = localStorage.getItem("weba_warning_acknowledged");
     if (!acknowledged) {
       setWarningOpen(true);
     } else {
@@ -32,8 +34,9 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // windows = false;
-  // webusb = true;
+
+  windows = false;
+  webusb = true;
   if (!webusb || windows) {
     return (
       <>
@@ -42,18 +45,18 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col items-center justify-center gap-4 p-4 text-center mt-10 max-w-[70%] mx-auto">
             <h1 className="text-2xl font-bold">
               {windows
-                ? "Windows is not supported on web"
-                : "WebUSB Not Supported"}
+                ? t("next.incompatibility.windows_title")
+                : t("next.incompatibility.browser_title")}
             </h1>
             <p>
               {windows
-                ? "Due to limitations in web technologies, Windows is not supported on the web version of iloader."
-                : "It seems that your browser does not support WebUSB."}
+                ? t("next.incompatibility.windows_message")
+                : t("next.incompatibility.browser_message")}
             </p>
             <p>
               {windows
-                ? "Please use the desktop version for Windows."
-                : "Your can switch to a compatible browser such as Chrome, Edge, or Opera, or use the desktop version of iloader."}
+                ? t("next.incompatibility.windows_message_2")
+                : t("next.incompatibility.browser_message_2")}
             </p>
             <Button
               onClick={() =>
@@ -62,12 +65,24 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
                 )
               }
             >
-              Download desktop app
+              {t("next.incompatibility.download_desktop")}
             </Button>
           </div>
         </main>
       </>
     );
+  }
+
+  const getWarnings = () => {
+    const rawWarnings = t("next.web_warnings.general.notices", {
+      returnObjects: true,
+    }) as unknown;
+
+    if (!Array.isArray(rawWarnings)) {
+      return [];
+    }
+
+    return rawWarnings as string[];
   }
 
   return (
@@ -87,39 +102,24 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
             }}
           >
             <DialogHeader>
-              <DialogTitle>Warning: Web Version</DialogTitle>
+              <DialogTitle>{t("next.web_warnings.general.title")}</DialogTitle>
               <DialogDescription>
-                This is the web version of iloader.
+                {t("next.web_warnings.general.description")}
               </DialogDescription>
               <ul className="list-disc ml-6  text-left text-muted-foreground">
-                <li>
-                  Requests to Apple's servers are forwarded through a proxy
-                </li>
-                <li>
-                  The proxy is open source, but the server you reach could be
-                  changed
-                </li>
-                <li>
-                  If the server were malicious, it could compromise your
-                  account.
-                </li>
-                <li>
-                  Do not enter your credentials into ANY website unless you
-                  understand the risks and completely trust the site!
-                </li>
-                <li>It is recommended to use the desktop version</li>
-                <li>If you use the web version, use a burner account</li>
+                {getWarnings().map((notice, index) => (
+                  <li key={index}>{notice}</li>
+                ))}
               </ul>
               <DialogDescription>
-                If you understand the risks and wish to continue using the web
-                version, type "I understand the risks".
+                {t("next.web_warnings.general.pledge_prompt")}
               </DialogDescription>
             </DialogHeader>
             <FieldSet className="mb-4 mt-3">
               <FieldGroup>
                 <Field>
                   <Input
-                    placeholder="Type your certification here"
+                    placeholder={t("next.web_warnings.general.pledge_placeholder")}
                     type="text"
                     required
                     autoFocus
@@ -133,10 +133,10 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
               <Field>
                 <Button
                   type="submit"
-                  disabled={certification != "I understand the risks"}
+                  disabled={certification != t("next.web_warnings.general.pledge")}
                   variant="destructive"
                 >
-                  Continue
+                  {t("apple_id.continue")}
                 </Button>
               </Field>
               <Button
@@ -146,7 +146,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
                   )
                 }
               >
-                Download Desktop App
+                {t("next.incompatibility.download_desktop")}
               </Button>
             </DialogFooter>
           </form>

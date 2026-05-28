@@ -16,9 +16,9 @@ function App() {
     <>
       <Header />
       {platform === "web" && (
-        <div className="bg-yellow-100 text-yellow-800 p-4">
+        <div className={window.location.hostname === "iloader.app" ? "bg-yellow-100 text-yellow-800 p-4" : "bg-red-100 text-red-800 p-4"}>
           <Trans
-            i18nKey="next.web_warnings.official_banner"
+            i18nKey={window.location.hostname === "iloader.app" ? "next.web_warnings.official_banner" : "next.web_warnings.unofficial_banner"}
             components={{
               strong: <strong />,
               url: <span

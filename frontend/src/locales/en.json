@@ -281,8 +281,32 @@
     "failed_download": "Failed to download update: {{error}}"
   },
   "next": {
+    "incompatibility": {
+      "windows_title": "Windows is not supported on web",
+      "windows_message": "Due to limitations in web technologies, Windows is not supported on the web version of iloader.",
+      "windows_message_2": "Please use the desktop version for Windows.",
+      "browser_title": "WebUSB Not Supported",
+      "browser_message": "It seems that your browser does not support WebUSB.",
+      "browser_message_2": "Your can switch to a compatible browser such as Chrome, Edge, or Opera, or use the desktop version of iloader.",
+      "download_desktop": "Download Desktop App"
+    },
     "web_warnings": {
-      "official_banner": "<strong>Notice</strong>: This site, <url>{{address}}</url>, is the <strong>only official</strong> official web instance of iloader. Do not enter your Apple ID credentials on any other website claiming to be iloader. "
+      "official_banner": "<strong>Notice</strong>: This site, <url>{{address}}</url>, is the <strong>only official</strong> official web instance of iloader. Do not enter your Apple ID credentials on any other website claiming to be iloader.",
+      "unofficial_banner": "<strong>Notice</strong>: This is <strong>not</strong> the official instance of iloader! <strong>Do not enter your Apple ID credentials</strong> unless you host this site yourself. Please use the official instance at <url>{{address}}</url>.",
+      "general": {
+        "notices": [
+          "Requests to Apple's servers are forwarded through a proxy",
+          "The proxy is open source, but the server you reach could be changed",
+          "If the server were malicious, it could compromise your account.",
+          "Do not enter your credentials into ANY website unless you understand the risks and completely trust the site!",
+          "The safest way is to use the desktop version. If you use the web version, use a burner Apple ID."
+        ],
+        "title": "Warning: Web Version",
+        "description": "This is the web version of iloader, which comes with additional risks. Please read the following warnings carefully before proceeding.",
+        "pledge_prompt": "If you understand the risks and wish to continue using the web version, type \"I understand the risks\".",
+        "pledge_placeholder": "Type your certification here",
+        "pledge": "I understand the risks"
+      }
     },
     "apple_id": {
       "description": "Manage your Apple account",

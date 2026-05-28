@@ -63,7 +63,11 @@ function Account() {
           if (open) setWarningOpen(open);
         }}
       >
-        <DialogContent showCloseButton={false} className="sm:max-w-lg">
+        <DialogContent
+          showCloseButton={false}
+          className="sm:max-w-lg"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -91,12 +95,12 @@ function Account() {
                 <li>It is recommended to use the desktop version</li>
                 <li>If you use the web version, use a burner account</li>
               </ul>
-              <DialogDescription>Only continue if you completely understand the risks.</DialogDescription>
+              <DialogDescription className="mb-3">Only continue if you completely understand the risks.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Field>
                 <Button
-                  type="submit"
+
                   variant="destructive"
                 >
                   Continue

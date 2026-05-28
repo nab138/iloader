@@ -55,6 +55,18 @@ function Account() {
     setWarningAcknowledged(acknowledged === "true");
   }, []);
 
+  const getWarnings = () => {
+    const rawWarnings = t("next.web_warnings.login.notices", {
+      returnObjects: true,
+    }) as unknown;
+
+    if (!Array.isArray(rawWarnings)) {
+      return [];
+    }
+
+    return rawWarnings as string[];
+  }
+
   return (
     <>
       <Dialog
@@ -77,25 +89,16 @@ function Account() {
             }}
           >
             <DialogHeader>
-              <DialogTitle>Warning: Logging in on iloader web</DialogTitle>
+              <DialogTitle>{t("next.web_warnings.login.title")}</DialogTitle>
               <DialogDescription>
-                There are security risks associated with entering your Apple ID credentials into any website.
+                {t("next.web_warnings.login.description")}
               </DialogDescription>
               <ul className="list-disc ml-6  text-left text-muted-foreground">
-                <li>
-                  Malicious websites could impersonate iloader and steal your credentials. Always make sure you are on the official iloader website
-                </li>
-                <li>
-                  Requests to Apple's servers are forwarded through a proxy. If the proxy were malicious, it could compromise your account
-                </li>
-                <li>
-                  Do not enter your credentials into ANY website unless you
-                  understand the risks and completely trust the site!
-                </li>
-                <li>It is recommended to use the desktop version</li>
-                <li>If you use the web version, use a burner account</li>
+                {getWarnings().map((notice, index) => (
+                  <li key={index}>{notice}</li>
+                ))}
               </ul>
-              <DialogDescription className="mb-3">Only continue if you completely understand the risks.</DialogDescription>
+              <DialogDescription className="mb-3">{t("next.web_warnings.login.confirm_prompt")}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Field>

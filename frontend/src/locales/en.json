@@ -298,13 +298,24 @@
           "The proxy is open source, but the server you reach could be changed",
           "If the server were malicious, it could compromise your account.",
           "Do not enter your credentials into ANY website unless you understand the risks and completely trust the site!",
-          "The safest way is to use the desktop version. If you use the web version, use a burner Apple ID."
+          "The safest way to use iloader is through the desktop app. If you use the web version, use a burner Apple ID."
         ],
         "title": "Warning: Web Version",
         "description": "This is the web version of iloader, which comes with additional risks. Please read the following warnings carefully before proceeding.",
         "pledge_prompt": "If you understand the risks and wish to continue using the web version, type \"I understand the risks\".",
         "pledge_placeholder": "Type your certification here",
         "pledge": "I understand the risks"
+      },
+      "login": {
+        "notices": [
+          "Malicious websites could impersonate iloader and steal your credentials. Always make sure you are on the official iloader website (iloader.app).",
+          "Requests to Apple's servers are forwarded through a proxy. If the proxy were malicious, it could compromise your account.",
+          "The safest way to use iloader is through the desktop app. If you use the web version, use a burner Apple ID.",
+          "Do not enter your credentials into ANY website unless you understand the risks and completely trust the site!"
+        ],
+        "title": "Warning: Logging in on Web",
+        "description": "You are about to log in to your Apple ID on the web version of iloader. Please read the following warnings carefully before proceeding.",
+        "confirm_prompt": "Only continue if you completely understand the risks."
       }
     },
     "apple_id": {

@@ -13,10 +13,11 @@ import { CheckIcon, RefreshCw, TabletSmartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { useSideloader } from "@/lib/SideloaderContext";
 
 function Devices() {
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
-  const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
+  const { selectedDevice, setSelectedDevice } = useSideloader();
   const { t } = useTranslation();
 
   const checkDevice = async () => {

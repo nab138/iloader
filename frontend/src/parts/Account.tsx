@@ -21,8 +21,8 @@ import { client } from "@/App";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import type { AccountInfo } from "@/lib/client";
 import { LogIn, LogOut } from "lucide-react";
+import { useSideloader } from "@/lib/SideloaderContext";
 
 function Account() {
   const [email, setEmail] = useState("");
@@ -30,7 +30,7 @@ function Account() {
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const resolve2FARef = useRef<((code: string) => void) | null>(null);
-  const [loggedInAs, setLoggedInAs] = useState<AccountInfo | null>(null);
+  const { loggedInAs, setLoggedInAs } = useSideloader()
 
   const checkLoggedInStatus = async () => {
     try {

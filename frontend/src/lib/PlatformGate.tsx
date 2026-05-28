@@ -26,7 +26,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
   const [certification, setCertification] = useState<string>("");
 
   useEffect(() => {
-    const acknowledged = localStorage.getItem("weba_warning_acknowledged");
+    const acknowledged = localStorage.getItem("web_warning_acknowledged");
     if (!acknowledged) {
       setWarningOpen(true);
     } else {

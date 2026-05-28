@@ -8,6 +8,7 @@ import { StoreProvider } from "./lib/StoreContext.tsx";
 import { LogProvider } from "./lib/LogContext.tsx";
 import { OperationProvider } from "./lib/OperationContext.tsx";
 import { PlatformProvider } from "./lib/PlatformContext.tsx";
+import { SideloaderProvider } from "./lib/SideloaderContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -16,8 +17,10 @@ createRoot(document.getElementById("root")!).render(
         <StoreProvider>
           <LogProvider>
             <OperationProvider>
-              <App />
-              <Toaster expand />
+              <SideloaderProvider>
+                <App />
+                <Toaster expand />
+              </SideloaderProvider>
             </OperationProvider>
           </LogProvider>
         </StoreProvider>

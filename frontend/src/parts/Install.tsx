@@ -25,11 +25,13 @@ import {
   sideloadOperation,
   useOperations,
 } from "@/lib/OperationContext";
+import { useSideloader } from "@/lib/SideloaderContext";
 
 export type variant = "stable" | "nightly" | "lcstable" | "lcnightly";
 
 function Install() {
   const [variant, setVariant] = useState<variant>("stable");
+  const { selectedDevice, loggedInAs } = useSideloader();
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
@@ -71,34 +73,40 @@ function Install() {
           <FieldDescription>{t("next.install.variant_hint")}</FieldDescription>
         </Field>
       </CardContent>
-      <CardFooter className="flex gap-2">
-        <Button
-          onClick={() => {
-            if (variant === "stable" || variant === "nightly") {
-              startOperation(
-                installSideStoreOperation,
-                false,
-                variant === "nightly",
-              );
-            } else {
-              startOperation(
-                installLiveContainerOperation,
-                true,
-                variant === "lcnightly",
-              );
-            }
-          }}
-        >
-          <MonitorDown />
-          {t("next.install.install_button")}
-        </Button>
-        <Button
-          onClick={() => startOperation(sideloadOperation)}
-          variant="outline"
-        >
-          <MonitorUp />
-          {t("app.import_ipa")}
-        </Button>
+      <CardFooter className="flex gap-2 flex-col items-start">
+        {!loggedInAs && <p>{t("app.must_be_logged_in")}</p>}
+        {!selectedDevice && loggedInAs && <p>{t("app.must_select_device")}</p>}
+        <div className="flex gap-2">
+          <Button
+            disabled={!selectedDevice || !loggedInAs}
+            onClick={() => {
+              if (variant === "stable" || variant === "nightly") {
+                startOperation(
+                  installSideStoreOperation,
+                  false,
+                  variant === "nightly",
+                );
+              } else {
+                startOperation(
+                  installLiveContainerOperation,
+                  true,
+                  variant === "lcnightly",
+                );
+              }
+            }}
+          >
+            <MonitorDown />
+            {t("next.install.install_button")}
+          </Button>
+          <Button
+            disabled={!selectedDevice || !loggedInAs}
+            onClick={() => startOperation(sideloadOperation)}
+            variant="outline"
+          >
+            <MonitorUp />
+            {t("app.import_ipa")}
+          </Button>
+        </div>
       </CardFooter>
     </Card>
   );

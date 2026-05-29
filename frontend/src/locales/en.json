@@ -290,7 +290,7 @@
       "download_desktop": "Download Desktop App"
     },
     "web_warnings": {
-      "official_banner": "<strong>Notice</strong>: This site, <url>{{address}}</url>, is the <strong>only official</strong> official web instance of iloader. Do not enter your Apple ID credentials on any other website claiming to be iloader.",
+      "official_banner": "<strong>Notice</strong>: This site, <url>{{address}}</url>, is the <strong>only official</strong> web instance of iloader. Do not enter your Apple ID credentials on any other website claiming to be iloader.",
       "unofficial_banner": "<strong>Notice</strong>: This is <strong>not</strong> the official instance of iloader! <strong>Do not enter your Apple ID credentials</strong> unless you host this site yourself. Please use the official instance at <url>{{address}}</url>.",
       "general": {
         "notices": [

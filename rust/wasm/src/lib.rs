@@ -169,9 +169,12 @@ pub async fn login(
     two_factor_callback: js_sys::Function,
 ) -> Result<(), WasmError> {
     let storage = Box::new(LocalStorage::new()?);
-    let anisette_provider = RemoteV3AnisetteProvider::default()?.set_storage(storage.clone());
+    let anisette_provider = RemoteV3AnisetteProvider::default()?
+        .set_websocket_proxy(Some("https://worker.nabdev.workers.dev/?url=".into()))?
+        .set_storage(storage.clone());
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)
+        .proxy_url("https://worker.nabdev.workers.dev/?url=".into())
         .login(&password, || async {
             let promise: js_sys::Promise = two_factor_callback
                 .call0(&JsValue::NULL)

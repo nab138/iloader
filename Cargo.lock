@@ -3168,9 +3168,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "0.3.9"
+version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b3ea78d2b84f569766b2ea4b4b8927fcd8adf6c1904ba7b687722e067de5c0b"
+checksum = "91c4b85ac36a0e4b5cdf4ad593a2e5f32ab08b19bb37c90ccfbb1a87638dafd4"
 dependencies = [
  "aes 0.9.0",
  "aes-gcm 0.11.0-rc.3",
@@ -3232,9 +3232,9 @@ dependencies = [
 
 [[package]]
 name = "isideload-apple-codesign"
-version = "0.29.10"
+version = "0.29.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b10cddfa6beb3de51cf1baa2357ff26bb24e78b477e154e166f0f45dd97ddfb6"
+checksum = "aad04d98b94687253eebe7f7dd25e05e229eee8ccf2b0dcf256149db172e27ef"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

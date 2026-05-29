@@ -18,6 +18,7 @@ Layout:
   - iloader-core # Core rust code powering both apps
   - server # Proxy server for the web app
   - wasm # WASM bindings for iloader-core
+- worker # Cloudflare worker to forward requests
 ```
 
 All the sideloading logic is actually in a separate crate, [isideload](https://github.com/nab138/isideload). That crate can be used by any rust project, and is what powers both the web and desktop versions of iloader. The `iloader-core` crate is just a thin wrapper around `isideload` and `idevice` that provides some additional functionality and makes it easier to use in the context of iloader.

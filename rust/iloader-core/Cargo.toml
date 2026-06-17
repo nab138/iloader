@@ -17,3 +17,6 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 chrono = { version = "0.4.44", default-features = false, features = ["wasmbind"] }
 isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
+plist-macro = "0.1.6"
+tokio-util = "0.7.18"
+tokio.workspace = true

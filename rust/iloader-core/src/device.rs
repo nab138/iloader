@@ -10,6 +10,13 @@ pub struct DeviceInfo {
     pub version: String,
 }
 
+#[derive(Deserialize, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceInfoWithPairing {
+    pub info: DeviceInfo,
+    pub pairing: Vec<u8>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[wasm_bindgen]
 pub enum ConnectionType {

@@ -3,7 +3,7 @@ use std::{path::PathBuf, time::Duration};
 use futures::StreamExt;
 use iloader_core::{
     account::Account,
-    device::DeviceInfo,
+    device::DeviceInfoWithPairing,
     error::AppError,
     operation::Operation,
     sideload::{get_download_url, sign_and_install_app},
@@ -18,7 +18,8 @@ use tauri::{AppHandle, Emitter, Listener, Manager, State, Window, async_runtime:
 pub mod device;
 pub mod logging;
 pub mod operation;
-pub type DeviceMutex = Mutex<Option<DeviceInfo>>;
+pub mod pairing;
+pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
 pub type SideloaderMutex = Mutex<Option<(Sideloader, Account)>>;
 
 use device::{get_devices, select_device};

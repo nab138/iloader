@@ -4,7 +4,7 @@ use idevice::{
     provider::UsbmuxdProvider,
     usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
-use iloader_core::device::{ConnectionType, DeviceInfo};
+use iloader_core::device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing};
 use iloader_core::error::AppError;
 use tauri::State;
 
@@ -102,7 +102,10 @@ pub async fn get_devices(
     let device_infos = futures::future::join_all(device_info_futures).await;
 
     if let Some(selected_device_info) = &*device_state.lock().await {
-        if !devs.iter().any(|d| d.udid == selected_device_info.udid) {
+        if !devs
+            .iter()
+            .any(|d| d.udid == selected_device_info.info.udid)
+        {
             *device_state.lock().await = None;
         }
     }
@@ -122,7 +125,7 @@ pub async fn select_device(
 #[tauri::command]
 pub async fn get_selected_device(
     device_state: State<'_, DeviceMutex>,
-) -> Result<Option<DeviceInfo>, AppError> {
+) -> Result<Option<DeviceInfoWithPairing>, AppError> {
     let device_lock = device_state.lock().await;
     Ok(device_lock.as_ref().cloned())
 }

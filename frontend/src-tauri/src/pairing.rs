@@ -19,5 +19,5 @@ pub async fn place_pairing_cmd(
 
     let provider = get_provider(&device.info).await?;
 
-    place_file(device.pairing, &provider, bundle_id, path).await
+    place_file(&device.pairing, &provider, bundle_id, path).await
 }

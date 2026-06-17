@@ -4,11 +4,14 @@ use idevice::{
     provider::UsbmuxdProvider,
     usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
 };
-use iloader_core::device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing};
 use iloader_core::error::AppError;
+use iloader_core::{
+    device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing},
+    pairing::pairing_file,
+};
 use tauri::State;
 
-use crate::DeviceMutex;
+use crate::{CancelMutex, DeviceMutex};
 
 pub async fn get_usbmuxd() -> Result<UsbmuxdConnection, AppError> {
     UsbmuxdConnection::default()
@@ -115,19 +118,69 @@ pub async fn get_devices(
 #[tauri::command]
 pub async fn select_device(
     device_state: State<'_, DeviceMutex>,
-    device_info: DeviceInfo,
+    cancel_state: State<'_, CancelMutex>,
+    device: Option<DeviceInfo>,
 ) -> Result<(), AppError> {
-    let mut device_lock = device_state.lock().await;
-    *device_lock = Some(device_info);
+    if device.is_none() {
+        let mut device_state = device_state.lock().await;
+        *device_state = None;
+        return Ok(());
+    }
+    let device = device.unwrap();
+
+    let mut usbmuxd = get_usbmuxd().await?;
+
+    let token = tokio_util::sync::CancellationToken::new();
+    {
+        let mut guard = cancel_state.lock().await;
+        if let Some(old) = guard.replace(token.clone()) {
+            old.cancel();
+        }
+    }
+
+    let store = isideload::util::storage::new_storage();
+
+    let pairing = usbmuxd.get_pair_record(&device.udid).await.map_err(|e| {
+        AppError::LockdownPairing(
+            "Failed to get pairing record for device".into(),
+            e.to_string(),
+        )
+    })?;
+
+    let pairing_result = pairing_file(
+        &store,
+        pairing,
+        &mut get_provider(&device).await?,
+        &device.clone(),
+        token.clone(),
+    )
+    .await;
+
+    if !token.is_cancelled() {
+        let mut guard = cancel_state.lock().await;
+        *guard = None;
+    }
+
+    let pairing = pairing_result?;
+
+    let device_with_pairing = DeviceInfoWithPairing {
+        info: device,
+        pairing,
+    };
+    let mut device_state = device_state.lock().await;
+    *device_state = Some(device_with_pairing);
     Ok(())
 }
 
 #[tauri::command]
 pub async fn get_selected_device(
     device_state: State<'_, DeviceMutex>,
-) -> Result<Option<DeviceInfoWithPairing>, AppError> {
+) -> Result<Option<DeviceInfo>, AppError> {
     let device_lock = device_state.lock().await;
-    Ok(device_lock.as_ref().cloned())
+    match device_lock.as_ref() {
+        Some(device_info_with_pairing) => Ok(Some(device_info_with_pairing.info.clone())),
+        None => Ok(None),
+    }
 }
 
 pub async fn get_provider(device_info: &DeviceInfo) -> Result<UsbmuxdProvider, AppError> {
@@ -147,7 +200,7 @@ pub async fn get_provider_from_connection(
 
     let provider = device.to_provider(
         UsbmuxdAddr::from_env_var().map_err(|e| {
-            AppError::DeviceComsWithMessage("Failed to get USBMUXD address".into(), e.to_string())
+            AppError::DeviceComsWithMessage("Failed to get usbmuxd address".into(), e.to_string())
         })?,
         "iloader",
     );

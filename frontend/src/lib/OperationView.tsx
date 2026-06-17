@@ -258,11 +258,11 @@ function OperationView() {
                 onClick={() => {
                   navigator.clipboard.writeText(
                     "```\n" +
-                    (state.failed[0]?.extra_details?.message.replace(
-                      /^\n+/,
-                      "",
-                    ) ?? t("common.no_error")) +
-                    "\n```",
+                      (state.failed[0]?.extra_details?.message.replace(
+                        /^\n+/,
+                        "",
+                      ) ?? t("common.no_error")) +
+                      "\n```",
                   );
                   toast.success(t("common.copied_success"));
                 }}

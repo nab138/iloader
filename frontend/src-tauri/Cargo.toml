@@ -35,3 +35,4 @@ tracing-subscriber.workspace = true
 tracing-appender = "0.2.5"
 tauri-plugin-dialog = "2"
 isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
+tokio-util = "0.7.18"

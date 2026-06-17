@@ -9,12 +9,14 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 
-use idevice::{IdeviceService, lockdown::LockdownClient};
+use idevice::{IdeviceService, lockdown::LockdownClient, provider::IdeviceProvider};
 use iloader_core::{
     account::Account,
-    device::{ConnectionType, DeviceInfo},
+    device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing},
     error::{AppError, WasmError},
     operation::Operation,
+    pairing::pairing_file,
+    place_pairing::{get_sidestore_info, place_file},
     sideload::{get_download_url, sign_and_install_app},
 };
 use isideload::{
@@ -24,6 +26,7 @@ use isideload::{
     sideload::{SideloaderBuilder, sideloader::Sideloader},
 };
 use netmuxd::usb::provider::UsbMuxProvider;
+use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, layer::SubscriberExt, util::SubscriberInitExt};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -33,7 +36,8 @@ use crate::{
     local_storage::LocalStorage, operation::WasmOperationUpdateEmitter, webusb::get_webusb_provider,
 };
 
-static IDEVICE: OnceLock<Mutex<Option<(UsbMuxProvider, DeviceInfo)>>> = OnceLock::new();
+static IDEVICE: OnceLock<Mutex<Option<(UsbMuxProvider, DeviceInfoWithPairing)>>> = OnceLock::new();
+static CANCEL_TOKEN: OnceLock<Mutex<Option<CancellationToken>>> = OnceLock::new();
 static SIDELOADER: OnceLock<Mutex<Option<(Sideloader, Account)>>> = OnceLock::new();
 
 #[wasm_bindgen(inline_js = r#"
@@ -87,7 +91,7 @@ pub fn main() {
 
 #[wasm_bindgen]
 pub async fn get_devices() -> Result<JsValue, WasmError> {
-    let provider = get_webusb_provider("iloader-web").await?;
+    let mut provider = get_webusb_provider("iloader-web").await?;
 
     let mut lockdown_client = LockdownClient::connect(&provider).await.map_err(|e| {
         console::error_1(&format!("Unable to connect to lockdown: {e:?}").into());
@@ -140,11 +144,53 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
         version: version.to_string(),
     }];
 
+    let device = devices[0].clone();
+
+    let token = tokio_util::sync::CancellationToken::new();
+    {
+        let mut guard = CANCEL_TOKEN
+            .get_or_init(|| Mutex::new(None))
+            .lock()
+            .map_err(|e| AppError::Misc(format!("Failed to acquire cancel token mutex: {e:?}")))?;
+        if let Some(old) = guard.replace(token.clone()) {
+            old.cancel();
+        }
+    }
+
+    let pairing = provider.get_pairing_file().await.map_err(|e| {
+        console::error_1(&format!("Failed to get pairing file: {e:?}").into());
+        AppError::LockdownPairing("Failed to get pairing file".into(), e.to_string())
+    })?;
+
+    let pairing_result = pairing_file(
+        &LocalStorage::new()?,
+        pairing,
+        &mut provider,
+        &device.clone(),
+        token.clone(),
+    )
+    .await;
+
+    if !token.is_cancelled() {
+        let mut guard = CANCEL_TOKEN
+            .get_or_init(|| Mutex::new(None))
+            .lock()
+            .map_err(|e| AppError::Misc(format!("Failed to acquire cancel token mutex: {e:?}")))?;
+        *guard = None;
+    }
+
+    let pairing = pairing_result?;
+
+    let device_with_pairing = DeviceInfoWithPairing {
+        info: device,
+        pairing,
+    };
+
     let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
     *mutex
         .lock()
         .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))? =
-        Some((provider, devices[0].clone()));
+        Some((provider, device_with_pairing));
 
     Ok(serde_wasm_bindgen::to_value(&devices)
         .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)
@@ -159,7 +205,10 @@ pub fn get_selected_device() -> Result<Option<DeviceInfo>, WasmError> {
 
     let device_info = device_guard.as_ref().map(|(_, info)| info.clone());
 
-    Ok(device_info)
+    match device_info {
+        Some(info) => Ok(Some(info.info)),
+        None => Ok(None),
+    }
 }
 
 #[wasm_bindgen]
@@ -322,9 +371,44 @@ pub async fn install_sidestore_operation(
 
     install_app_internal(&op, bytes.to_vec()).await?;
 
-    op.move_on("install", "pairing")?;
+    op.start("pairing")?;
 
-    op.fail("pairing", AppError::Misc("Not implemented".into()))?;
+    let device_provider_mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+    let device_provider_lock = op.fail_if_err(
+        "pairing",
+        device_provider_mutex
+            .lock()
+            .map_err(|e| AppError::Misc(format!("Failed to lock idevice mutex: {e:?}"))),
+    )?;
+    let (provider, device_info) = op.fail_if_err(
+        "pairing",
+        device_provider_lock
+            .as_ref()
+            .ok_or_else(|| AppError::Misc("No device provider available".into())),
+    )?;
+
+    let sidestore_info = op.fail_if_err(
+        "pairing",
+        get_sidestore_info(provider, live_container).await,
+    )?;
+
+    if let Some(info) = sidestore_info {
+        op.fail_if_err(
+            "pairing",
+            place_file(&device_info.pairing, provider, info.bundle_id, info.path).await,
+        )?;
+    } else {
+        op.fail(
+            "pairing",
+            AppError::HouseArrest(
+                "SideStore's not found".into(),
+                "The device did not report SideStore's bundle ID as installed".into(),
+            )
+            .into(),
+        )?;
+    }
+
+    op.complete("pairing")?;
 
     Ok(())
 }

@@ -16,27 +16,36 @@ function App() {
     <>
       <Header />
       {platform === "web" && (
-        <div className={window.location.hostname === "iloader.app" ? "bg-yellow-100 text-yellow-800 p-4" : "bg-red-100 text-red-800 p-4"}>
+        <div
+          className={
+            window.location.hostname !== "iloader.app"
+              ? "bg-yellow-100 text-yellow-800 p-4"
+              : "bg-red-100 text-red-800 p-4"
+          }
+        >
           <Trans
-            i18nKey={window.location.hostname === "iloader.app" ? "next.web_warnings.official_banner" : "next.web_warnings.unofficial_banner"}
+            i18nKey={
+              window.location.hostname !== "iloader.app"
+                ? "next.web_warnings.official_banner"
+                : "next.web_warnings.unofficial_banner"
+            }
             components={{
               strong: <strong />,
-              url: <span
-                onClick={() =>
-                  client.openUrl("https://iloader.app")
-                }
-                role="link"
-                className="underline cursor-pointer"
-              />
+              url: (
+                <span
+                  onClick={() => client.openUrl("https://iloader.app")}
+                  role="link"
+                  className="underline cursor-pointer"
+                />
+              ),
             }}
             values={{
-              address:
-                "iloader.app"
+              address: "iloader.app",
             }}
           />
         </div>
       )}
-      <main className="flex gap-5 m-2 mt-3 flex-wrap">
+      <main className="flex gap-5 m-2 mt-3 flex-wrap pb-3">
         <Account />
         <Devices />
         <Install />

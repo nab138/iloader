@@ -6,6 +6,7 @@ use iloader_core::{
     device::DeviceInfoWithPairing,
     error::AppError,
     operation::Operation,
+    place_pairing::{get_sidestore_info, place_file},
     sideload::{get_download_url, sign_and_install_app},
 };
 use isideload::{
@@ -20,14 +21,16 @@ pub mod logging;
 pub mod operation;
 pub mod pairing;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
+pub type CancelMutex = Mutex<Option<CancellationToken>>;
 pub type SideloaderMutex = Mutex<Option<(Sideloader, Account)>>;
 
 use device::{get_devices, select_device};
 use operation::TauriOperationUpdateEmitter;
 use tauri_plugin_dialog::DialogExt;
+use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
-use crate::device::get_selected_device;
+use crate::device::{get_provider, get_selected_device};
 
 #[tauri::command]
 async fn login(
@@ -120,10 +123,41 @@ async fn install_sidestore_operation(
     isideload_vfs::fs::write(&temp_file_path, &bytes)
         .map_err(|e| AppError::Misc(format!("Failed to write sidestore to disk: {e}")))?;
     op.move_on("download", "sign")?;
-    install_app_internal(sideloader_state, device_state, &op, temp_file_path).await?;
+    install_app_internal(sideloader_state, &device_state, &op, temp_file_path).await?;
     op.start("pairing")?;
 
-    op.fail("pairing", AppError::Misc("Not implemented".to_string()))?;
+    let device_lock = device_state.lock().await;
+
+    let device = op.fail_if_err(
+        "pairing",
+        device_lock
+            .as_ref()
+            .ok_or_else(|| AppError::Misc("No device provider available".into())),
+    )?;
+
+    let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
+
+    let sidestore_info = op.fail_if_err(
+        "pairing",
+        get_sidestore_info(&provider, live_container).await,
+    )?;
+
+    if let Some(info) = sidestore_info {
+        op.fail_if_err(
+            "pairing",
+            place_file(&device.pairing, &provider, info.bundle_id, info.path).await,
+        )?;
+    } else {
+        return op.fail(
+            "pairing",
+            AppError::HouseArrest(
+                "SideStore's not found".into(),
+                "The device did not report SideStore's bundle ID as installed".into(),
+            ),
+        );
+    }
+
+    op.complete("pairing")?;
 
     Ok(())
 }
@@ -149,7 +183,7 @@ async fn install_app_operation(
 
     install_app_internal(
         sideloader_state,
-        device_state,
+        &device_state,
         &op,
         op.fail_if_err(
             "sign",
@@ -163,7 +197,7 @@ async fn install_app_operation(
 
 async fn install_app_internal<'a>(
     sideloader_state: State<'_, SideloaderMutex>,
-    device_state: State<'_, DeviceMutex>,
+    device_state: &State<'_, DeviceMutex>,
     op: &Operation<'a>,
     path: PathBuf,
 ) -> Result<(), AppError> {
@@ -185,7 +219,7 @@ async fn install_app_internal<'a>(
             .ok_or_else(|| AppError::Misc("No device provider available".into())),
     )?;
 
-    let device_provider = device::get_provider(device).await?;
+    let device_provider = get_provider(&device.info).await?;
 
     sign_and_install_app(op, sideloader, &device_provider, path, || async {}).await?;
 
@@ -202,6 +236,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(DeviceMutex::new(None));
             app.manage(SideloaderMutex::new(None));
+            app.manage(CancelMutex::new(None));
 
             let log_dir = app
                 .path()

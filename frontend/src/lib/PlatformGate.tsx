@@ -82,7 +82,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
     }
 
     return rawWarnings as string[];
-  }
+  };
 
   return (
     <>
@@ -118,7 +118,9 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
               <FieldGroup>
                 <Field>
                   <Input
-                    placeholder={t("next.web_warnings.general.pledge_placeholder")}
+                    placeholder={t(
+                      "next.web_warnings.general.pledge_placeholder",
+                    )}
                     type="text"
                     required
                     autoFocus
@@ -132,7 +134,9 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
               <Field>
                 <Button
                   type="submit"
-                  disabled={certification != t("next.web_warnings.general.pledge")}
+                  disabled={
+                    certification != t("next.web_warnings.general.pledge")
+                  }
                   variant="destructive"
                 >
                   {t("apple_id.continue")}

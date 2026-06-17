@@ -77,8 +77,8 @@ export const tauriClient: iloaderAPI = {
   installAppOperation: function (): Promise<void> {
     return invoke("install_app_operation");
   },
-  selectDevice: function (deviceInfo: DeviceInfo): Promise<void> {
-    return invoke("select_device", { deviceInfo });
+  selectDevice: function (device: DeviceInfo): Promise<void> {
+    return invoke("select_device", { device });
   },
   get_selected_device: function (): Promise<DeviceInfo | null> {
     return invoke("get_selected_device");

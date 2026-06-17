@@ -124,7 +124,7 @@ pub async fn get_sidestore_info(
 }
 
 pub async fn place_file(
-    pairing: Vec<u8>,
+    pairing: &Vec<u8>,
     provider: &dyn IdeviceProvider,
     bundle_id: String,
     path: String,

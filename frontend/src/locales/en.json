@@ -237,12 +237,8 @@
         "Unplug and reconnect the device. If the issue persists, try a different USB port and cable.",
         "[platform::web]Close the browser, unplug and reconnect the device, then open the browser again and try again."
       ],
-      "not_logged_in": [
-        "Sign in to your Apple ID first."
-      ],
-      "no_device_selected": [
-        "Select a device before continuing."
-      ],
+      "not_logged_in": ["Sign in to your Apple ID first."],
+      "no_device_selected": ["Select a device before continuing."],
       "anisette": [
         "Ensure your computer is connected to the internet.",
         "Change your anisette server. Try several different servers.",
@@ -328,7 +324,9 @@
       "get_started": "Click refresh to get started"
     },
     "settings": {
-      "logs_description": "View application logs"
+      "logs_description": "View application logs",
+      "title": "Utilities",
+      "description": "Tools & Settings"
     },
     "install": {
       "title": "3. Install",

@@ -44,7 +44,7 @@
     "logo_alt": "iloader logo"
   },
   "apple_id": {
-    "title": "1. Apple ID",
+    "title": "Apple ID",
     "logged_in_as": "Logged in as",
     "sign_out": "Sign Out",
     "signing_out": "Signing Out...",
@@ -77,7 +77,7 @@
     "no_keyring_available": "Unable to save credentials on this device."
   },
   "device": {
-    "title": "2. iDevice",
+    "title": "iDevice",
     "loading_devices": "Loading devices...",
     "no_devices_found": "No devices found",
     "found_device": "Found device",
@@ -321,7 +321,9 @@
     },
     "device": {
       "description": "Choose a device",
-      "get_started": "Click refresh to get started"
+      "desktop_get_started": "Plug in your iDevice and click \"Refresh\" to start",
+      "web_get_started": "Plug in your iDevice and click \"Connect\" to start",
+      "web_connect": "Connect"
     },
     "settings": {
       "logs_description": "View application logs",
@@ -329,7 +331,7 @@
       "description": "Tools & Settings"
     },
     "install": {
-      "title": "3. Install",
+      "title": "Install",
       "description": "Install SideStore on your device",
       "variant_description": "SideStore Variant",
       "variant_hint": "Only change this if you know what you're doing",
@@ -342,6 +344,18 @@
       "install_livecontainer_step_install": "Install LiveContainer+SideStore",
       "sideload_step_sign": "Sign App",
       "sideload_step_install": "Install App"
+    },
+    "misc": {
+      "developed_by": "Developed by nab138",
+      "advanced_mode": "Advanced Mode",
+      "advanced_mode_hint": "Return to guided mode",
+      "guided_mode": "Guided Mode",
+      "guided_mode_hint": "Switch to advanced mode"
+    },
+    "guided": {
+      "step_1_title": "Select Device",
+      "step_2_title": "Log In",
+      "step_3_title": "Install SideStore"
     }
   }
 }

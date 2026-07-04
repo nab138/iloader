@@ -28,6 +28,7 @@ use device::{get_devices, select_device};
 use operation::TauriOperationUpdateEmitter;
 use tauri_plugin_dialog::DialogExt;
 use tokio_util::sync::CancellationToken;
+use tracing::info;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::device::{get_provider, get_selected_device};
@@ -110,13 +111,17 @@ async fn install_sidestore_operation(
     let mut downloaded: u64 = 0;
     let mut stream = response.bytes_stream();
     let mut bytes = Vec::with_capacity(total_size as usize);
+    let mut last_progress_update: f32 = 0.0;
     while let Some(item) = stream.next().await {
         let chunk =
             item.map_err(|e| AppError::Misc(format!("Failed to download sidestore: {e}")))?;
         downloaded += chunk.len() as u64;
         bytes.extend_from_slice(&chunk);
         let progress = downloaded as f32 / total_size as f32;
-        op.progress("download", progress)?;
+        if progress - last_progress_update >= 0.1 {
+            op.progress("download", progress)?;
+            last_progress_update = progress;
+        }
     }
     let temp_dir = isideload_vfs::fs::temp_dir();
     let temp_file_path = temp_dir.join("sidestore.ipa");

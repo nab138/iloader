@@ -18,14 +18,20 @@ import {
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { client } from "@/App";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { LogIn, LogOut } from "lucide-react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { usePlatform } from "@/lib/PlatformContext";
 
-function Account() {
+function Account({
+  wizardMode,
+  progressWizardCallback,
+}: {
+  wizardMode?: boolean;
+  progressWizardCallback?: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
@@ -70,7 +76,7 @@ function Account() {
     return rawWarnings as string[];
   };
 
-  return (
+  const dialogs = (
     <>
       <Dialog
         open={warningOpen}
@@ -170,6 +176,138 @@ function Account() {
           </form>
         </DialogContent>
       </Dialog>
+    </>
+  );
+
+  const loggedInAsComponent = (
+    <div className="flex items-center gap-4 border rounded-md bg-secondary p-3">
+      <div className="flex flex-col items-start">
+        <div className="text-xs font-normal text-muted-foreground">
+          {t("apple_id.logged_in_as")}
+        </div>
+        <div className="text-base">
+          {loggedInAs?.first_name} {loggedInAs?.last_name}
+        </div>
+      </div>
+
+      <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
+        <div>{loggedInAs?.email}</div>
+      </div>
+    </div>
+  );
+
+  const logOutButton = (
+    <Button
+      variant="destructive"
+      onClick={async () => {
+        alert("todo");
+      }}
+    >
+      <LogOut />
+      {t("apple_id.sign_out")}
+    </Button>
+  );
+
+  const logInForm = (
+    <FieldGroup>
+      <FieldSet>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel htmlFor="account-email">
+              {t("next.apple_id.email_label")}
+            </FieldLabel>
+            <Input
+              id="account-email"
+              placeholder="example@icloud.com"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => {
+                if (!warningAcknowledged && platform === "web")
+                  setWarningOpen(true);
+                setEmail(e.target.value);
+              }}
+            />
+          </Field>
+          <Field className="mb-5">
+            <FieldLabel htmlFor="account-password">
+              {t("next.apple_id.password_label")}
+            </FieldLabel>
+            <Input
+              id="account-password"
+              placeholder="••••••••"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => {
+                if (!warningAcknowledged && platform === "web")
+                  setWarningOpen(true);
+                setPassword(e.target.value);
+              }}
+            />
+          </Field>
+        </FieldGroup>
+      </FieldSet>
+    </FieldGroup>
+  );
+
+  const formSubmit = useCallback(
+    (e: React.SubmitEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      let promise = client.login(email, password, () => {
+        setDialogOpen(true);
+        return new Promise((resolve) => {
+          resolve2FARef.current = resolve;
+        });
+      });
+      toast.promise(promise, {
+        loading: t("apple_id.logging_in"),
+        success: t("apple_id.logged_in_success"),
+        error: (e) => e,
+      });
+      promise.then(() => {
+        checkLoggedInStatus();
+        if (progressWizardCallback) {
+          progressWizardCallback();
+        }
+      });
+    },
+    [email, password, twoFactorCode, t, progressWizardCallback],
+  );
+  if (wizardMode) {
+    return (
+      <>
+        {dialogs}
+        {loggedInAs ? (
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 flex-1">
+              <div>{loggedInAsComponent}</div>
+              <div className="flex justify-center">{logOutButton}</div>
+            </div>
+          </div>
+        ) : (
+          <form className="contents" onSubmit={formSubmit}>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 flex-1 justify-center items-center ">
+                <div className="min-w-[min(100%,max(400px,35%))]">
+                  {logInForm}
+                </div>
+                <div className="flex justify-center">
+                  <Button type="submit" className="w-fit">
+                    <LogIn />
+                    {t("apple_id.login")}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </form>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
       <Card className="min-w-[min(100%,max(400px,35%))] flex-1">
         <CardHeader>
           <CardTitle className="text-xl">{t("apple_id.title")}</CardTitle>
@@ -178,97 +316,12 @@ function Account() {
         </CardHeader>
         {loggedInAs ? (
           <>
-            <CardContent className="h-full">
-              <div className="flex items-center gap-4 border rounded-md bg-secondary p-3">
-                <div className="flex flex-col items-start">
-                  <div className="text-xs font-normal text-muted-foreground">
-                    {t("apple_id.logged_in_as")}
-                  </div>
-                  <div className="text-base">
-                    {loggedInAs.first_name} {loggedInAs.last_name}
-                  </div>
-                </div>
-
-                <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
-                  <div>{loggedInAs.email}</div>
-                </div>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button
-                variant="destructive"
-                onClick={async () => {
-                  alert("todo");
-                }}
-              >
-                <LogOut />
-                {t("apple_id.sign_out")}
-              </Button>
-            </CardFooter>
+            <CardContent className="h-full">{loggedInAsComponent}</CardContent>
+            <CardFooter>{logOutButton}</CardFooter>
           </>
         ) : (
-          <form
-            className="contents"
-            onSubmit={(e) => {
-              e.preventDefault();
-              let promise = client.login(email, password, () => {
-                setDialogOpen(true);
-                return new Promise((resolve) => {
-                  resolve2FARef.current = resolve;
-                });
-              });
-              toast.promise(promise, {
-                loading: t("apple_id.logging_in"),
-                success: t("apple_id.logged_in_success"),
-                error: (e) => e,
-              });
-              promise.then(() => {
-                checkLoggedInStatus();
-              });
-            }}
-          >
-            <CardContent className="h-full">
-              <FieldGroup>
-                <FieldSet>
-                  <FieldGroup className="gap-4">
-                    <Field>
-                      <FieldLabel htmlFor="account-email">
-                        {t("next.apple_id.email_label")}
-                      </FieldLabel>
-                      <Input
-                        id="account-email"
-                        placeholder="example@icloud.com"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => {
-                          if (!warningAcknowledged && platform === "web")
-                            setWarningOpen(true);
-                          setEmail(e.target.value);
-                        }}
-                      />
-                    </Field>
-                    <Field className="mb-5">
-                      <FieldLabel htmlFor="account-password">
-                        {t("next.apple_id.password_label")}
-                      </FieldLabel>
-                      <Input
-                        id="account-password"
-                        placeholder="••••••••"
-                        type="password"
-                        required
-                        value={password}
-                        onChange={(e) => {
-                          if (!warningAcknowledged && platform === "web")
-                            setWarningOpen(true);
-                          setPassword(e.target.value);
-                        }}
-                      />
-                    </Field>
-                  </FieldGroup>
-                </FieldSet>
-              </FieldGroup>
-            </CardContent>
+          <form className="contents" onSubmit={formSubmit}>
+            <CardContent className="h-full">{logInForm}</CardContent>
             <CardFooter>
               <Button type="submit" className="w-fit">
                 <LogIn />

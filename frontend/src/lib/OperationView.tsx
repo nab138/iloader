@@ -26,6 +26,7 @@ import { usePlatform } from "./PlatformContext";
 import { useStore } from "./StoreContext";
 import { client } from "../App";
 import { toast } from "sonner";
+import { Progress } from "@/components/ui/progress";
 
 function OperationView() {
   const { t } = useTranslation();
@@ -135,14 +136,7 @@ function OperationView() {
                   <div>{t(step.titleKey)}</div>
                 </div>
                 {started && !completed && !failed && !step.hideProgress && (
-                  <div className="w-full bg-card rounded-full h-2">
-                    <div
-                      className="bg-primary h-2 rounded-full"
-                      style={{
-                        width: `${progress * 100}%`,
-                      }}
-                    />
-                  </div>
+                  <Progress value={progress * 100} className="bg-card" />
                 )}
                 {failed && (
                   <div className="flex flex-col gap-2 w-full min-w-0">

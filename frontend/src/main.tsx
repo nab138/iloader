@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
             <OperationProvider>
               <SideloaderProvider>
                 <App />
-                <Toaster expand />
+                <Toaster expand position="top-right" />
               </SideloaderProvider>
             </OperationProvider>
           </LogProvider>

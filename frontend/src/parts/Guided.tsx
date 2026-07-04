@@ -1,0 +1,95 @@
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import Account from "./Account";
+import Devices from "./Devices";
+import Install from "./Install";
+import { useSideloader } from "@/lib/SideloaderContext";
+import { useTranslation } from "react-i18next";
+
+function Guided() {
+  const { selectedDevice, guidedStep, setGuidedStep } = useSideloader();
+  const { t } = useTranslation();
+
+  return (
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle className="text-xl">Install SideStore</CardTitle>
+        <CardDescription>
+          iloader will guide you through installing SideStore in 3 easy steps.
+        </CardDescription>
+        <div className="mt-6 px-2 md:px-5">
+          <div className="relative flex justify-between">
+            <div className="absolute top-3.5 left-8 right-8 h-[2px] bg-muted" />
+            <div
+              className="absolute top-3.5 left-8 h-[2px] bg-primary transition-all duration-500 ease-in-out"
+              style={{ width: `calc((100% - 4rem) * ${(guidedStep - 1) / 2})` }}
+            />
+            {[
+              { id: 1, label: t("next.guided.step_1_title") },
+              { id: 2, label: t("next.guided.step_2_title") },
+              { id: 3, label: t("next.guided.step_3_title") },
+            ].map((s) => (
+              <div key={s.id} className="flex flex-col items-center w-16 z-10">
+                <div
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-semibold ring-[8px] ring-card transition-colors duration-500 ${
+                    guidedStep >= s.id
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {s.id}
+                </div>
+                <span
+                  className={`text-sm mt-3 text-center whitespace-nowrap transition-colors duration-500 ${
+                    guidedStep >= s.id
+                      ? "text-foreground font-medium"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="h-full gap-2 flex flex-col align-start justify-start">
+        {guidedStep === 1 && <Devices wizardMode />}
+        {guidedStep === 2 && (
+          <Account wizardMode progressWizardCallback={() => setGuidedStep(3)} />
+        )}
+        {guidedStep === 3 && <Install wizardMode />}
+      </CardContent>
+      <CardFooter>
+        <div className="ml-auto flex gap-2">
+          {guidedStep > 1 && (
+            <Button
+              onClick={() => setGuidedStep((prev) => Math.max(prev - 1, 1))}
+              variant="outline"
+            >
+              Back
+            </Button>
+          )}
+          {guidedStep < 3 && (
+            <Button
+              onClick={() => setGuidedStep((prev) => Math.min(prev + 1, 3))}
+              disabled={
+                !((guidedStep === 1 && selectedDevice) || guidedStep === 2)
+              }
+            >
+              Next
+            </Button>
+          )}
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}
+export default Guided;

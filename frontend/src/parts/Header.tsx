@@ -25,11 +25,6 @@ function Header() {
         >
           {BETA ? "Beta " : ""}v{__APP_VERSION__}
         </Badge>
-        {BETA && (
-          <Badge className="bg-yellow-900 text-yellow-200">
-            Beta version. Use with caution.
-          </Badge>
-        )}
       </div>
       <div className="flex gap-4 flex-wrap justify-center">
         <div className="flex flex-col items-center gap-1">

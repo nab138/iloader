@@ -1,7 +1,12 @@
-use isideload::auth::apple_account::AppleAccount;
+use isideload::{
+    auth::apple_account::AppleAccount, dev::certificates::CertificatesApi,
+    sideload::sideloader::Sideloader,
+};
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::wasm_bindgen;
+
+use crate::error::AppError;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[wasm_bindgen(getter_with_clone)]
@@ -20,4 +25,48 @@ impl Account {
             last_name: last.into(),
         })
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[wasm_bindgen(getter_with_clone)]
+pub struct CertificateInfo {
+    pub name: Option<String>,
+    pub certificate_id: Option<String>,
+    pub serial_number: Option<String>,
+    pub machine_name: Option<String>,
+    pub machine_id: Option<String>,
+}
+
+pub async fn get_certificates(
+    sideloader: &mut Sideloader,
+) -> Result<Vec<CertificateInfo>, AppError> {
+    let team = sideloader.get_team().await?;
+    let dev_session = sideloader.get_dev_session();
+
+    let certificates = dev_session.list_all_development_certs(&team, None).await?;
+
+    Ok(certificates
+        .into_iter()
+        .map(|cert| CertificateInfo {
+            name: cert.name,
+            certificate_id: cert.certificate_id,
+            serial_number: cert.serial_number,
+            machine_name: cert.machine_name,
+            machine_id: cert.machine_id,
+        })
+        .collect())
+}
+
+pub async fn revoke_certificate(
+    serial_number: String,
+    sideloader: &mut Sideloader,
+) -> Result<(), AppError> {
+    let team = sideloader.get_team().await?;
+    let dev_session = sideloader.get_dev_session();
+
+    dev_session
+        .revoke_development_cert(&team, &serial_number, None)
+        .await?;
+
+    Ok(())
 }

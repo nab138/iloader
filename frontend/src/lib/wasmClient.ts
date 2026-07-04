@@ -5,8 +5,11 @@ import initWasm, {
   install_app_operation,
   install_sidestore_operation,
   get_selected_device,
+  get_certificates,
+  revoke_certificate,
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
+import type { Certificate } from "@/parts/settings/Certificates";
 
 export const wasmClient: iloaderAPI = {
   async init() {
@@ -72,5 +75,25 @@ export const wasmClient: iloaderAPI = {
       return null;
     }
     return device;
+  },
+  getCertificates: function (): Promise<Certificate[]> {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const certificates = await get_certificates();
+        resolve(certificates);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  },
+  revokeCertificate: function (serialNumber: string): Promise<void> {
+    return new Promise(async (resolve, reject) => {
+      try {
+        await revoke_certificate(serialNumber);
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
   },
 };

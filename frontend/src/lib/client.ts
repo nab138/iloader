@@ -1,3 +1,5 @@
+import type { Certificate } from "@/parts/settings/Certificates";
+
 export type DeviceInfo = {
   udid: string;
   name: string;
@@ -38,6 +40,8 @@ export interface iloaderAPI {
     livecontainer: boolean,
   ): Promise<void>;
   installAppOperation(): Promise<void>;
+  getCertificates(): Promise<Certificate[]>;
+  revokeCertificate(serialNumber: string): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

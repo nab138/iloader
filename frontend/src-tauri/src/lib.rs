@@ -2,7 +2,7 @@ use std::{path::PathBuf, time::Duration};
 
 use futures::StreamExt;
 use iloader_core::{
-    account::Account,
+    account::{Account, CertificateInfo},
     device::DeviceInfoWithPairing,
     error::AppError,
     operation::Operation,
@@ -118,7 +118,7 @@ async fn install_sidestore_operation(
         downloaded += chunk.len() as u64;
         bytes.extend_from_slice(&chunk);
         let progress = downloaded as f32 / total_size as f32;
-        if progress - last_progress_update >= 0.1 {
+        if progress - last_progress_update >= 0.01 {
             op.progress("download", progress)?;
             last_progress_update = progress;
         }
@@ -231,6 +231,32 @@ async fn install_app_internal<'a>(
     Ok(())
 }
 
+#[tauri::command]
+async fn get_certificates(
+    sideloader_state: State<'_, SideloaderMutex>,
+) -> Result<Vec<CertificateInfo>, AppError> {
+    let mut sideloader_lock = sideloader_state.lock().await;
+
+    let (sideloader, _) = sideloader_lock
+        .as_mut()
+        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+
+    iloader_core::account::get_certificates(sideloader).await
+}
+
+#[tauri::command]
+async fn revoke_certificate(
+    sideloader_state: State<'_, SideloaderMutex>,
+    serial_number: String,
+) -> Result<(), AppError> {
+    let mut sideloader_lock = sideloader_state.lock().await;
+    let (sideloader, _) = sideloader_lock
+        .as_mut()
+        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+
+    iloader_core::account::revoke_certificate(serial_number, sideloader).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -282,7 +308,9 @@ pub fn run() {
             install_sidestore_operation,
             install_app_operation,
             select_device,
-            get_selected_device
+            get_selected_device,
+            get_certificates,
+            revoke_certificate
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

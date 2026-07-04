@@ -11,7 +11,7 @@ use std::{
 
 use idevice::{IdeviceService, lockdown::LockdownClient, provider::IdeviceProvider};
 use iloader_core::{
-    account::Account,
+    account::{Account, CertificateInfo},
     device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing},
     error::{AppError, WasmError},
     operation::Operation,
@@ -528,4 +528,36 @@ async fn yield_to_browser() {
     });
 
     let _ = JsFuture::from(promise).await;
+}
+
+#[wasm_bindgen]
+pub async fn get_certificates() -> Result<Vec<CertificateInfo>, WasmError> {
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    let mut sideloader_lock = sideloader_mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to lock sideloader mutex: {e:?}")))?;
+
+    let (sideloader, _) = sideloader_lock
+        .as_mut()
+        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+
+    let certificates = iloader_core::account::get_certificates(sideloader).await?;
+
+    Ok(certificates)
+}
+
+#[wasm_bindgen]
+pub async fn revoke_certificate(serial_number: String) -> Result<(), WasmError> {
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    let mut sideloader_lock = sideloader_mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to lock sideloader mutex: {e:?}")))?;
+
+    let (sideloader, _) = sideloader_lock
+        .as_mut()
+        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+
+    iloader_core::account::revoke_certificate(serial_number, sideloader).await?;
+
+    Ok(())
 }

@@ -1,17 +1,17 @@
 # Beta:
 
 - [x] Pairing file placement
+- [x] Certificates Screen
 - [ ] Auto revoke screen for max certificates
-- [ ] Certificates Screen
-- [ ] App IDs screen
-- [ ] Pick a license
 - [ ] Anisette server picker
 - [ ] "Accept trust prompts" screen
 - [ ] Better webusb error suggestions
+- [ ] Ctrl + l logs shortcut
 
 # Release
 
-- [ ] Ctrl + l logs shortcut
+- [ ] App IDs screen
+- [ ] Pick a license
 - [ ] Language select/settings in guided mode
 - [ ] Pairing file versioning and delete button
 - [ ] Save apple id credentials in the desktop app
@@ -30,3 +30,4 @@
 - [ ] out of range integral type conversion
 - [ ] no valid provisioning profile?
 - [ ] Normalize app id names (remove spaces, special characters, etc) so that more apps work
+- [ ] Fix the same device showing up over network and usb breaking things

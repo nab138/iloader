@@ -328,7 +328,8 @@
     "settings": {
       "logs_description": "View application logs",
       "title": "Utilities",
-      "description": "Tools & Settings"
+      "description": "Tools & Settings",
+      "certificates_description": "View & Revoke Developer Certificates"
     },
     "install": {
       "title": "Install",

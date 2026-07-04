@@ -4,6 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { AppError } from "./error";
 import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
+import type { Certificate } from "@/parts/settings/Certificates";
 
 export const tauriClient: iloaderAPI = {
   async init() {},
@@ -82,5 +83,11 @@ export const tauriClient: iloaderAPI = {
   },
   get_selected_device: function (): Promise<DeviceInfo | null> {
     return invoke("get_selected_device");
+  },
+  getCertificates: function (): Promise<Certificate[]> {
+    return invoke<Certificate[]>("get_certificates");
+  },
+  revokeCertificate: function (serialNumber: string): Promise<void> {
+    return invoke("revoke_certificate", { serialNumber });
   },
 };

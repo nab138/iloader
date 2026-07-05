@@ -1,4 +1,7 @@
-use iloader_core::{error::AppError, place_pairing::place_file};
+use iloader_core::{
+    error::AppError,
+    place_pairing::{PairingAppInfo, place_file},
+};
 use tauri::State;
 
 use crate::{DeviceMutex, device::get_provider};
@@ -20,4 +23,21 @@ pub async fn place_pairing_cmd(
     let provider = get_provider(&device.info).await?;
 
     place_file(&device.pairing, &provider, bundle_id, path).await
+}
+
+#[tauri::command]
+pub async fn installed_pairing_apps(
+    device_state: State<'_, DeviceMutex>,
+) -> Result<Vec<PairingAppInfo>, AppError> {
+    let device = {
+        let device_guard = device_state.lock().await;
+        match &*device_guard {
+            Some(d) => d.clone(),
+            None => return Err(AppError::NoDeviceSelected),
+        }
+    };
+
+    let provider = get_provider(&device.info).await?;
+
+    iloader_core::place_pairing::installed_pairing_apps(&provider).await
 }

@@ -14,9 +14,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { useError } from "@/lib/ErrorContext";
+import { useSideloader } from "@/lib/SideloaderContext";
 import { MonitorSmartphone } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +34,9 @@ function Pairing() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [failed, setFailed] = useState<boolean>(false);
+  const [open, setOpen] = useState<boolean>(false);
   const loadingRef = useRef<boolean>(false);
+  const { selectedDevice } = useSideloader();
 
   const { err } = useError();
 
@@ -63,22 +65,35 @@ function Pairing() {
   }, [setApps, t]);
 
   return (
-    <Dialog>
-      <DialogTrigger asChild onClick={loadApps}>
-        <Button variant="outline">
-          <MonitorSmartphone />
-          {t("pairing.manage")}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="flex w-fit max-w-[calc(100vw-2rem)] flex-col !w-fit !max-w-[calc(100vw-2rem)] sm:!max-w-[calc(100vw-2rem)]">
-        <DialogHeader>
-          <DialogTitle>{t("pairing.manage")}</DialogTitle>
-          <DialogDescription>
-            {t("next.settings.pairing_description")}
-          </DialogDescription>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          if (selectedDevice) {
+            setOpen(true);
+            loadApps();
+          } else toast.error(t("app.must_select_device"));
+        }}
+      >
+        <MonitorSmartphone />
+        {t("pairing.manage")}
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={(isOpen) => {
+          setOpen(isOpen);
+        }}
+      >
+        <DialogContent className="flex w-fit max-w-[calc(100vw-2rem)] flex-col !w-fit !max-w-[calc(100vw-2rem)] sm:!max-w-[calc(100vw-2rem)]">
+          <DialogHeader>
+            <DialogTitle>{t("pairing.manage")}</DialogTitle>
+            <DialogDescription>
+              {t("next.settings.pairing_description")}
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

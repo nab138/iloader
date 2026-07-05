@@ -31,7 +31,10 @@ use tokio_util::sync::CancellationToken;
 use tracing::info;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
-use crate::device::{get_provider, get_selected_device};
+use crate::{
+    device::{get_provider, get_selected_device},
+    pairing::installed_pairing_apps,
+};
 
 #[tauri::command]
 async fn login(
@@ -310,7 +313,8 @@ pub fn run() {
             select_device,
             get_selected_device,
             get_certificates,
-            revoke_certificate
+            revoke_certificate,
+            installed_pairing_apps
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

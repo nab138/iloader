@@ -5,6 +5,7 @@ import type { AppError } from "./error";
 import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
 import type { Certificate } from "@/parts/settings/Certificates";
+import type { PairingAppInfo } from "@/parts/settings/Pairing";
 
 export const tauriClient: iloaderAPI = {
   async init() {},
@@ -89,5 +90,8 @@ export const tauriClient: iloaderAPI = {
   },
   revokeCertificate: function (serialNumber: string): Promise<void> {
     return invoke("revoke_certificate", { serialNumber });
+  },
+  installedPairingApps: function (): Promise<PairingAppInfo[]> {
+    return invoke<PairingAppInfo[]>("installed_pairing_apps");
   },
 };

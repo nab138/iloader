@@ -10,6 +10,7 @@ import initWasm, {
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
 import type { Certificate } from "@/parts/settings/Certificates";
+import type { PairingAppInfo } from "@/parts/settings/Pairing";
 
 export const wasmClient: iloaderAPI = {
   async init() {
@@ -95,5 +96,8 @@ export const wasmClient: iloaderAPI = {
         reject(error);
       }
     });
+  },
+  installedPairingApps: function (): Promise<PairingAppInfo[]> {
+    throw new Error("Function not implemented.");
   },
 };

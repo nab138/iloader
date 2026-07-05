@@ -5,7 +5,7 @@
 - [ ] Auto revoke screen for max certificates
 - [ ] Anisette server picker
 - [ ] "Accept trust prompts" screen
-- [ ] App-wide error suggestions
+- [x] App-wide error suggestions
 - [ ] Ctrl + l logs shortcut
 
 # Release

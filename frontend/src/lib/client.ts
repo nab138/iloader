@@ -1,4 +1,5 @@
 import type { Certificate } from "@/parts/settings/Certificates";
+import type { PairingAppInfo } from "@/parts/settings/Pairing";
 
 export type DeviceInfo = {
   udid: string;
@@ -42,6 +43,7 @@ export interface iloaderAPI {
   installAppOperation(): Promise<void>;
   getCertificates(): Promise<Certificate[]>;
   revokeCertificate(serialNumber: string): Promise<void>;
+  installedPairingApps(): Promise<PairingAppInfo[]>;
 }
 
 let clientInstance: iloaderAPI | null = null;

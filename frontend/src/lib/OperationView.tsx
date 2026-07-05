@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  copyError,
   getErrorSuggestions,
   parseLinkToken,
   type ErrorVariant,
@@ -25,7 +26,6 @@ import {
 import { usePlatform } from "./PlatformContext";
 import { useStore } from "./StoreContext";
 import { client } from "../App";
-import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";
 
 function OperationView() {
@@ -249,17 +249,9 @@ function OperationView() {
             {opFailed && (
               <Button
                 variant="outline"
-                onClick={() => {
-                  navigator.clipboard.writeText(
-                    "```\n" +
-                      (state.failed[0]?.extra_details?.message.replace(
-                        /^\n+/,
-                        "",
-                      ) ?? t("common.no_error")) +
-                      "\n```",
-                  );
-                  toast.success(t("common.copied_success"));
-                }}
+                onClick={() =>
+                  copyError(state.failed[0]?.extra_details, platform, t)
+                }
               >
                 {t("common.copy_to_clipboard")}
               </Button>

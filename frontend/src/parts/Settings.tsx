@@ -22,9 +22,10 @@ import { client } from "@/App";
 import { useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { IdCard, MonitorSmartphone } from "lucide-react";
+import { IdCard } from "lucide-react";
 import Logs from "./settings/Logs";
 import Certificates from "./settings/Certificates";
+import Pairing from "./settings/Pairing";
 
 function Settings() {
   const [lang, setLang] = useStore<string>("lang", "en");
@@ -84,10 +85,7 @@ function Settings() {
           <IdCard />
           {t("app_ids.manage")}
         </Button>
-        <Button variant="outline" onClick={() => toast("Not implemented yet")}>
-          <MonitorSmartphone />
-          {t("pairing.manage")}
-        </Button>
+        <Pairing />
         <Logs />
       </CardFooter>
     </Card>

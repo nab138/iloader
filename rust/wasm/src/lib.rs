@@ -91,7 +91,17 @@ pub fn main() {
 
 #[wasm_bindgen]
 pub async fn get_devices() -> Result<JsValue, WasmError> {
-    let mut provider = get_webusb_provider("iloader-web").await?;
+    let provider_res = get_webusb_provider("iloader-web").await;
+
+    if let Err(e) = &provider_res {
+        if let AppError::WebUSB(msg) = e {
+            if msg.contains("No device selected") {
+                return Ok(serde_wasm_bindgen::to_value(&Vec::<DeviceInfo>::new())
+                    .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?);
+            }
+        }
+    }
+    let mut provider = provider_res?;
 
     let mut lockdown_client = LockdownClient::connect(&provider).await.map_err(|e| {
         console::error_1(&format!("Unable to connect to lockdown: {e:?}").into());

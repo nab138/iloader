@@ -5,7 +5,7 @@
 - [ ] Auto revoke screen for max certificates
 - [ ] Anisette server picker
 - [ ] "Accept trust prompts" screen
-- [ ] Better webusb error suggestions
+- [ ] App-wide error suggestions
 - [ ] Ctrl + l logs shortcut
 
 # Release

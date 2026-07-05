@@ -13,11 +13,13 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useSideloader } from "@/lib/SideloaderContext";
+import { useError } from "@/lib/ErrorContext";
 
 function Devices({ wizardMode }: { wizardMode?: boolean }) {
   const { selectedDevice, setSelectedDevice, devices, setDevices } =
     useSideloader();
   const { t } = useTranslation();
+  const { err } = useError();
 
   const checkDevice = async () => {
     try {
@@ -101,14 +103,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                 return "Found " + len + " device" + (len > 1 ? "s" : "");
               }
             },
-            error: (e) => {
-              console.log(e);
-              if (e instanceof Object && "message" in e) {
-                return e.message as string;
-              } else {
-                return "Failed to get devices: " + e;
-              }
-            },
+            error: (e) => err(t("device.unable_load_devices_prefix"), e),
           })
           .unwrap()
           .then(checkDevice);

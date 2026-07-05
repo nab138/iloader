@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { LogIn, LogOut } from "lucide-react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { usePlatform } from "@/lib/PlatformContext";
+import { useError } from "@/lib/ErrorContext";
 
 function Account({
   wizardMode,
@@ -54,6 +55,7 @@ function Account({
 
   const { t } = useTranslation();
   const { platform } = usePlatform();
+  const { err } = useError();
 
   const [warningOpen, setWarningOpen] = useState<boolean>(false);
   const [warningAcknowledged, setWarningAcknowledged] =
@@ -263,7 +265,7 @@ function Account({
       toast.promise(promise, {
         loading: t("apple_id.logging_in"),
         success: t("apple_id.logged_in_success"),
-        error: (e) => e,
+        error: (e) => err(t("apple_id.login_failed"), e),
       });
       promise.then(() => {
         checkLoggedInStatus();

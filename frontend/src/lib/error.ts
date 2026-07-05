@@ -1,47 +1,31 @@
 import type { TFunction } from "i18next";
+import { toast } from "sonner";
 
 export const errorSuggestionKeys = {
-  underage: ["error.suggestions.underage"],
-  account_locked: ["error.suggestions.account_locked"],
+  underage: ["underage"],
+  account_locked: ["account_locked"],
   developer: [],
-  auth: ["error.suggestions.auth"],
-  download: ["error.suggestions.download"],
-  house_arrest: [
-    "error.suggestions.house_arrest",
-    "error.suggestions.trust",
-    "error.suggestions.device_coms",
-  ],
-  remote_pairing: ["error.suggestions.trust", "error.suggestions.pairing"],
-  lockdown_pairing: ["error.suggestions.trust", "error.suggestions.pairing"],
+  auth: ["auth"],
+  download: ["download"],
+  house_arrest: ["house_arrest", "trust", "device_coms", "web_usb"],
+  remote_pairing: ["trust", "pairing"],
+  lockdown_pairing: ["trust", "pairing"],
   canceled: [],
   operation_update: [],
-  device_coms: ["error.suggestions.device_coms", "error.suggestions.trust"],
-  device_coms_with_message: [
-    "error.suggestions.device_coms",
-    "error.suggestions.trust",
-  ],
-  usbmuxd: [
-    "error.suggestions.usbmuxd",
-    "error.suggestions.device_coms",
-    "error.suggestions.trust",
-  ],
-  not_logged_in: ["error.suggestions.not_logged_in"],
-  no_device_selected: ["error.suggestions.no_device_selected"],
-  anisette: ["error.suggestions.anisette"],
-  keyring: ["error.suggestions.keyring", "error.suggestions.admin"],
-  keyring_with_message: [
-    "error.suggestions.keyring",
-    "error.suggestions.admin",
-  ],
-  storage: [
-    "error.suggestions.keyring",
-    "error.suggestions.admin",
-    "error.suggestions.filesystem",
-  ],
-  misc: ["error.suggestions.misc"],
-  filesystem: ["error.suggestions.filesystem", "error.suggestions.admin"],
-  not_enough_app_ids: ["error.suggestions.not_enough_app_ids"],
-  max_apps: ["error.suggestions.max_apps"],
+  device_coms: ["device_coms", "web_usb", "trust"],
+  device_coms_with_message: ["device_coms", "web_usb", "trust"],
+  usbmuxd: ["usbmuxd", "device_coms", "web_usb", "trust"],
+  not_logged_in: ["not_logged_in"],
+  no_device_selected: ["no_device_selected"],
+  anisette: ["anisette"],
+  keyring: ["keyring", "admin"],
+  keyring_with_message: ["keyring", "admin"],
+  storage: ["keyring", "admin", "filesystem"],
+  misc: ["misc"],
+  filesystem: ["filesystem", "admin"],
+  not_enough_app_ids: ["not_enough_app_ids"],
+  max_apps: ["max_apps"],
+  web_usb: ["web_usb", "trust"],
 } as const;
 
 export type ErrorVariant = keyof typeof errorSuggestionKeys;
@@ -72,7 +56,7 @@ const getSuggestionBlock = (
   platform: "mac" | "windows" | "linux" | "web",
   anisetteServer: string,
 ) => {
-  const rawSuggestions = t(key, {
+  const rawSuggestions = t("error.suggestions." + key, {
     returnObjects: true,
     defaultValue: [],
     anisetteServerUrl: normalizeAnisetteServer(anisetteServer),
@@ -156,4 +140,22 @@ export const parseLinkToken = (
   }
 
   return { url: payload, text: payload };
+};
+
+export const copyError = (
+  error: AppError | null,
+  platform: "mac" | "windows" | "linux" | "web",
+  t: TFunction,
+) => {
+  navigator.clipboard.writeText(
+    `iloader Error Report
+Type: ${error?.type ?? "unknown"}
+Version: ${__APP_VERSION__}
+Platform: ${platform}
+` +
+      "```\n" +
+      (error?.message.replace(/^\n+/, "") ?? "unknown error") +
+      "\n```",
+  );
+  toast.success(t("common.copied_success"));
 };

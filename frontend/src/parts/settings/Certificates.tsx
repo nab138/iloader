@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useError } from "@/lib/ErrorContext";
 import { TicketCheck } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,7 @@ function Certificates() {
   const { t } = useTranslation();
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(false);
+  const { err } = useError();
 
   const fetchCertificates = useCallback(async () => {
     setLoading(true);
@@ -32,7 +34,7 @@ function Certificates() {
     toast.promise(promise, {
       loading: t("certificates.loading"),
       success: t("certificates.loaded_success"),
-      error: t("certificates.failed_load"),
+      error: (e) => err(t("certificates.failed_load"), e),
     });
     promise
       .then((certs) => {
@@ -109,7 +111,8 @@ function Certificates() {
                           toast.promise(promise, {
                             loading: t("certificates.revoking"),
                             success: t("certificates.revoked_success"),
-                            error: t("certificates.failed_revoke"),
+                            error: (e) =>
+                              err(t("certificates.failed_revoke"), e),
                           });
                           promise
                             .then(() => {

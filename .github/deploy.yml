@@ -1,0 +1,71 @@
+name: "Deploy iloader"
+
+on:
+  # push:
+  #   branches:
+  #     - "*"
+  # pull_request:
+  #   branches:
+  #     - "*"
+  workflow_dispatch:
+  # release:
+  #   types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache Rust and bun dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            node_modules
+            frontend/node_modules
+          key: iloadernext-${{ hashFiles('**/Cargo.lock', 'package-lock.json') }}
+          restore-keys: |
+            iloadernext-
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install Linux dependencies
+        # if: matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf perl make${{ matrix.args == '--bundles appimage' && ' xdg-utils' || '' }}
+
+      # - name: Add MSVC to PATH
+      #   if: matrix.platform == 'windows-latest'
+      #   uses: ilammy/msvc-dev-cmd@v1
+
+      # - name: Install Perl and Make for Windows
+      #   if: matrix.platform == 'windows-latest'
+      #   run: |
+      #     choco install strawberryperl make --no-progress
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install frontend dependencies
+        run: cd frontend && bun i --frozen-lockfile
+
+      - name: Build frontend
+        run: cd frontend && bun build_prod
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./frontend/dist"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

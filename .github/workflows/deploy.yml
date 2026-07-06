@@ -57,7 +57,12 @@ jobs:
       - name: Install frontend dependencies
         run: cd frontend && bun i --frozen-lockfile
 
+      - name: Install wasm-pack
+        run: cargo install wasm-pack
+
       - name: Build frontend
+        env:
+          RUSTFLAGS: "--cfg=web_sys_unstable_apis"
         run: cd frontend && bun build_prod
 
       - name: Setup Pages

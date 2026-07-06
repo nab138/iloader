@@ -10,6 +10,7 @@
 
 # Release
 
+- [ ] Detect "device is locked" error when pairing
 - [ ] Anisette Picker
 - [ ] Auto revoke screen for max certificates
 - [ ] App IDs screen
@@ -21,10 +22,10 @@
 - [ ] Auto anisette fallback (or maybe local anisette???)
 - [ ] Finalize new localization strings and remove unused old ones
 - [ ] Add app id saving options
-- [ ] Make UI more intuitive and fill the screen
 - [ ] Import/Export certs
 - [ ] Export accounts?
 - [ ] Developer mode detection
+- [ ] Wireless pairing
 
 # Bugs
 

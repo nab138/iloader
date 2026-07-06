@@ -84,6 +84,48 @@ function Pairing() {
           {!loading && apps.length === 0 && (
             <p>{t("pairing.no_supported_apps_found")}</p>
           )}
+          {!loading && apps.length > 0 && (
+            <div className="max-w-full overflow-x-auto">
+              <table className="w-max border-collapse border border-border text-center whitespace-nowrap">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="border-r border-border px-4 py-2">
+                      {t("pairing.name")}
+                    </th>
+                    <th className="border-r border-border px-4 py-2">
+                      {t("pairing.bundle_id")}
+                    </th>
+                    <th className="px-4 py-2">
+                      {t("pairing.place_pairing_file")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {apps.map((app, i) => (
+                    <tr
+                      key={app.bundleId}
+                      className={
+                        "border-b border-border" +
+                        (i === apps.length - 1 ? " border-b-0" : "")
+                      }
+                    >
+                      <td className="border-r border-border px-4 py-2">
+                        {app.name}
+                      </td>
+                      <td className="border-r border-border px-4 py-2">
+                        {app.bundleId}
+                      </td>
+                      <td className="border-r border-border px-4 py-2">
+                        <Button size="sm" onClick={() => {}}>
+                          {t("pairing.place")}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <Button
             variant="destructive"
             onClick={() =>

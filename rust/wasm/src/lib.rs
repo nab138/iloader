@@ -570,7 +570,7 @@ pub async fn get_certificates() -> Result<Vec<CertificateInfo>, WasmError> {
 
     let (sideloader, _) = sideloader_lock
         .as_mut()
-        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+        .ok_or_else(|| AppError::NotLoggedIn)?;
 
     let certificates = iloader_core::account::get_certificates(sideloader).await?;
 
@@ -586,7 +586,7 @@ pub async fn revoke_certificate(serial_number: String) -> Result<(), WasmError> 
 
     let (sideloader, _) = sideloader_lock
         .as_mut()
-        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+        .ok_or_else(|| AppError::NotLoggedIn)?;
 
     iloader_core::account::revoke_certificate(serial_number, sideloader).await?;
 
@@ -624,4 +624,21 @@ pub fn delete_stored_pairing() -> Result<(), WasmError> {
 
     storage.delete(&format!("rppairing_file_{}", device_info.info.udid))?;
     Ok(())
+}
+
+#[wasm_bindgen]
+pub async fn installed_pairing_apps() -> Result<JsValue, WasmError> {
+    let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+    let device_guard = mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))?;
+
+    let (provider, _) = device_guard
+        .as_ref()
+        .ok_or_else(|| AppError::NoDeviceSelected)?;
+
+    let apps = iloader_core::place_pairing::installed_pairing_apps(provider).await?;
+
+    Ok(serde_wasm_bindgen::to_value(&apps)
+        .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)
 }

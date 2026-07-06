@@ -9,6 +9,7 @@ import initWasm, {
   revoke_certificate,
   cancel_pairing,
   delete_stored_pairing,
+  installed_pairing_apps,
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
 import type { Certificate } from "@/parts/settings/Certificates";
@@ -100,7 +101,14 @@ export const wasmClient: iloaderAPI = {
     });
   },
   installedPairingApps: function (): Promise<PairingAppInfo[]> {
-    return Promise.resolve([]);
+    return new Promise(async (resolve, reject) => {
+      try {
+        const apps = await installed_pairing_apps();
+        resolve(apps);
+      } catch (error) {
+        reject(error);
+      }
+    });
   },
   cancelPairing: function (): Promise<void> {
     return new Promise((resolve, reject) => {

@@ -2905,9 +2905,9 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "idevice"
-version = "0.1.61"
+version = "0.1.64"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab414e99190ac3dcd39587a210c1799ec3f8ef5943d132024108409bfa6976ab"
+checksum = "48e95040e91503e7425835843e5e985ab1ea440db9b965972021e7b845c2a6ae"
 dependencies = [
  "aes 0.8.4",
  "async-stream",
@@ -3526,9 +3526,9 @@ dependencies = [
 
 [[package]]
 name = "jktcp"
-version = "0.1.5"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d8c094fb3ffeaa1c4b94d176c6fd6d615433c9d25e0e5a52f56b96635e4d246"
+checksum = "54408d8a86952b9f1cc009782ad7bbb4007a7caaba0599db441e0eae8785288c"
 dependencies = [
  "futures",
  "getrandom 0.3.4",
@@ -4004,24 +4004,21 @@ dependencies = [
 
 [[package]]
 name = "netmuxd"
-version = "0.3.2"
+version = "0.4.1"
+source = "git+https://github.com/nab138/netmuxd#a8e4232f6f9503ae4603245dfc4d5f7c19163e48"
 dependencies = [
- "base64 0.22.1",
  "colored",
  "crossfire",
  "env_logger",
  "futures-util",
  "getrandom 0.2.17",
  "getrandom 0.4.2",
- "hkdf",
- "hmac 0.12.1",
  "idevice",
  "log",
  "mdns-sd",
  "nusb",
  "plist",
  "plist-macro",
- "sha2 0.10.9",
  "thiserror 2.0.18",
  "tokio",
  "uuid",

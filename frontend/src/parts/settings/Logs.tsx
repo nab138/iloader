@@ -5,7 +5,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -19,7 +18,7 @@ import {
 import { LogLevel, useLogs } from "@/lib/LogContext";
 import { useStore } from "@/lib/StoreContext";
 import { FileClock } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
@@ -28,6 +27,7 @@ function Logs() {
     "logLevel",
     String(LogLevel.Info),
   );
+  const [open, setOpen] = useState<boolean>(false);
   const { t } = useTranslation();
 
   const logLevelOptions = useMemo(
@@ -49,71 +49,85 @@ function Logs() {
     });
   }, [logs, logLevel]);
 
+  useEffect(() => {
+    // listen for ctrl + l to open logs
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === "l") {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline">
-          <FileClock />
-          {t("settings.view_logs")}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="min-w-[min(90vw,1600px)] h-[85vh] md:h-[70vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>{t("settings.logs")}</DialogTitle>
-          <DialogDescription>
-            {t("next.settings.logs_description")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col h-full grow">
-          <Field className="w-full">
-            <FieldLabel>{t("settings.log_level")}</FieldLabel>
-            <Select
-              value={logLevel}
-              onValueChange={(value) => setLogLevel(value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t("settings.log_level")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {logLevelOptions.map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-          <div className="bg-black/80 font-mono rounded-sm border border-border mt-4 grow h-full p-1">
-            {filteredLogs.length > 0 ? (
-              <Virtuoso
-                className="select-text whitespace-nowrap"
-                data={filteredLogs}
-                followOutput="smooth"
-                initialTopMostItemIndex={filteredLogs.length - 1}
-                itemContent={(_index, log) => (
-                  <div>
-                    <span className="text-gray-600">[{log.timestamp}]</span>{" "}
-                    {getHtmlForLevel(log.level)}{" "}
-                    {log.target ? (
-                      <span className="text-gray-400">{log.target}</span>
-                    ) : (
-                      ""
-                    )}{" "}
-                    {log.message}
-                  </div>
-                )}
-              />
-            ) : (
-              <pre className="select-text whitespace-nowrap">
-                <div>{t("settings.no_logs_yet")}</div>
-              </pre>
-            )}
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <FileClock />
+        {t("settings.view_logs")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="min-w-[min(90vw,1600px)] h-[85vh] md:h-[70vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>{t("settings.logs")}</DialogTitle>
+            <DialogDescription>
+              {t("next.settings.logs_description")}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col h-full grow">
+            <Field className="w-full">
+              <FieldLabel>{t("settings.log_level")}</FieldLabel>
+              <Select
+                value={logLevel}
+                onValueChange={(value) => setLogLevel(value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("settings.log_level")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {logLevelOptions.map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+            <div className="bg-black/80 font-mono rounded-sm border border-border mt-4 grow h-full p-1">
+              {filteredLogs.length > 0 ? (
+                <Virtuoso
+                  className="select-text whitespace-nowrap"
+                  data={filteredLogs}
+                  followOutput="smooth"
+                  initialTopMostItemIndex={filteredLogs.length - 1}
+                  itemContent={(_index, log) => (
+                    <div>
+                      <span className="text-gray-600">[{log.timestamp}]</span>{" "}
+                      {getHtmlForLevel(log.level)}{" "}
+                      {log.target ? (
+                        <span className="text-gray-400">{log.target}</span>
+                      ) : (
+                        ""
+                      )}{" "}
+                      {log.message}
+                    </div>
+                  )}
+                />
+              ) : (
+                <pre className="select-text whitespace-nowrap">
+                  <div>{t("settings.no_logs_yet")}</div>
+                </pre>
+              )}
+            </div>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

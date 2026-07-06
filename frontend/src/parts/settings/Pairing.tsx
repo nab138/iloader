@@ -72,12 +72,7 @@ function Pairing() {
         <MonitorSmartphone />
         {t("pairing.manage")}
       </Button>
-      <Dialog
-        open={open}
-        onOpenChange={(isOpen) => {
-          setOpen(isOpen);
-        }}
-      >
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex w-fit max-w-[calc(100vw-2rem)] flex-col !w-fit !max-w-[calc(100vw-2rem)] sm:!max-w-[calc(100vw-2rem)]">
           <DialogHeader>
             <DialogTitle>{t("pairing.manage")}</DialogTitle>

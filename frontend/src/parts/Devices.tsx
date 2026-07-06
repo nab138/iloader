@@ -178,7 +178,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   );
 
   let refreshButton = (
-    <Button onClick={refreshDevices} className="w-full">
+    <Button onClick={refreshDevices}>
       <RefreshCw />
       {t(
         "__TAURI_INTERNALS__" in window

@@ -7,33 +7,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import i18n, { sortedLanguages } from "@/i18next";
-import { useStore } from "@/lib/StoreContext";
-import { client } from "@/App";
-import { useEffect } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { IdCard } from "lucide-react";
 import Logs from "./settings/Logs";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
+import LangSelect from "./LangSelect";
 
 function Settings() {
-  const [lang, setLang] = useStore<string>("lang", "en");
-
-  useEffect(() => {
-    i18n.changeLanguage(lang);
-  }, [lang]);
-
   const { t } = useTranslation();
 
   return (
@@ -43,41 +25,7 @@ function Settings() {
         <CardDescription>{t("next.settings.description")}</CardDescription>
       </CardHeader>
       <CardContent className="h-full">
-        <Field className="w-full">
-          <FieldLabel>{t("app.language")}</FieldLabel>
-          <Select value={lang} onValueChange={(value) => setLang(value)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Language" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {sortedLanguages.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <FieldDescription>
-            <Trans
-              i18nKey="settings.language_hint"
-              components={{
-                translation: (
-                  <span
-                    onClick={() =>
-                      client.openUrl(
-                        "https://github.com/nab138/iloader-next?tab=readme-ov-file#translating",
-                      )
-                    }
-                    role="link"
-                    className="underline cursor-pointer text-primary"
-                  />
-                ),
-              }}
-            />
-          </FieldDescription>
-        </Field>
+        <LangSelect />
       </CardContent>
       <CardFooter className="flex gap-2 flex-wrap">
         <Certificates />

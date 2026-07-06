@@ -12,9 +12,22 @@ import Devices from "./Devices";
 import Install from "./Install";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { useTranslation } from "react-i18next";
+import Logs from "./settings/Logs";
+import LangSelect from "./LangSelect";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Cog } from "lucide-react";
+import Certificates from "./settings/Certificates";
 
 function Guided() {
-  const { selectedDevice, guidedStep, setGuidedStep } = useSideloader();
+  const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
+    useSideloader();
   const { t } = useTranslation();
 
   return (
@@ -68,6 +81,27 @@ function Guided() {
         {guidedStep === 3 && <Install wizardMode />}
       </CardContent>
       <CardFooter>
+        <div className="flex gap-2 flex-wrap">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Cog />
+                {t("app.settings")}
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("app.settings")}</DialogTitle>
+                <DialogDescription>
+                  {t("next.settings.description")}
+                </DialogDescription>
+              </DialogHeader>
+              <LangSelect />
+              <Certificates />
+            </DialogContent>
+          </Dialog>
+          <Logs />
+        </div>
         <div className="ml-auto flex gap-2">
           {guidedStep > 1 && (
             <Button
@@ -81,7 +115,10 @@ function Guided() {
             <Button
               onClick={() => setGuidedStep((prev) => Math.min(prev + 1, 3))}
               disabled={
-                !((guidedStep === 1 && selectedDevice) || guidedStep === 2)
+                !(
+                  (guidedStep === 1 && selectedDevice) ||
+                  (guidedStep === 2 && loggedInAs)
+                )
               }
             >
               Next

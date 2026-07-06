@@ -21,14 +21,14 @@ function App() {
       {platform === "web" && (
         <div
           className={
-            window.location.hostname !== "iloader.app"
+            window.location.hostname === "beta.iloader.app"
               ? "bg-yellow-100 text-yellow-800 p-4"
               : "bg-red-100 text-red-800 p-4"
           }
         >
           <Trans
             i18nKey={
-              window.location.hostname !== "iloader.app"
+              window.location.hostname === "beta.iloader.app"
                 ? "next.web_warnings.official_banner"
                 : "next.web_warnings.unofficial_banner"
             }
@@ -36,14 +36,14 @@ function App() {
               strong: <strong />,
               url: (
                 <span
-                  onClick={() => client.openUrl("https://iloader.app")}
+                  onClick={() => client.openUrl("https://beta.iloader.app")}
                   role="link"
                   className="underline cursor-pointer"
                 />
               ),
             }}
             values={{
-              address: "iloader.app",
+              address: "beta.iloader.app",
             }}
           />
         </div>

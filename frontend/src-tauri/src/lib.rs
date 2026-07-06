@@ -261,8 +261,8 @@ async fn revoke_certificate(
 }
 
 #[tauri::command]
-pub async fn cancel_pairing(cancel_state: State<'_, PairingCancelToken>) -> Result<(), AppError> {
-    let mut guard = cancel_state.lock().unwrap();
+async fn cancel_pairing(cancel_state: State<'_, CancelMutex>) -> Result<(), AppError> {
+    let mut guard = cancel_state.lock().await;
     if let Some(token) = guard.take() {
         token.cancel();
     }

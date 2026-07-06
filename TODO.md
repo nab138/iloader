@@ -2,18 +2,19 @@
 
 - [x] Pairing file placement
 - [x] Certificates Screen
-- [ ] Auto revoke screen for max certificates
-- [ ] Anisette server picker
-- [ ] "Accept trust prompts" screen
+- [x] "Accept trust prompts" screen
 - [x] App-wide error suggestions
 - [ ] Ctrl + l logs shortcut
+- [x] Pairing file delete
 
 # Release
 
+- [ ] Anisette Picker
+- [ ] Auto revoke screen for max certificates
 - [ ] App IDs screen
 - [ ] Pick a license
 - [ ] Language select/settings in guided mode
-- [ ] Pairing file versioning and delete button
+- [ ] Pairing file versioning
 - [ ] Save apple id credentials in the desktop app
 - [ ] SMS 2FA
 - [ ] Pairing file management (placing into other apps, exporting)

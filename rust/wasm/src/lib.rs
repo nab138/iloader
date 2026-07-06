@@ -24,6 +24,7 @@ use isideload::{
     auth::builder::AppleAccountBuilder,
     dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
+    util::storage::SideloadingStorage,
 };
 use netmuxd::usb::provider::UsbMuxProvider;
 use tokio_util::sync::CancellationToken;
@@ -120,6 +121,26 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
         console::error_1(&format!("DeviceName was not a string").into());
         AppError::DeviceComs("DeviceName was not a string".into())
     })?;
+
+    let event = web_sys::CustomEvent::new("pairing").map_err(|e| {
+        AppError::Misc(serde_wasm_bindgen::from_value(e).unwrap_or("Unknown error".to_string()))
+    })?;
+    let js_name = serde_wasm_bindgen::to_value(&device_name)
+        .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?;
+    event.init_custom_event_with_can_bubble_and_cancelable_and_detail(
+        &format!("pairing"),
+        true,
+        false,
+        &js_name,
+    );
+
+    if let Some(window) = web_sys::window() {
+        window.dispatch_event(&event).map_err(|e| {
+            AppError::OperationUpdate(
+                serde_wasm_bindgen::from_value(e).unwrap_or("Unknown error".to_string()),
+            )
+        })?;
+    }
 
     let version_value = lockdown_client
         .get_value(Some("ProductVersion"), None)
@@ -569,5 +590,38 @@ pub async fn revoke_certificate(serial_number: String) -> Result<(), WasmError> 
 
     iloader_core::account::revoke_certificate(serial_number, sideloader).await?;
 
+    Ok(())
+}
+
+#[wasm_bindgen]
+pub fn cancel_pairing() -> Result<(), WasmError> {
+    let mut guard = CANCEL_TOKEN
+        .get_or_init(|| Mutex::new(None))
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire cancel token mutex: {e:?}")))?;
+    if let Some(token) = guard.take() {
+        token.cancel();
+    }
+    Ok(())
+}
+
+#[wasm_bindgen]
+pub fn delete_stored_pairing() -> Result<(), WasmError> {
+    let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+    let device_guard = mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))?;
+
+    let device_info = device_guard.as_ref().map(|(_, info)| info.clone());
+
+    if device_info.is_none() {
+        Err(AppError::NoDeviceSelected)?;
+    }
+
+    let device_info = device_info.unwrap();
+
+    let storage = LocalStorage::new()?;
+
+    storage.delete(&format!("rppairing_file_{}", device_info.info.udid))?;
     Ok(())
 }

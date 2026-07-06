@@ -44,6 +44,8 @@ export interface iloaderAPI {
   getCertificates(): Promise<Certificate[]>;
   revokeCertificate(serialNumber: string): Promise<void>;
   installedPairingApps(): Promise<PairingAppInfo[]>;
+  cancelPairing(): Promise<void>;
+  deleteStoredPairing(): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

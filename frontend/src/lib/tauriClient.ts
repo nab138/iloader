@@ -94,4 +94,7 @@ export const tauriClient: iloaderAPI = {
   installedPairingApps: function (): Promise<PairingAppInfo[]> {
     return invoke<PairingAppInfo[]>("installed_pairing_apps");
   },
+  cancelPairing: function (): Promise<void> {
+    return invoke("cancel_pairing");
+  },
 };

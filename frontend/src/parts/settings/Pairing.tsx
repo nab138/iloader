@@ -33,36 +33,30 @@ function Pairing() {
   const [apps, setApps] = useState<PairingAppInfo[]>([]);
 
   const [loading, setLoading] = useState<boolean>(false);
-  const [failed, setFailed] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
-  const loadingRef = useRef<boolean>(false);
   const { selectedDevice } = useSideloader();
 
   const { err } = useError();
 
   const loadApps = useCallback(async () => {
-    if (loadingRef.current) return;
-    const promise = async () => {
-      loadingRef.current = true;
-      setLoading(true);
-      try {
-        let list = await client.installedPairingApps();
-        setApps(list);
-      } catch (e) {
-        setFailed(true);
-        throw e;
-      } finally {
-        setFailed(false);
-        setLoading(false);
-        loadingRef.current = false;
-      }
-    };
+    setLoading(true);
+    let promise = client.installedPairingApps();
     toast.promise(promise, {
       loading: t("pairing.loading_apps"),
       success: t("pairing.apps_loaded_success"),
       error: (e) => err(t("pairing.failed_load_apps"), e),
     });
-  }, [setApps, t]);
+    promise
+      .then((apps) => {
+        setApps(apps);
+      })
+      .catch((err) => {
+        console.error("Error fetching certificates:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [client, t]);
 
   return (
     <>
@@ -91,6 +85,19 @@ function Pairing() {
               {t("next.settings.pairing_description")}
             </DialogDescription>
           </DialogHeader>
+          <Button
+            variant="destructive"
+            onClick={() =>
+              toast.promise(client.deleteStoredPairing(), {
+                loading: t("settings.deleting_stored_rppairing"),
+                success: t("settings.stored_rppairing_deleted_success"),
+                error: (e) =>
+                  err(t("settings.failed_delete_stored_rppairing"), e),
+              })
+            }
+          >
+            {t("settings.delete_stored_rppairing")}
+          </Button>
         </DialogContent>
       </Dialog>
     </>

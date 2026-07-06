@@ -7,6 +7,8 @@ import initWasm, {
   get_selected_device,
   get_certificates,
   revoke_certificate,
+  cancel_pairing,
+  delete_stored_pairing,
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
 import type { Certificate } from "@/parts/settings/Certificates";
@@ -98,6 +100,26 @@ export const wasmClient: iloaderAPI = {
     });
   },
   installedPairingApps: function (): Promise<PairingAppInfo[]> {
-    throw new Error("Function not implemented.");
+    return Promise.resolve([]);
+  },
+  cancelPairing: function (): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        cancel_pairing();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+  },
+  deleteStoredPairing: function (): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        delete_stored_pairing();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
   },
 };

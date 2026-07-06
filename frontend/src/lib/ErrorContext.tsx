@@ -19,6 +19,7 @@ import { usePlatform } from "./PlatformContext";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -73,7 +74,6 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
     <ErrorContext.Provider
       value={{
         err: (msg: string, err: AppError) => {
-          console.log(err);
           setMsg(msg);
           setError(err);
           setMoreDetailsOpen(false);
@@ -96,6 +96,7 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
             <DialogTitle className="text-xl">
               {t("error.title", { msg: msg ?? t("error.unknown") })}
             </DialogTitle>
+            <DialogDescription>{t("next.error_description")}</DialogDescription>
             <Button
               variant={"secondary"}
               className="w-fit"

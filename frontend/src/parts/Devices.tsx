@@ -9,19 +9,35 @@ import {
 } from "@/components/ui/card";
 import { client } from "@/App";
 import { CheckIcon, RefreshCw, TabletSmartphone } from "lucide-react";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { useError } from "@/lib/ErrorContext";
+import type { DeviceInfo } from "@/lib/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 function Devices({ wizardMode }: { wizardMode?: boolean }) {
-  const { selectedDevice, setSelectedDevice, devices, setDevices } =
-    useSideloader();
+  const {
+    selectedDevice,
+    setSelectedDevice,
+    devices,
+    setDevices,
+    isPairing,
+    setIsPairing,
+    waitingToPair,
+    setWaitingToPair,
+  } = useSideloader();
   const { t } = useTranslation();
   const { err } = useError();
 
-  const checkDevice = async () => {
+  const checkDevice = useCallback(async () => {
     try {
       const device = await client.get_selected_device();
       setSelectedDevice(device);
@@ -29,10 +45,83 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
       toast.error("Failed to check device: " + e);
       setSelectedDevice(null);
     }
-  };
+  }, []);
+
+  const selectDevice = useCallback(async (device: DeviceInfo) => {
+    let delay = setTimeout(() => {
+      setWaitingToPair(device.name);
+      setIsPairing(true);
+    }, 300);
+    let promise = client.selectDevice(device);
+    toast.promise(promise, {
+      loading: t("device.selecting"),
+      success: t("device.selected_success"),
+      error: (e) => err(t("device.failed_select"), e),
+    });
+    promise
+      .then(() => {
+        checkDevice();
+      })
+      .finally(() => {
+        clearTimeout(delay);
+        setIsPairing(false);
+        setWaitingToPair(null);
+      });
+  }, []);
+
+  const refreshDevices = useCallback(async () => {
+    toast
+      .promise(client.getDevices(), {
+        loading: "Getting devices...",
+        success: (response) => {
+          setDevices(response);
+          const len = response.length;
+          if (len === 0) {
+            return "No devices found";
+          } else {
+            return "Found " + len + " device" + (len > 1 ? "s" : "");
+          }
+        },
+        error: (e) => err(t("device.unable_load_devices_prefix"), e),
+      })
+      .unwrap()
+      .then(() => {
+        if (!("__TAURI_INTERNALS__" in window)) {
+          checkDevice();
+          setIsPairing(false);
+          setWaitingToPair(null);
+        }
+      });
+  }, []);
 
   useEffect(() => {
     checkDevice();
+  }, [checkDevice]);
+
+  useEffect(() => {
+    if ("__TAURI_INTERNALS__" in window) {
+      refreshDevices();
+    }
+  }, [refreshDevices]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    if (!("__TAURI_INTERNALS__" in window)) {
+      client
+        .listen<string>("pairing", (e) => {
+          setWaitingToPair(e);
+          setIsPairing(true);
+        })
+        .then((unlistenFunc) => {
+          unlisten = unlistenFunc;
+        });
+    }
+
+    return () => {
+      if (unlisten) {
+        unlisten();
+      }
+    };
   }, []);
 
   let content = (
@@ -64,7 +153,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           }
           onClick={async () => {
             if ("__TAURI_INTERNALS__" in window) {
-              await client.selectDevice(device);
+              selectDevice(device);
               checkDevice();
             }
           }}
@@ -89,26 +178,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   );
 
   let refreshButton = (
-    <Button
-      onClick={async () => {
-        toast
-          .promise(client.getDevices(), {
-            loading: "Getting devices...",
-            success: (response) => {
-              setDevices(response);
-              const len = response.length;
-              if (len === 0) {
-                return "No devices found";
-              } else {
-                return "Found " + len + " device" + (len > 1 ? "s" : "");
-              }
-            },
-            error: (e) => err(t("device.unable_load_devices_prefix"), e),
-          })
-          .unwrap()
-          .then(checkDevice);
-      }}
-    >
+    <Button onClick={refreshDevices} className="w-full">
       <RefreshCw />
       {t(
         "__TAURI_INTERNALS__" in window
@@ -130,18 +200,44 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   }
 
   return (
-    <Card
-      className={"grow flex flex-col min-w-[min(100%,max(400px,35%))] flex-2"}
-    >
-      {!wizardMode && (
-        <CardHeader>
-          <CardTitle className="text-xl">{t("device.title")}</CardTitle>
-          <CardDescription>{t("next.device.description")}</CardDescription>
-        </CardHeader>
-      )}
-      <CardContent className="flex-1 flex flex-col">{content}</CardContent>
-      <CardFooter>{refreshButton}</CardFooter>
-    </Card>
+    <>
+      <Dialog open={isPairing}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>
+              {t("device.pairing_in_progress_header", {
+                device: waitingToPair ?? "Unknown Device",
+              })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("device.pairing_in_progress_hint")}
+            </DialogDescription>
+          </DialogHeader>
+          <Button
+            variant="destructive"
+            onClick={async () => {
+              await client.cancelPairing();
+              setIsPairing(false);
+              setWaitingToPair(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogContent>
+      </Dialog>
+      <Card
+        className={"grow flex flex-col min-w-[min(100%,max(400px,35%))] flex-2"}
+      >
+        {!wizardMode && (
+          <CardHeader>
+            <CardTitle className="text-xl">{t("device.title")}</CardTitle>
+            <CardDescription>{t("next.device.description")}</CardDescription>
+          </CardHeader>
+        )}
+        <CardContent className="flex-1 flex flex-col">{content}</CardContent>
+        <CardFooter>{refreshButton}</CardFooter>
+      </Card>
+    </>
   );
 }
 export default Devices;

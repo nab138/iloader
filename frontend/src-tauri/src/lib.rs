@@ -260,6 +260,15 @@ async fn revoke_certificate(
     iloader_core::account::revoke_certificate(serial_number, sideloader).await
 }
 
+#[tauri::command]
+pub async fn cancel_pairing(cancel_state: State<'_, PairingCancelToken>) -> Result<(), AppError> {
+    let mut guard = cancel_state.lock().unwrap();
+    if let Some(token) = guard.take() {
+        token.cancel();
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -314,7 +323,8 @@ pub fn run() {
             get_selected_device,
             get_certificates,
             revoke_certificate,
-            installed_pairing_apps
+            installed_pairing_apps,
+            cancel_pairing
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

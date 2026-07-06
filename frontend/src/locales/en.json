@@ -359,6 +359,7 @@
       "step_1_title": "Select Device",
       "step_2_title": "Log In",
       "step_3_title": "Install SideStore"
-    }
+    },
+    "error_description": "Please read and try ALL suggestions before contacting support."
   }
 }

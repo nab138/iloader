@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Cog } from "lucide-react";
 import Certificates from "./settings/Certificates";
+import Pairing from "./settings/Pairing";
 
 function Guided() {
   const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
@@ -97,7 +98,10 @@ function Guided() {
                 </DialogDescription>
               </DialogHeader>
               <LangSelect />
-              <Certificates />
+              <div className="flex gap-2">
+                <Certificates />
+                <Pairing />
+              </div>
             </DialogContent>
           </Dialog>
           <Logs />

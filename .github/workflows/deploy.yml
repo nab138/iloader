@@ -35,21 +35,6 @@ jobs:
         with:
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: Install Linux dependencies
-        # if: matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf perl make${{ matrix.args == '--bundles appimage' && ' xdg-utils' || '' }}
-
-      # - name: Add MSVC to PATH
-      #   if: matrix.platform == 'windows-latest'
-      #   uses: ilammy/msvc-dev-cmd@v1
-
-      # - name: Install Perl and Make for Windows
-      #   if: matrix.platform == 'windows-latest'
-      #   run: |
-      #     choco install strawberryperl make --no-progress
-
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest

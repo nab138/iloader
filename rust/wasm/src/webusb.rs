@@ -9,6 +9,7 @@ use isideload::util::storage::SideloadingStorage;
 use netmuxd::usb::apple::{self, APPLE_VID};
 use netmuxd::usb::mux::UsbMuxHandle;
 use netmuxd::usb::provider::UsbMuxProvider;
+use tracing::info;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{UsbDeviceFilter, UsbDeviceRequestOptions, console};
 
@@ -34,7 +35,7 @@ pub async fn get_webusb_provider(label: &str) -> Result<UsbMuxProvider, AppError
 
 async fn connect_iphone() -> Result<(), String> {
     if MUX.with(|m| m.borrow().is_some()) {
-        console::log_1(&"Mux already open. Reload the page to reconnect.".into());
+        info!("Mux already open. Reload the page to reconnect.");
         return Ok(());
     }
 
@@ -48,12 +49,12 @@ async fn connect_iphone() -> Result<(), String> {
     let filters = [filter];
     let opts = UsbDeviceRequestOptions::new(&filters);
 
-    console::log_1(&"Requesting WebUSB device picker…".into());
+    info!("Requesting WebUSB device picker…");
     JsFuture::from(usb.request_device(&opts))
         .await
         .map_err(|e| format!("requestDevice: {e:?}"))?;
-    console::log_1(&"Permission granted.".into());
-    console::log_1(&"Listing devices via nusb…".into());
+    info!("Permission granted.");
+    info!("Listing devices via nusb…");
     let info = nusb::list_devices()
         .await
         .map_err(|e| format!("list_devices: {e}"))?
@@ -70,7 +71,7 @@ async fn connect_iphone() -> Result<(), String> {
         .into(),
     );
 
-    console::log_1(&"Opening device + claiming mux interface…".into());
+    info!("Opening device + claiming mux interface…");
     let opened = apple::open_mux(&info)
         .await
         .map_err(|e| format!("open_mux: {e}"))?;
@@ -83,17 +84,17 @@ async fn connect_iphone() -> Result<(), String> {
         })
         .unwrap_or_default();
 
-    console::log_1(&"Spawning usbmuxd-v2 mux task…".into());
+    info!("Spawning usbmuxd-v2 mux task…");
     let (exit_tx, _exit_rx) = tokio::sync::oneshot::channel();
     let handle = netmuxd::usb::mux::spawn(1, serial, opened.reader, opened.writer, exit_tx);
 
     MUX.with(|m| *m.borrow_mut() = Some(handle));
-    console::log_1(&"Mux task ready.".into());
+    info!("Mux task ready.");
     Ok(())
 }
 
 async fn open_lockdown(handle: &UsbMuxHandle, label: &str) -> Result<LockdownClient, IdeviceError> {
-    console::log_1(&"Connecting virtual TCP to lockdownd port 62078…".into());
+    info!("Connecting virtual TCP to lockdownd port 62078…");
     let stream = handle
         .connect(LockdownClient::LOCKDOWND_PORT)
         .await
@@ -106,7 +107,7 @@ async fn get_pairing_or_pair(handle: &UsbMuxHandle, label: &str) -> Result<Pairi
     let local_storage = LocalStorage::new()?;
     let pairing_key = format!("pairing-{}", label);
     if let Some(pairing_bytes) = local_storage.retrieve_data(&pairing_key)? {
-        console::log_1(&"Found existing pairing in local storage. Using it…".into());
+        info!("Found existing pairing in local storage. Using it…");
         let pairing = PairingFile::from_bytes(&pairing_bytes);
         if let Ok(pairing) = pairing {
             return Ok(pairing);
@@ -114,7 +115,7 @@ async fn get_pairing_or_pair(handle: &UsbMuxHandle, label: &str) -> Result<Pairi
             console::warn_1(&"Failed to parse existing pairing. Pairing again…".into());
         }
     }
-    console::log_1(&"No existing pairing found.".into());
+    info!("No existing pairing found.");
     let pairing = pair_device(handle, label).await?;
     let pairing_bytes = pairing
         .clone()
@@ -144,14 +145,14 @@ async fn pair_device(handle: &UsbMuxHandle, label: &str) -> Result<PairingFile, 
 
     let host_id = uuid::Uuid::new_v4().to_string().to_uppercase();
     let system_buid = uuid::Uuid::new_v4().to_string().to_uppercase();
-    console::log_1(&format!("Generated host_id={host_id} system_buid={system_buid}").into());
+    info!("Generated host_id={host_id} system_buid={system_buid}");
 
-    console::log_1(&"Calling lockdown.pair() - accept the trust prompt on the device...".into());
+    info!("Calling lockdown.pair() - accept the trust prompt on the device...");
     let pairing_file = lockdown
         .pair(host_id, system_buid, None)
         .await
         .map_err(|e| AppError::DeviceComsWithMessage("Failed to pair".into(), e.to_string()))?;
-    console::log_1(&"Pair succeeded.".into());
+    info!("Pair succeeded.");
 
     Ok(pairing_file)
 }

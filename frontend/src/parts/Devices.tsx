@@ -108,7 +108,8 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     let unlisten: (() => void) | null = null;
     if (!("__TAURI_INTERNALS__" in window)) {
       client
-        .listen<string>("pairing", (e) => {
+        .listen<string | null | undefined>("pairing", (e) => {
+          console.log("Pairing event received:", e);
           setWaitingToPair(e);
           setIsPairing(true);
         })
@@ -188,43 +189,52 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     </Button>
   );
 
+  let dialog = (
+    <Dialog open={isPairing}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>
+            {waitingToPair
+              ? t("device.pairing_in_progress_header", {
+                  device: waitingToPair ?? "Unknown Device",
+                })
+              : t("next.pairing_in_progress_unknown")}
+          </DialogTitle>
+          <DialogDescription>
+            {t("device.pairing_in_progress_hint")}
+          </DialogDescription>
+        </DialogHeader>
+        <Button
+          variant="destructive"
+          onClick={async () => {
+            await client.cancelPairing();
+            setIsPairing(false);
+            setWaitingToPair(null);
+          }}
+        >
+          Cancel
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (wizardMode) {
     return (
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 flex-1">
-          <div>{content}</div>
-          <div className="flex justify-center">{refreshButton}</div>
+      <>
+        {dialog}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 flex-1">
+            <div>{content}</div>
+            <div className="flex justify-center">{refreshButton}</div>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
     <>
-      <Dialog open={isPairing}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>
-              {t("device.pairing_in_progress_header", {
-                device: waitingToPair ?? "Unknown Device",
-              })}
-            </DialogTitle>
-            <DialogDescription>
-              {t("device.pairing_in_progress_hint")}
-            </DialogDescription>
-          </DialogHeader>
-          <Button
-            variant="destructive"
-            onClick={async () => {
-              await client.cancelPairing();
-              setIsPairing(false);
-              setWaitingToPair(null);
-            }}
-          >
-            Cancel
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {dialog}
       <Card
         className={"grow flex flex-col min-w-[min(100%,max(400px,35%))] flex-2"}
       >

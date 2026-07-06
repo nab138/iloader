@@ -360,6 +360,7 @@
       "step_2_title": "Log In",
       "step_3_title": "Install SideStore"
     },
+    "pairing_in_progress_unknown": "Pairing with your device...",
     "error_description": "Please read and try ALL suggestions before contacting support."
   }
 }

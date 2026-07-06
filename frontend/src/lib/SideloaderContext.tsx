@@ -15,8 +15,10 @@ export const SideloaderContext = createContext<{
   setVariant: React.Dispatch<React.SetStateAction<variant>>;
   isPairing: boolean;
   setIsPairing: React.Dispatch<React.SetStateAction<boolean>>;
-  waitingToPair: string | null;
-  setWaitingToPair: React.Dispatch<React.SetStateAction<string | null>>;
+  waitingToPair: string | null | undefined;
+  setWaitingToPair: React.Dispatch<
+    React.SetStateAction<string | null | undefined>
+  >;
 }>({
   selectedDevice: null,
   loggedInAs: null,
@@ -43,7 +45,9 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [variant, setVariant] = useState<variant>("stable");
   const [isPairing, setIsPairing] = useState<boolean>(false);
-  const [waitingToPair, setWaitingToPair] = useState<string | null>(null);
+  const [waitingToPair, setWaitingToPair] = useState<string | null | undefined>(
+    null,
+  );
 
   return (
     <SideloaderContext.Provider

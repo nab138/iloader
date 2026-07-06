@@ -4,8 +4,9 @@
 - [x] Certificates Screen
 - [x] "Accept trust prompts" screen
 - [x] App-wide error suggestions
-- [ ] Ctrl + l logs shortcut
+- [x] Ctrl + l logs shortcut
 - [x] Pairing file delete
+- [x] Language select/settings in guided mode
 
 # Release
 
@@ -13,7 +14,6 @@
 - [ ] Auto revoke screen for max certificates
 - [ ] App IDs screen
 - [ ] Pick a license
-- [ ] Language select/settings in guided mode
 - [ ] Pairing file versioning
 - [ ] Save apple id credentials in the desktop app
 - [ ] SMS 2FA

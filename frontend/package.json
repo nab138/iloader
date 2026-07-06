@@ -1,12 +1,14 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc && vite build",
+    "build_prod": "bun run wasm:build_prod && tsc && vite build",
     "wasm:build": "wasm-pack build --dev ../rust/wasm --out-dir ../../frontend/wasm --target web --out-name iloader",
+    "wasm:build_prod": "wasm-pack build --release ../rust/wasm --out-dir ../../frontend/wasm --target web --out-name iloader",
     "tauri:dev": "cargo tauri dev --additional-watch-folders ../rust/iloader-core/src",
     "tauri:build": "cargo tauri build"
   },

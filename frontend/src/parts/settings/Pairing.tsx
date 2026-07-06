@@ -18,7 +18,7 @@ import {
 import { useError } from "@/lib/ErrorContext";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { MonitorSmartphone } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -80,6 +80,10 @@ function Pairing() {
               {t("next.settings.pairing_description")}
             </DialogDescription>
           </DialogHeader>
+          {loading && <p>{t("pairing.loading_apps")}</p>}
+          {!loading && apps.length === 0 && (
+            <p>{t("pairing.no_supported_apps_found")}</p>
+          )}
           <Button
             variant="destructive"
             onClick={() =>

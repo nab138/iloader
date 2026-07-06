@@ -125,6 +125,19 @@ async fn get_pairing_or_pair(handle: &UsbMuxHandle, label: &str) -> Result<Pairi
 }
 
 async fn pair_device(handle: &UsbMuxHandle, label: &str) -> Result<PairingFile, AppError> {
+    let event = web_sys::CustomEvent::new("pairing").map_err(|e| {
+        AppError::Misc(serde_wasm_bindgen::from_value(e).unwrap_or("Unknown error".to_string()))
+    })?;
+    event.init_custom_event_with_can_bubble_and_cancelable(&format!("pairing"), true, false);
+
+    if let Some(window) = web_sys::window() {
+        window.dispatch_event(&event).map_err(|e| {
+            AppError::OperationUpdate(
+                serde_wasm_bindgen::from_value(e).unwrap_or("Unknown error".to_string()),
+            )
+        })?;
+    }
+
     let mut lockdown = open_lockdown(handle, label).await.map_err(|e| {
         AppError::DeviceComsWithMessage("Unable to connect to lockdown".into(), e.to_string())
     })?;

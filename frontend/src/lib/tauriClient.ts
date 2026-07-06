@@ -97,4 +97,7 @@ export const tauriClient: iloaderAPI = {
   cancelPairing: function (): Promise<void> {
     return invoke("cancel_pairing");
   },
+  deleteStoredPairing: function (): Promise<void> {
+    throw new Error("Function not implemented.");
+  },
 };

@@ -100,4 +100,7 @@ export const tauriClient: iloaderAPI = {
   deleteStoredPairing: function (): Promise<void> {
     throw new Error("Function not implemented.");
   },
+  placePairingApp: function (_: PairingAppInfo): Promise<void> {
+    throw new Error("Function not implemented.");
+  },
 };

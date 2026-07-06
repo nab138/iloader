@@ -46,6 +46,7 @@ export interface iloaderAPI {
   installedPairingApps(): Promise<PairingAppInfo[]>;
   cancelPairing(): Promise<void>;
   deleteStoredPairing(): Promise<void>;
+  placePairingApp(appInfo: PairingAppInfo): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

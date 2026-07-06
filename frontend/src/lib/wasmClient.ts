@@ -10,6 +10,7 @@ import initWasm, {
   cancel_pairing,
   delete_stored_pairing,
   installed_pairing_apps,
+  place_pairing_file,
 } from "iloader-wasm";
 import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
 import type { Certificate } from "@/parts/settings/Certificates";
@@ -124,6 +125,17 @@ export const wasmClient: iloaderAPI = {
     return new Promise((resolve, reject) => {
       try {
         delete_stored_pairing();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+  },
+
+  placePairingApp: function (appInfo: PairingAppInfo): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        place_pairing_file(appInfo.bundleId, appInfo.path);
         resolve();
       } catch (error) {
         reject(error);

@@ -12,6 +12,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -35,6 +36,7 @@ function Pairing() {
   const [loading, setLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const { selectedDevice } = useSideloader();
+  const [confirmExportOpen, setConfirmExportOpen] = useState<boolean>(false);
 
   const { err } = useError();
 
@@ -116,7 +118,17 @@ function Pairing() {
                         {app.bundleId}
                       </td>
                       <td className="border-r border-border px-4 py-2">
-                        <Button size="sm" onClick={() => {}}>
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            toast.promise(client.placePairingApp(app), {
+                              loading: t("pairing.placing_pairing_file"),
+                              success: t("pairing.pairing_file_placed_success"),
+                              error: (e) =>
+                                err(t("pairing.failed_place_pairing"), e),
+                            });
+                          }}
+                        >
                           {t("pairing.place")}
                         </Button>
                       </td>
@@ -126,6 +138,61 @@ function Pairing() {
               </table>
             </div>
           )}
+          <Button
+            onClick={() => {
+              let promise = async () => {
+                for (const app of apps) {
+                  await client.placePairingApp(app);
+                }
+              };
+              toast.promise(promise, {
+                loading: t("pairing.placing_pairing_file"),
+                success: t("pairing.pairing_file_placed_success"),
+                error: (e) => err(t("pairing.failed_place_pairing"), e),
+              });
+            }}
+          >
+            {t("pairing.place_all")}
+          </Button>
+          <Button onClick={loadApps} disabled={loading} variant="outline">
+            {t("pairing.refresh_installed_apps")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setConfirmExportOpen(true);
+            }}
+          >
+            {t("pairing.export_not_recommended")}
+          </Button>
+          <Dialog open={confirmExportOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("pairing.advanced_export_title")}</DialogTitle>
+                <DialogDescription>
+                  {t("pairing.advanced_export_message")}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  onClick={() => {
+                    toast.error("Not implemented");
+                    setConfirmExportOpen(false);
+                  }}
+                >
+                  {t("dialog.confirm")}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmExportOpen(false)}
+                >
+                  {t("dialog.cancel")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Button
             variant="destructive"
             onClick={() =>

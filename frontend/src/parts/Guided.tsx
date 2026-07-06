@@ -18,6 +18,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -98,10 +99,10 @@ function Guided() {
                 </DialogDescription>
               </DialogHeader>
               <LangSelect />
-              <div className="flex gap-2">
+              <DialogFooter className="flex gap-2">
                 <Certificates />
                 <Pairing />
-              </div>
+              </DialogFooter>
             </DialogContent>
           </Dialog>
           <Logs />

@@ -5,7 +5,7 @@
 - [x] "Accept trust prompts" screen
 - [x] App-wide error suggestions
 - [x] Ctrl + l logs shortcut
-- [x] Pairing file delete
+- [x] Pairing file delete (done on web only)
 - [x] Language select/settings in guided mode
 
 # Release
@@ -18,7 +18,8 @@
 - [ ] Pairing file versioning
 - [ ] Save apple id credentials in the desktop app
 - [ ] SMS 2FA
-- [ ] Pairing file management (placing into other apps, exporting)
+- [x] Pairing file management (placing into other apps) (done on web only)
+- [ ] Export pairing files
 - [ ] Auto anisette fallback (or maybe local anisette???)
 - [ ] Finalize new localization strings and remove unused old ones
 - [ ] Add app id saving options

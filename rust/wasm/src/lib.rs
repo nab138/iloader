@@ -642,3 +642,20 @@ pub async fn installed_pairing_apps() -> Result<JsValue, WasmError> {
     Ok(serde_wasm_bindgen::to_value(&apps)
         .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)
 }
+
+#[wasm_bindgen]
+pub async fn place_pairing_file(bundle_id: String, path: String) -> Result<(), WasmError> {
+    let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+    let device_guard = mutex
+        .lock()
+        .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))?;
+
+    let (provider, device_info) = device_guard
+        .as_ref()
+        .ok_or_else(|| AppError::NoDeviceSelected)?;
+
+    iloader_core::place_pairing::place_file(&device_info.pairing, provider, bundle_id, path)
+        .await?;
+
+    Ok(())
+}

@@ -23,7 +23,7 @@ log = "0.4"
 tauri = { version = "2.11.0", features = [] }
 iloader-core     = { path = "../../rust/iloader-core" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy", "stream"] }
-idevice = { version = "0.1.64", default-features = false, features = ["usbmuxd", "ring"] }
+idevice = { version = "0.1.60", default-features = false, features = ["usbmuxd", "ring"] }
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"

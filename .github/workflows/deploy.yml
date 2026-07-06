@@ -11,6 +11,11 @@ on:
   # release:
   #   types: [published]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04

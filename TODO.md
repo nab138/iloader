@@ -27,6 +27,9 @@
 - [ ] Export accounts?
 - [ ] Developer mode detection
 - [ ] Wireless pairing
+- [ ] No internet warning
+- [ ] Bypass unsupported browser warning
+- [ ] Options for negative app ids remaining
 
 # Bugs
 

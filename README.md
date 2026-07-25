@@ -27,7 +27,7 @@ All the sideloading logic is actually in a separate crate, [isideload](https://g
 
 For your convenience, a `dev` script is available to handle compiling the wasm, running the Tauri desktop app, and starting the web server. It will watch for changes and automatically rebuild as needed. It's very janky though.
 
-This guide assumes you have [bun](https://bun.sh) and [rust](https://rust-lang.org/learn/get-started/) installed.
+This guide assumes you have [bun](https://bun.sh) and [rust](https://rust-lang.org/learn/get-started/) installed. On windows, you will also need [llvm](https://github.com/llvm/llvm-project/releases) installed (the version from the visual studio installer is NOT sufficient).
 
 Install dependencies:
 

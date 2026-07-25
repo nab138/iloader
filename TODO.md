@@ -37,3 +37,4 @@
 - [ ] no valid provisioning profile?
 - [ ] Normalize app id names (remove spaces, special characters, etc) so that more apps work
 - [ ] Fix the same device showing up over network and usb breaking things
+- [ ] Different languages don't change interface size accordingly in some areas

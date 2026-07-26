@@ -10,6 +10,8 @@
 
 # Release
 
+- [ ] Bypass unsupported browser/OS
+- [ ] Sign apps and download ipa
 - [ ] Detect "device is locked" error when pairing
 - [ ] Anisette Picker
 - [ ] Auto revoke screen for max certificates

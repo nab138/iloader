@@ -28,7 +28,6 @@ use device::{get_devices, select_device};
 use operation::TauriOperationUpdateEmitter;
 use tauri_plugin_dialog::DialogExt;
 use tokio_util::sync::CancellationToken;
-use tracing::info;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::{

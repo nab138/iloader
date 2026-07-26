@@ -30,6 +30,7 @@
 - [ ] No internet warning
 - [ ] Bypass unsupported browser warning
 - [ ] Options for negative app ids remaining
+- [ ] Team chooser
 
 # Bugs
 
@@ -38,3 +39,4 @@
 - [ ] Normalize app id names (remove spaces, special characters, etc) so that more apps work
 - [ ] Fix the same device showing up over network and usb breaking things
 - [ ] Different languages don't change interface size accordingly in some areas
+- [ ] Cancelling when selecting ipa doesn't return to select menu

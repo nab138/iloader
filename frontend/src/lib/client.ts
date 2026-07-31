@@ -21,6 +21,28 @@ export type AccountInfo = {
   last_name: string;
 };
 
+export type TrustedNumber = {
+  numberWithDialCode: String;
+  lastTwoDigits: String;
+  pushMode: String;
+  id: number;
+};
+
+export type TwoFactorCallbackParams = {
+  unknown: boolean;
+  sms: boolean;
+  numbers: TrustedNumber[];
+  selectedNumberId: number | null;
+  lastError: string | null;
+};
+
+export type TwoFactorCallbackResponse =
+  | "SendToDevices"
+  | "ResendCode"
+  | "Abort"
+  | { SubmitCode: string }
+  | { SendSms: number };
+
 export interface iloaderAPI {
   init(): Promise<void>;
   openUrl(url: string): Promise<void>;
@@ -29,7 +51,9 @@ export interface iloaderAPI {
   login(
     email: string,
     password: string,
-    get2FA: () => Promise<string>,
+    get2FA: (
+      params: TwoFactorCallbackParams,
+    ) => Promise<TwoFactorCallbackResponse>,
   ): Promise<void>;
   logged_in_as(): Promise<AccountInfo | null>;
   get_selected_device(): Promise<DeviceInfo | null>;

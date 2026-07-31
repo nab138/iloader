@@ -12,7 +12,13 @@ import initWasm, {
   installed_pairing_apps,
   place_pairing_file,
 } from "iloader-wasm";
-import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
+import type {
+  AccountInfo,
+  DeviceInfo,
+  iloaderAPI,
+  TwoFactorCallbackParams,
+  TwoFactorCallbackResponse,
+} from "./client";
 import type { Certificate } from "@/parts/settings/Certificates";
 import type { PairingAppInfo } from "@/parts/settings/Pairing";
 
@@ -32,7 +38,9 @@ export const wasmClient: iloaderAPI = {
   async login(
     email: string,
     password: string,
-    get2FA: () => Promise<string>,
+    get2FA: (
+      params: TwoFactorCallbackParams,
+    ) => Promise<TwoFactorCallbackResponse>,
   ): Promise<void> {
     return login(email, password, get2FA);
   },

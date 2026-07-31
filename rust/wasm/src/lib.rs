@@ -21,12 +21,16 @@ use iloader_core::{
 };
 use isideload::{
     anisette::remote_v3::RemoteV3AnisetteProvider,
-    auth::builder::AppleAccountBuilder,
+    auth::{
+        apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
+        builder::AppleAccountBuilder,
+    },
     dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
     util::storage::SideloadingStorage,
 };
 use netmuxd::usb::provider::UsbMuxProvider;
+use rootcause::{Report, report};
 use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, layer::SubscriberExt, util::SubscriberInitExt};
 use wasm_bindgen::prelude::*;
@@ -255,16 +259,26 @@ pub async fn login(
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)
         .proxy_url("https://worker.nabdev.workers.dev/?url=".into())
-        .login(&password, || async {
-            let promise: js_sys::Promise = two_factor_callback
-                .call0(&JsValue::NULL)
-                .ok()?
-                .dyn_into()
-                .ok()?;
+        // ignore error about futures being sent between threads, it doesn't happen when compiling for wasm
+        .login(
+            &password,
+            async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
+                let promise: js_sys::Promise = two_factor_callback
+                    .call1(&JsValue::NULL, &serde_wasm_bindgen::to_value(&params)?)
+                    .map_err(|e| report!("{:?}", e).context("Failed to send 2FA code to frontend"))?
+                    .dyn_into()
+                    .map_err(|e| report!("{:?}", e).context("Failed to get 2FA code promise"))?;
 
-            let value = wasm_bindgen_futures::JsFuture::from(promise).await.ok()?;
-            value.as_string()
-        })
+                let value = wasm_bindgen_futures::JsFuture::from(promise)
+                    .await
+                    .map_err(|e| {
+                        report!("{:?}", e).context("Failed to await sending 2FA code to frontend")
+                    })?;
+                Ok(serde_wasm_bindgen::from_value::<TwoFactorCallbackResponse>(
+                    value,
+                )?)
+            },
+        )
         .await?;
     let dev_session = DeveloperSession::from_account(&mut account).await?;
 

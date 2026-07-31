@@ -16,3 +16,4 @@ netmuxd = { git = "https://github.com/nab138/netmuxd", branch = "usb", version =
 nusb = { git = "https://github.com/jkcoxson/nusb", branch = "webusb", default-features = false }
 tracing = "0.1"
 tracing-subscriber = "0.3"
+rootcause = "0.12.1"

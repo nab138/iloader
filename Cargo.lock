@@ -3054,6 +3054,7 @@ dependencies = [
  "netmuxd",
  "nusb",
  "rootcause",
+ "serde",
  "serde-wasm-bindgen",
  "tokio",
  "tokio-util",
@@ -3078,6 +3079,7 @@ dependencies = [
  "isideload-vfs",
  "log",
  "reqwest",
+ "rootcause",
  "rustls",
  "serde",
  "serde_json",
@@ -3197,9 +3199,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "0.3.12"
+version = "0.3.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb0528f34f14880c48c9db0ec4a36c26add1c443d7ed6171686b03fd6074b468"
+checksum = "dee98c248e3b76bc4c341af7102b338c225772a9329598bb450f731f9ce782b4"
 dependencies = [
  "aes 0.9.1",
  "aes-gcm 0.11.0",

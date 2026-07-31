@@ -25,6 +25,10 @@ import { LogIn, LogOut } from "lucide-react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { usePlatform } from "@/lib/PlatformContext";
 import { useError } from "@/lib/ErrorContext";
+import type {
+  TwoFactorCallbackParams,
+  TwoFactorCallbackResponse,
+} from "@/lib/client";
 
 function Account({
   wizardMode,
@@ -36,8 +40,11 @@ function Account({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const resolve2FARef = useRef<((code: string) => void) | null>(null);
+  const [twoFactorParams, setTwoFactorParams] =
+    useState<null | TwoFactorCallbackParams>(null);
+  const resolve2FARef = useRef<
+    ((response: TwoFactorCallbackResponse) => void) | null
+  >(null);
   const { loggedInAs, setLoggedInAs } = useSideloader();
 
   const checkLoggedInStatus = async () => {
@@ -130,50 +137,162 @@ function Account({
           </form>
         </DialogContent>
       </Dialog>
-      <Dialog
-        open={dialogOpen}
-        onOpenChange={(open) => {
-          if (open) setDialogOpen(open);
-        }}
-      >
+      <Dialog open={twoFactorParams !== null}>
         <DialogContent showCloseButton={false}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               if (resolve2FARef.current) {
-                resolve2FARef.current(twoFactorCode);
+                resolve2FARef.current({ SubmitCode: twoFactorCode.trim() });
                 resolve2FARef.current = null;
               } else {
                 toast.error("2FA callback not found");
               }
-              setDialogOpen(false);
+              setTwoFactorParams(null);
+              setTwoFactorCode("");
             }}
           >
             <DialogHeader>
               <DialogTitle>{t("apple_id.two_factor_title")}</DialogTitle>
               <DialogDescription>
-                {t("apple_id.two_factor_prompt")}
+                {twoFactorParams?.unknown
+                  ? t("next.apple_id.unknown_two_factor")
+                  : twoFactorParams?.sms
+                    ? t("next.apple_id.two_factor_prompt_sms", {
+                        number: twoFactorParams?.numbers?.find(
+                          (n) => n.id === twoFactorParams?.selectedNumberId,
+                        )?.numberWithDialCode,
+                      })
+                    : t("apple_id.two_factor_prompt")}
               </DialogDescription>
             </DialogHeader>
-            <FieldSet className="mb-4 mt-3">
-              <FieldGroup>
-                <Field>
-                  <Input
-                    placeholder="123456"
-                    type="number"
-                    required
-                    autoFocus
-                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    value={twoFactorCode}
-                    onChange={(e) => setTwoFactorCode(e.target.value)}
-                  />
-                </Field>
-              </FieldGroup>
+            <FieldSet className="mb-4 mt-3 gap-2">
+              {!twoFactorParams?.unknown && (
+                <FieldGroup>
+                  <Field>
+                    <Input
+                      placeholder="123456"
+                      type="number"
+                      required
+                      autoFocus
+                      className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      value={twoFactorCode}
+                      onChange={(e) => setTwoFactorCode(e.target.value)}
+                    />
+                  </Field>
+                </FieldGroup>
+              )}
+              {(twoFactorParams?.sms || twoFactorParams?.unknown) && (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    {twoFactorParams?.unknown
+                      ? t("next.apple_id.send_devices_prompt_unknown")
+                      : t("next.apple_id.send_devices_prompt")}
+                  </p>
+                  <FieldGroup className="flex flex-row flex-start items-start gap-4 flex-wrap">
+                    <Field className="max-w-fit">
+                      <Button
+                        variant="outline"
+                        className="max-w-fit"
+                        onClick={() => {
+                          if (resolve2FARef.current) {
+                            resolve2FARef.current("SendToDevices");
+                            resolve2FARef.current = null;
+                          } else {
+                            toast.error("2FA callback not found");
+                          }
+                          setTwoFactorParams(null);
+                          setTwoFactorCode("");
+                        }}
+                      >
+                        {t("next.apple_id.send_to_devices")}
+                      </Button>
+                    </Field>
+                  </FieldGroup>
+                </>
+              )}
+              {(twoFactorParams?.numbers.filter(
+                (n) => n.id !== twoFactorParams?.selectedNumberId,
+              ).length ?? 0) > 0 && (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    {t("next.apple_id.send_sms_prompt")}
+                  </p>
+                  <FieldGroup className="flex flex-row flex-start items-start gap-4 flex-wrap">
+                    {twoFactorParams?.numbers
+                      .filter((n) => n.id !== twoFactorParams?.selectedNumberId)
+                      .map((number) => (
+                        <Field className="max-w-fit" key={number.id}>
+                          <Button
+                            variant="outline"
+                            className="max-w-fit"
+                            onClick={() => {
+                              if (resolve2FARef.current) {
+                                resolve2FARef.current({
+                                  SendSms: number.id,
+                                });
+                                resolve2FARef.current = null;
+                              } else {
+                                toast.error("2FA callback not found");
+                              }
+                              setTwoFactorParams(null);
+                              setTwoFactorCode("");
+                            }}
+                          >
+                            {number.numberWithDialCode}
+                          </Button>
+                        </Field>
+                      ))}
+                  </FieldGroup>
+                </>
+              )}
             </FieldSet>
             <DialogFooter>
-              <Field>
-                <Button type="submit">{t("apple_id.submit")}</Button>
-              </Field>
+              <FieldGroup className="gap-2">
+                {!twoFactorParams?.unknown && (
+                  <>
+                    <Field>
+                      <Button type="submit">{t("apple_id.submit")}</Button>
+                    </Field>
+                    <Field>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          if (resolve2FARef.current) {
+                            resolve2FARef.current("ResendCode");
+                            resolve2FARef.current = null;
+                          } else {
+                            toast.error("2FA callback not found");
+                          }
+                          setTwoFactorParams(null);
+                          setTwoFactorCode("");
+                        }}
+                      >
+                        {t("next.apple_id.resend_code")}
+                      </Button>
+                    </Field>
+                  </>
+                )}
+                <Field>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => {
+                      if (resolve2FARef.current) {
+                        resolve2FARef.current("Abort");
+                        resolve2FARef.current = null;
+                      } else {
+                        toast.error("2FA callback not found");
+                      }
+                      setTwoFactorParams(null);
+                      setTwoFactorCode("");
+                    }}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </Field>
+              </FieldGroup>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -211,53 +330,54 @@ function Account({
   );
 
   const logInForm = (
-    <FieldGroup>
-      <FieldSet>
-        <FieldGroup className="gap-4">
-          <Field>
-            <FieldLabel htmlFor="account-email">
-              {t("next.apple_id.email_label")}
-            </FieldLabel>
-            <Input
-              id="account-email"
-              placeholder="example@icloud.com"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => {
-                if (!warningAcknowledged && platform === "web")
-                  setWarningOpen(true);
-                setEmail(e.target.value);
-              }}
-            />
-          </Field>
-          <Field className="mb-5">
-            <FieldLabel htmlFor="account-password">
-              {t("next.apple_id.password_label")}
-            </FieldLabel>
-            <Input
-              id="account-password"
-              placeholder="••••••••"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => {
-                if (!warningAcknowledged && platform === "web")
-                  setWarningOpen(true);
-                setPassword(e.target.value);
-              }}
-            />
-          </Field>
-        </FieldGroup>
-      </FieldSet>
-    </FieldGroup>
+    <FieldSet>
+      <FieldGroup className="gap-4">
+        <Field>
+          <FieldLabel htmlFor="account-email">
+            {t("next.apple_id.email_label")}
+          </FieldLabel>
+          <Input
+            id="account-email"
+            placeholder="example@icloud.com"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => {
+              if (!warningAcknowledged && platform === "web")
+                setWarningOpen(true);
+              setEmail(e.target.value);
+            }}
+          />
+        </Field>
+        <Field className="mb-5">
+          <FieldLabel htmlFor="account-password">
+            {t("next.apple_id.password_label")}
+          </FieldLabel>
+          <Input
+            id="account-password"
+            placeholder="••••••••"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => {
+              if (!warningAcknowledged && platform === "web")
+                setWarningOpen(true);
+              setPassword(e.target.value);
+            }}
+          />
+        </Field>
+      </FieldGroup>
+    </FieldSet>
   );
 
   const formSubmit = useCallback(
     (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
-      let promise = client.login(email, password, () => {
-        setDialogOpen(true);
+      let promise = client.login(email, password, (params) => {
+        setTwoFactorParams(params);
+        if (params.lastError) {
+          toast.warning(params.lastError);
+        }
         return new Promise((resolve) => {
           resolve2FARef.current = resolve;
         });
@@ -310,6 +430,7 @@ function Account({
 
   return (
     <>
+      {dialogs}
       <Card className="min-w-[min(100%,max(400px,35%))] flex-1">
         <CardHeader>
           <CardTitle className="text-xl">{t("apple_id.title")}</CardTitle>

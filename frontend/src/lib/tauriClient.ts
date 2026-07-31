@@ -1,5 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { AccountInfo, DeviceInfo, iloaderAPI } from "./client";
+import type {
+  AccountInfo,
+  DeviceInfo,
+  iloaderAPI,
+  TwoFactorCallbackParams,
+  TwoFactorCallbackResponse,
+} from "./client";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { AppError } from "./error";
 import { toast } from "sonner";
@@ -35,17 +41,23 @@ export const tauriClient: iloaderAPI = {
   async login(
     email: string,
     password: string,
-    get2FA: () => Promise<string | null>,
+    get2FA: (
+      params: TwoFactorCallbackParams,
+    ) => Promise<TwoFactorCallbackResponse>,
   ): Promise<void> {
     return new Promise(async (resolve, reject) => {
-      const unlisten = await listen("2fa-required", async () => {
-        try {
-          const code = await get2FA();
-          await emit("2fa-recieved", code);
-        } catch (e) {
-          reject(e);
-        }
-      });
+      const unlisten = await listen<TwoFactorCallbackParams>(
+        "2fa-required",
+        async (params) => {
+          console.log(params);
+          try {
+            const code = await get2FA(params.payload);
+            await emit("2fa-recieved", code);
+          } catch (e) {
+            reject(e);
+          }
+        },
+      );
       await invoke("login", { email, password });
 
       await unlisten();

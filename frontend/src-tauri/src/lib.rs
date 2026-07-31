@@ -10,10 +10,14 @@ use iloader_core::{
     sideload::{get_download_url, sign_and_install_app},
 };
 use isideload::{
-    auth::builder::AppleAccountBuilder,
+    auth::{
+        apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
+        builder::AppleAccountBuilder,
+    },
     dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
 };
+use rootcause::prelude::*;
 use tauri::{AppHandle, Emitter, Listener, Manager, State, Window, async_runtime::Mutex};
 
 pub mod device;
@@ -43,28 +47,25 @@ async fn login(
     password: String,
 ) -> Result<(), AppError> {
     let tfa_closure = {
-        let window = window.clone();
-        move || {
+        async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
             let window = window.clone();
-            async move {
-                window
-                    .emit("2fa-required", ())
-                    .expect("Failed to emit 2fa-required event");
+            window
+                .emit("2fa-required", params)
+                .expect("Failed to emit 2fa-required event");
 
-                let (tx, rx) = std::sync::mpsc::channel::<String>();
-                let handler_id = window.listen("2fa-recieved", move |event| {
-                    let code = event.payload();
-                    let _ = tx.send(code.to_string());
-                });
+            let (tx, rx) = std::sync::mpsc::channel::<TwoFactorCallbackResponse>();
+            let handler_id = window.listen("2fa-recieved", move |event| {
+                let code: TwoFactorCallbackResponse = serde_json::from_str(event.payload())
+                    .expect("Failed to deserialize 2FA response");
+                let _ = tx.send(code);
+            });
 
-                let result = rx.recv_timeout(Duration::from_secs(120));
-                window.unlisten(handler_id);
+            let response = rx
+                .recv_timeout(Duration::from_secs(120))
+                .context("Failed to receive 2FA response")?;
+            window.unlisten(handler_id);
 
-                match result {
-                    Ok(code) => Some(code.trim_matches('"').to_string()),
-                    Err(_) => None,
-                }
-            }
+            Ok(response)
         }
     };
 

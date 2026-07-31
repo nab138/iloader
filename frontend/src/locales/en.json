@@ -64,9 +64,9 @@
     "valid_email": "Please enter a valid email address.",
     "login": "Login",
     "two_factor_title": "Two-Factor Authentication",
-    "two_factor_prompt": "Please enter the verification code sent to your device.",
+    "two_factor_prompt": "Enter the code sent to your device.",
     "verification_placeholder": "Verification Code...",
-    "valid_6digit": "Please enter a valid 6-digit code.",
+    "valid_6digit": "Enter a valid 6-digit code.",
     "submit": "Submit",
     "max_certs_title": "Maximum certificates reached",
     "max_certs_desc": "iloader will revoke your existing certificates and generate a new one.",
@@ -318,7 +318,14 @@
     "apple_id": {
       "description": "Manage your Apple account",
       "email_label": "Apple ID Email",
-      "password_label": "Apple ID Password"
+      "password_label": "Apple ID Password",
+      "send_sms_prompt": "Or, select a number to send a code to instead:",
+      "send_devices_prompt": "Or, send a code to your trusted devices instead:",
+      "send_devices_prompt_unknown": "Send a code to your trusted devices:",
+      "send_to_devices": "Send to Trusted Devices",
+      "two_factor_prompt_sms": "Enter the code sent to {{number}}.",
+      "unknown_two_factor": "The most recently attempted 2FA Method failed, please try a different method.",
+      "resend_code": "Resend Code"
     },
     "device": {
       "description": "Choose a device",

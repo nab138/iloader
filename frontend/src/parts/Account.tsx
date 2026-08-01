@@ -192,6 +192,7 @@ function Account({
                   <FieldGroup className="flex flex-row flex-start items-start gap-4 flex-wrap">
                     <Field className="max-w-fit">
                       <Button
+                        type="button"
                         variant="outline"
                         className="max-w-fit"
                         onClick={() => {
@@ -224,6 +225,7 @@ function Account({
                       .map((number) => (
                         <Field className="max-w-fit" key={number.id}>
                           <Button
+                            type="button"
                             variant="outline"
                             className="max-w-fit"
                             onClick={() => {

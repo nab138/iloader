@@ -10,35 +10,36 @@
 
 # Release
 
-- [ ] Bypass unsupported browser/OS
+- [ ] Bypass unsupported browser/OS warning
 - [ ] Sign apps and download ipa
-- [ ] Detect "device is locked" error when pairing
+- [ ] Detect "device is locked" error when pairing (and maybe missing PairRecordData)
+- [ ] Detect stupid simple errors (not enough app ids, max installed apps, etc) and show a more clear screen for it
 - [ ] Anisette Picker
 - [ ] Auto revoke screen for max certificates
 - [ ] App IDs screen
 - [ ] Pick a license
 - [ ] Pairing file versioning
 - [ ] Save apple id credentials in the desktop app
-- [ ] SMS 2FA
+- [x] SMS 2FA
 - [x] Pairing file management (placing into other apps) (done on web only)
 - [ ] Export pairing files
 - [ ] Auto anisette fallback (or maybe local anisette???)
-- [ ] Finalize new localization strings and remove unused old ones
 - [ ] Add app id saving options
 - [ ] Import/Export certs
 - [ ] Export accounts?
 - [ ] Developer mode detection
 - [ ] Wireless pairing
 - [ ] No internet warning
-- [ ] Bypass unsupported browser warning
 - [ ] Options for negative app ids remaining
 - [ ] Team chooser
+- [ ] Finalize new localization strings and remove unused old ones
 
 # Bugs
 
-- [ ] out of range integral type conversion
-- [ ] no valid provisioning profile?
+- [ ] Download progress broken on desktop
+- [x] out of range integral type conversion
+- [x] no valid provisioning profile?
 - [ ] Normalize app id names (remove spaces, special characters, etc) so that more apps work
 - [ ] Fix the same device showing up over network and usb breaking things
 - [ ] Different languages don't change interface size accordingly in some areas
-- [ ] Cancelling when selecting ipa doesn't return to select menu
+- [ ] Cancelling when selecting ipa doesn't return to select menu on web

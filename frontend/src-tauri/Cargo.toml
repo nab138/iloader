@@ -28,7 +28,7 @@ idevice = { version = "0.1.60", default-features = false, features = ["usbmuxd",
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"
-isideload = { version = "0.3.17" }#,  path = "../../../isideload/isideload" }
+isideload = { version = "0.3.17", git = "https://github.com/nab138/isideload", branch = "apple-codesign-quick" }#,  path = "../../../isideload/isideload" }
 rustls = { version = "0.23.40", default-features = false, features = ["ring"] }
 tauri-plugin-store = "2"
 tracing.workspace = true

@@ -170,7 +170,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "apple-codesign"
 version = "0.1.0"
-source = "git+https://github.com/Dadoum/apple-crates#8bc06b36d01082d82a47e425108afb086f4692cc"
+source = "git+https://github.com/Dadoum/apple-crates#a505b2a7c4bd5b9ecba75c17c10c3de8bdbc0f24"
 dependencies = [
  "byteorder",
  "cms 0.2.3",
@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-core"
-version = "0.1.0"
+version = "0.0.3"
 dependencies = [
  "chrono",
  "idevice",
@@ -2836,7 +2836,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-wasm"
-version = "0.1.0"
+version = "0.0.3"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
@@ -2866,7 +2866,7 @@ dependencies = [
 
 [[package]]
 name = "iloader_tauri"
-version = "0.1.0"
+version = "0.0.3"
 dependencies = [
  "futures",
  "idevice",
@@ -2987,7 +2987,7 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 [[package]]
 name = "isideload"
 version = "0.3.17"
-source = "git+https://github.com/nab138/isideload?branch=apple-codesign-quick#6b482b3230619459781f612dd39ecfc6fa1189cd"
+source = "git+https://github.com/nab138/isideload?branch=apple-codesign-quick#3d42025ecac97a2548d5b88aefc8028307e369c1"
 dependencies = [
  "aes 0.9.2",
  "aes-gcm 0.11.0",
@@ -6333,9 +6333,9 @@ dependencies = [
 
 [[package]]
 name = "time"
-version = "0.3.54"
+version = "0.3.55"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e1d5e639ff6bab73cb6885cc7e7b1de96c3f32c68ec55f3952614bec1092244"
+checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
 dependencies = [
  "deranged",
  "num-conv",

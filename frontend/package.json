@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.2",
+  "version": "",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",

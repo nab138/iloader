@@ -10,10 +10,12 @@ members = [
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy"]}
-idevice = { version = "=0.1.61", default-features = false, features = ["heartbeat", "pair", "wasm", "ring",  "house_arrest", "afc", "core_device_proxy", "remote_pairing", "tunnel_tcp_stack", "xpc", "rsd"] }
+idevice = { version = "0.1.65", default-features = false, features = ["heartbeat", "pair", "wasm", "ring",  "house_arrest", "afc", "core_device_proxy", "remote_pairing", "tunnel_tcp_stack", "xpc", "rsd"] }
 # netmuxd = { git = "https://github.com/jkcoxson/netmuxd/", version = "0.3.2", branch = "usb", features = ["wasm"] }
-netmuxd = { git = "https://github.com/nab138/netmuxd", branch = "usb", version = "0.3.2", features = ["wasm"] }
-nusb = { git = "https://github.com/jkcoxson/nusb", branch = "webusb", default-features = false }
+netmuxd = { git = "https://github.com/nab138/netmuxd", version = "0.4.2", features = ["wasm"] }
+nusb = { git = "https://github.com/jkcoxson/nusb", default-features = false, features = [
+  "tokio",
+], branch = "fix/webusb-drop" }
 tracing = "0.1"
 tracing-subscriber = "0.3"
 rootcause = "0.12.1"

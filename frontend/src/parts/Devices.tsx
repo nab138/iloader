@@ -52,15 +52,13 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
       setWaitingToPair(device.name);
       setIsPairing(true);
     }, 300);
-    let promise = client.selectDevice(device);
-    toast.promise(promise, {
-      loading: t("device.selecting"),
-      success: t("device.selected_success"),
-      error: (e) => err(t("device.failed_select"), e),
-    });
-    promise
+    client
+      .selectDevice(device)
       .then(() => {
         checkDevice();
+      })
+      .catch((e) => {
+        toast.error(err(t("device.failed_select"), e));
       })
       .finally(() => {
         clearTimeout(delay);

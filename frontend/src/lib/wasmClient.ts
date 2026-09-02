@@ -11,6 +11,7 @@ import initWasm, {
   delete_stored_pairing,
   installed_pairing_apps,
   place_pairing_file,
+  export_sidestore_operation,
 } from "iloader-wasm";
 import type {
   AccountInfo,
@@ -150,5 +151,11 @@ export const wasmClient: iloaderAPI = {
         reject(error);
       }
     });
+  },
+  exportAppOperation: function (
+    nightly: boolean,
+    livecontainer: boolean,
+  ): Promise<void> {
+    return export_sidestore_operation(nightly, livecontainer);
   },
 };

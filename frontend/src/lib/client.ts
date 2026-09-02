@@ -65,6 +65,8 @@ export interface iloaderAPI {
     nightly: boolean,
     livecontainer: boolean,
   ): Promise<void>;
+  exportAppOperation(nightly: boolean, livecontainer: boolean): Promise<void>;
+
   installAppOperation(): Promise<void>;
   getCertificates(): Promise<Certificate[]>;
   revokeCertificate(serialNumber: string): Promise<void>;

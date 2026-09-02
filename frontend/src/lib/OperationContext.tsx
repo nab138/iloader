@@ -117,6 +117,44 @@ export const sideloadOperation = {
   ],
 };
 
+export const exportSideStoreOperation = {
+  id: "export",
+  titleKey: "next.operations.export_title",
+  steps: [
+    {
+      id: "download",
+      titleKey: "operations.install_sidestore_step_download",
+    },
+    {
+      id: "sign",
+      titleKey: "next.operations.install_sidestore_step_sign",
+    },
+    {
+      id: "export",
+      titleKey: "next.operations.sideload_step_export",
+    },
+  ],
+};
+
+export const exportLiveContainerOperation = {
+  id: "export",
+  titleKey: "next.operations.export_title",
+  steps: [
+    {
+      id: "download",
+      titleKey: "operations.install_livecontainer_step_download",
+    },
+    {
+      id: "sign",
+      titleKey: "next.operations.install_livecontainer_step_sign",
+    },
+    {
+      id: "export",
+      titleKey: "next.operations.sideload_step_export",
+    },
+  ],
+};
+
 export const OperationContext = createContext<{
   state: OperationState | null;
   startOperation: (
@@ -127,8 +165,8 @@ export const OperationContext = createContext<{
   clearOperation: () => void;
 }>({
   state: null,
-  startOperation: async () => { },
-  clearOperation: () => { },
+  startOperation: async () => {},
+  clearOperation: () => {},
 });
 
 export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -202,6 +240,11 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
             );
           } else if (operation.id === "sideload") {
             await client.installAppOperation();
+          } else if (operation.id === "export") {
+            await client.exportAppOperation(
+              nightly ?? false,
+              livecontainer ?? false,
+            );
           }
           unlistenFn();
           resolve();

@@ -349,12 +349,14 @@
       "export_signed": "Export Signed IPA"
     },
     "operations": {
+      "export_title": "Export Signed IPA",
       "install_sidestore_step_sign": "Sign SideStore",
       "install_sidestore_step_install": "Install SideStore",
       "install_livecontainer_step_sign": "Sign LiveContainer+SideStore",
       "install_livecontainer_step_install": "Install LiveContainer+SideStore",
       "sideload_step_sign": "Sign App",
-      "sideload_step_install": "Install App"
+      "sideload_step_install": "Install App",
+      "sideload_step_export": "Export Signed IPA"
     },
     "misc": {
       "developed_by": "Developed by nab138",

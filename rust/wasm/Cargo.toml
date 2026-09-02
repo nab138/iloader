@@ -63,4 +63,5 @@ features = [
     "console",
     "CustomEvent",
     "CustomEventInit",
+    "CssStyleDeclaration"
 ]

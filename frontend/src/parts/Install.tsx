@@ -19,6 +19,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { MonitorDown, MonitorUp, Signature } from "lucide-react";
 import {
+  exportLiveContainerOperation,
+  exportSideStoreOperation,
   installLiveContainerOperation,
   installSideStoreOperation,
   sideloadOperation,
@@ -100,7 +102,21 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         </Button>
         <Button
           disabled={!loggedInAs}
-          onClick={() => startOperation(sideloadOperation)}
+          onClick={() => {
+            if (variant === "stable" || variant === "nightly") {
+              startOperation(
+                exportSideStoreOperation,
+                false,
+                variant === "nightly",
+              );
+            } else {
+              startOperation(
+                exportLiveContainerOperation,
+                true,
+                variant === "lcnightly",
+              );
+            }
+          }}
           variant="outline"
         >
           <Signature />

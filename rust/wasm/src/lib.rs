@@ -2,12 +2,9 @@ mod local_storage;
 mod logging;
 mod operation;
 mod webusb;
+mod zip;
 
-use std::{
-    io::{Cursor, Read},
-    path::PathBuf,
-    sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use idevice::{IdeviceService, lockdown::LockdownClient, provider::IdeviceProvider};
 use iloader_core::{
@@ -29,16 +26,21 @@ use isideload::{
     sideload::{SideloaderBuilder, sideloader::Sideloader},
     util::storage::SideloadingStorage,
 };
+use js_sys::{Array, Uint8Array};
 use netmuxd::usb::provider::UsbMuxProvider;
 use rootcause::{Report, report};
 use tokio_util::sync::CancellationToken;
+use tracing::info;
 use tracing_subscriber::{Layer, Registry, layer::SubscriberExt, util::SubscriberInitExt};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
-use web_sys::console;
+use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url, console};
 
 use crate::{
-    local_storage::LocalStorage, operation::WasmOperationUpdateEmitter, webusb::get_webusb_provider,
+    local_storage::LocalStorage,
+    operation::WasmOperationUpdateEmitter,
+    webusb::get_webusb_provider,
+    zip::{export_ipa, extract_ipa_to_vfs},
 };
 
 static IDEVICE: OnceLock<Mutex<Option<(UsbMuxProvider, DeviceInfoWithPairing)>>> = OnceLock::new();
@@ -446,8 +448,8 @@ pub async fn export_sidestore_operation(
     live_container: bool,
 ) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("export_sidestore".to_string(), &emitter);
-    let op_name = "export_sidestore".to_string();
+    let op = Operation::new("export".to_string(), &emitter);
+    let op_name = "export".to_string();
 
     let bytes = download_internal(&op, op_name, nightly, live_container).await?;
 
@@ -476,6 +478,108 @@ pub async fn export_sidestore_operation(
         yield_to_browser().await;
     })
     .await?;
+
+    op.move_on("sign", "export")?;
+
+    let signed_bytes = op.fail_if_err(
+        "export",
+        export_ipa(&signed_path)
+            .map_err(|e| AppError::Misc(format!("Failed to export signed app as IPA: {e:?}"))),
+    )?;
+
+    info!(
+        "Exported signed IPA with size: {} bytes",
+        signed_bytes.len()
+    );
+
+    // prompt the user to download the IPA file
+    let window = op.fail_if_err(
+        "export",
+        web_sys::window().ok_or_else(|| AppError::Misc("No window object".into())),
+    )?;
+    let document = op.fail_if_err(
+        "export",
+        window
+            .document()
+            .ok_or_else(|| AppError::Misc("No document object".into())),
+    )?;
+    let uint8_array = Uint8Array::from(signed_bytes.as_slice());
+
+    let parts = Array::new();
+    parts.push(&uint8_array);
+
+    let options = BlobPropertyBag::new();
+    options.set_type("application/octet-stream");
+
+    let blob = op.fail_if_err(
+        "export",
+        Blob::new_with_u8_array_sequence_and_options(&parts, &options).map_err(|e| {
+            AppError::Misc(format!(
+                "Failed to create Blob from signed IPA bytes: {:?}",
+                e
+            ))
+        }),
+    )?;
+
+    let url = Url::create_object_url_with_blob(&blob)
+        .map_err(|e| AppError::Misc(format!("Failed to create object URL from Blob: {:?}", e)))?;
+
+    let anchor = op.fail_if_err(
+        "export",
+        document
+            .create_element("a")
+            .map_err(|e| AppError::Misc(format!("Failed to create anchor element: {:?}", e)))
+            .and_then(|el| {
+                el.dyn_into::<HtmlAnchorElement>()
+                    .map_err(|e| AppError::Misc(format!("Failed to cast anchor element: {:?}", e)))
+            }),
+    )?;
+
+    anchor.set_href(&url);
+    anchor.set_download(if live_container {
+        if nightly {
+            "SideStore+LC-nightly-signed.ipa"
+        } else {
+            "SideStore+LC-signed.ipa"
+        }
+    } else {
+        if nightly {
+            "SideStore-nightly-signed.ipa"
+        } else {
+            "SideStore-signed.ipa"
+        }
+    });
+
+    op.fail_if_err(
+        "export",
+        anchor
+            .style()
+            .set_property("display", "none")
+            .map_err(|e| AppError::Misc(format!("Failed to set anchor style: {:?}", e))),
+    )?;
+
+    let body = document.body().unwrap();
+    op.fail_if_err(
+        "export",
+        body.append_child(&anchor)
+            .map_err(|e| AppError::Misc(format!("Failed to append anchor to body: {:?}", e))),
+    )?;
+
+    anchor.click();
+
+    op.fail_if_err(
+        "export",
+        body.remove_child(&anchor)
+            .map_err(|e| AppError::Misc(format!("Failed to remove anchor from body: {:?}", e))),
+    )?;
+
+    op.fail_if_err(
+        "export",
+        Url::revoke_object_url(&url)
+            .map_err(|e| AppError::Misc(format!("Failed to revoke object URL: {:?}", e))),
+    )?;
+
+    op.complete("export")?;
 
     Ok(())
 }
@@ -558,70 +662,6 @@ async fn install_app_internal<'a>(op: &Operation<'a>, buffer: Vec<u8>) -> Result
     .await?;
 
     Ok(())
-}
-
-fn extract_ipa_to_vfs(buffer: &[u8], dest_dir: &str) -> Result<PathBuf, AppError> {
-    let cursor = Cursor::new(buffer);
-    let mut archive = zip::ZipArchive::new(cursor)
-        .map_err(|e| AppError::Misc(format!("Failed to open zip: {e:?}")))?;
-
-    let dest_path = PathBuf::from(dest_dir);
-    let mut app_path = None;
-
-    for i in 0..archive.len() {
-        let mut file = archive
-            .by_index(i)
-            .map_err(|e| AppError::Misc(format!("Failed to read zip file at index {i}: {e:?}")))?;
-
-        let relative_path = file.enclosed_name().unwrap_or(PathBuf::from("unknown"));
-        let outpath = dest_path.join(relative_path.clone());
-
-        if let Some(ext) = relative_path.extension() {
-            if ext == "app" && app_path.is_none() {
-                app_path = Some(outpath.clone());
-            }
-        }
-
-        if file.name().ends_with('/') {
-            let _ = isideload_vfs::fs::create_dir_all(&outpath);
-        } else {
-            if let Some(p) = outpath.parent() {
-                let _ = isideload_vfs::fs::create_dir_all(p);
-            }
-
-            let is_symlink = file
-                .unix_mode()
-                .is_some_and(|mode| mode & 0o170000 == 0o120000);
-
-            if is_symlink {
-                let mut target_path = String::new();
-                file.read_to_string(&mut target_path)
-                    .map_err(|e| AppError::Misc(format!("Failed to read symlink target: {e:?}")))?;
-
-                isideload_vfs::fs::symlink(&target_path, &outpath)
-                    .map_err(|e| AppError::Misc(format!("Failed to create symlink: {e:?}")))?;
-            } else {
-                let mut outfile_buf = Vec::new();
-                file.read_to_end(&mut outfile_buf)
-                    .map_err(|e| AppError::Misc(format!("Failed to read file from zip: {e:?}")))?;
-
-                isideload_vfs::fs::write(&outpath, outfile_buf)
-                    .map_err(|e| AppError::Misc(format!("Failed to write file to VFS: {e:?}")))?;
-
-                if let Some(mode) = file.unix_mode() {
-                    if let Ok(mut perms) =
-                        isideload_vfs::fs::metadata(&outpath).map(|m| m.permissions())
-                    {
-                        use isideload_vfs::fs::PermissionsExt;
-                        perms.set_mode(mode);
-                        let _ = isideload_vfs::fs::set_permissions(&outpath, perms);
-                    }
-                }
-            }
-        }
-    }
-
-    app_path.ok_or_else(|| AppError::Misc("Could not find a .app directory inside the IPA".into()))
 }
 
 async fn yield_to_browser() {

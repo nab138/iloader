@@ -1,5 +1,4 @@
 [target.wasm32-unknown-unknown]
 rustflags = [
   "-C", "link-args=-z stack-size=15000000", "--cfg=web_sys_unstable_apis"
-
 ]

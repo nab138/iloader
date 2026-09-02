@@ -10,6 +10,7 @@ use iloader_core::{
     sideload::{get_download_url, sign_and_install_app},
 };
 use isideload::{
+    anisette::remote_v3::RemoteV3AnisetteProvider,
     auth::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
         builder::AppleAccountBuilder,
@@ -45,6 +46,7 @@ async fn login(
     sideloader_state: State<'_, SideloaderMutex>,
     email: String,
     password: String,
+    anisette_server: String,
 ) -> Result<(), AppError> {
     let tfa_closure = {
         async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
@@ -69,7 +71,16 @@ async fn login(
         }
     };
 
+    let anisette_url = if !anisette_server.starts_with("http") {
+        format!("https://{}", anisette_server)
+    } else {
+        anisette_server
+    };
+
+    let anisette_provider = RemoteV3AnisetteProvider::default()?.set_url(&anisette_url);
+
     let mut account = AppleAccountBuilder::new(&email)
+        .anisette_provider(anisette_provider)
         .login(&password, tfa_closure)
         .await?;
 

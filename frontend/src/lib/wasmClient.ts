@@ -38,11 +38,12 @@ export const wasmClient: iloaderAPI = {
   async login(
     email: string,
     password: string,
+    anisette_server: string,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
   ): Promise<void> {
-    return login(email, password, get2FA);
+    return login(email, password, anisette_server, get2FA);
   },
   logged_in_as: async function (): Promise<AccountInfo | null> {
     return new Promise(async (resolve) => {

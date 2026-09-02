@@ -51,6 +51,7 @@ export interface iloaderAPI {
   login(
     email: string,
     password: string,
+    anisette_server: string,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,

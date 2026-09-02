@@ -345,7 +345,8 @@
       "description": "Install SideStore on your device",
       "variant_description": "SideStore Variant",
       "variant_hint": "Only change this if you know what you're doing",
-      "install_button": "Install SideStore"
+      "install_button": "Install SideStore",
+      "export_signed": "Export Signed IPA"
     },
     "operations": {
       "install_sidestore_step_sign": "Sign SideStore",

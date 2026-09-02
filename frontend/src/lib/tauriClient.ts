@@ -41,6 +41,7 @@ export const tauriClient: iloaderAPI = {
   async login(
     email: string,
     password: string,
+    anisette_server: string,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
@@ -58,7 +59,7 @@ export const tauriClient: iloaderAPI = {
           }
         },
       );
-      await invoke("login", { email, password });
+      await invoke("login", { email, password, anisette_server });
 
       await unlisten();
 

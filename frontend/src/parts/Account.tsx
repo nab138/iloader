@@ -29,6 +29,7 @@ import type {
   TwoFactorCallbackParams,
   TwoFactorCallbackResponse,
 } from "@/lib/client";
+import { useStore } from "@/lib/StoreContext";
 
 function Account({
   wizardMode,
@@ -46,6 +47,11 @@ function Account({
     ((response: TwoFactorCallbackResponse) => void) | null
   >(null);
   const { loggedInAs, setLoggedInAs } = useSideloader();
+
+  const [anisetteServer] = useStore<string>(
+    "anisetteServer",
+    "ani.sidestore.io",
+  );
 
   const checkLoggedInStatus = async () => {
     try {
@@ -375,7 +381,7 @@ function Account({
   const formSubmit = useCallback(
     (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
-      let promise = client.login(email, password, (params) => {
+      let promise = client.login(email, password, anisetteServer, (params) => {
         setTwoFactorParams(params);
         if (params.lastError) {
           toast.warning(params.lastError);

@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { MonitorDown, MonitorUp } from "lucide-react";
+import { MonitorDown, MonitorUp, Signature } from "lucide-react";
 import {
   installLiveContainerOperation,
   installSideStoreOperation,
@@ -97,6 +97,14 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         >
           <MonitorUp />
           {t("app.import_ipa")}
+        </Button>
+        <Button
+          disabled={!loggedInAs}
+          onClick={() => startOperation(sideloadOperation)}
+          variant="outline"
+        >
+          <Signature />
+          {t("next.install.export_signed")}
         </Button>
       </div>
     </>

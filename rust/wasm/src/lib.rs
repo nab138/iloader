@@ -17,7 +17,7 @@ use iloader_core::{
     operation::Operation,
     pairing::pairing_file,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::{get_download_url, sign_and_install_app},
+    sideload::{get_download_url, sign_and_install_app, sign_app},
 };
 use isideload::{
     anisette::remote_v3::RemoteV3AnisetteProvider,
@@ -250,12 +250,19 @@ pub fn get_selected_device() -> Result<Option<DeviceInfo>, WasmError> {
 pub async fn login(
     email: String,
     password: String,
+    anisette_server: String,
     two_factor_callback: js_sys::Function,
 ) -> Result<(), WasmError> {
     let storage = Box::new(LocalStorage::new()?);
+    let anisette_url = if !anisette_server.starts_with("http") {
+        format!("https://{}", anisette_server)
+    } else {
+        anisette_server
+    };
     let anisette_provider = RemoteV3AnisetteProvider::default()?
         .set_websocket_proxy(Some("https://worker.nabdev.workers.dev/?url=".into()))?
-        .set_storage(storage.clone());
+        .set_storage(storage.clone())
+        .set_url(&anisette_url);
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)
         .proxy_url("https://worker.nabdev.workers.dev/?url=".into())
@@ -383,34 +390,9 @@ pub async fn install_sidestore_operation(
 ) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
     let op = Operation::new("install_sidestore".to_string(), &emitter);
-    op.start("download")?;
+    let op_name = "install_sidestore".to_string();
 
-    let url = get_download_url(live_container, nightly);
-    let proxied_url = format!(
-        "https://worker.nabdev.workers.dev/?url={}",
-        urlencoding::encode(&url)
-    );
-
-    let on_progress_closure = Closure::wrap(Box::new(move |progress: f64| {
-        let emitter = WasmOperationUpdateEmitter {};
-        let temp_op = Operation::new("install_sidestore".to_string(), &emitter);
-        let _ = temp_op.progress("download", progress as f32);
-    }) as Box<dyn FnMut(f64)>);
-
-    let result_val = op.fail_if_err(
-        "download",
-        download_with_progress_js(&proxied_url, on_progress_closure.as_ref().unchecked_ref())
-            .await
-            .map_err(|e| AppError::Misc(format!("Failed to download IPA using fetch: {:?}", e))),
-    )?;
-
-    on_progress_closure.forget();
-
-    let uint8_array: js_sys::Uint8Array = result_val
-        .dyn_into()
-        .map_err(|_| AppError::Misc("Failed to cast result to Uint8Array".into()))?;
-    let mut bytes = vec![0; uint8_array.length() as usize];
-    uint8_array.copy_to(&mut bytes);
+    let bytes = download_internal(&op, op_name, nightly, live_container).await?;
 
     op.move_on("download", "sign")?;
 
@@ -456,6 +438,84 @@ pub async fn install_sidestore_operation(
     op.complete("pairing")?;
 
     Ok(())
+}
+
+#[wasm_bindgen]
+pub async fn export_sidestore_operation(
+    nightly: bool,
+    live_container: bool,
+) -> Result<(), WasmError> {
+    let emitter = WasmOperationUpdateEmitter {};
+    let op = Operation::new("export_sidestore".to_string(), &emitter);
+    let op_name = "export_sidestore".to_string();
+
+    let bytes = download_internal(&op, op_name, nightly, live_container).await?;
+
+    op.move_on("download", "sign")?;
+
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    let mut sideloader_lock = op.fail_if_err(
+        "sign",
+        sideloader_mutex
+            .lock()
+            .map_err(|e| AppError::Misc(format!("Failed to lock sideloader mutex: {e:?}"))),
+    )?;
+
+    let (sideloader, _) = op.fail_if_err(
+        "sign",
+        sideloader_lock
+            .as_mut()
+            .ok_or_else(|| AppError::Misc("Not logged in".into())),
+    )?;
+
+    let _ = op.progress("sign", 0.05);
+
+    let path = op.fail_if_err("sign", extract_ipa_to_vfs(&bytes, "/"))?;
+
+    let signed_path = sign_app(&op, sideloader, path, async || {
+        yield_to_browser().await;
+    })
+    .await?;
+
+    Ok(())
+}
+
+async fn download_internal<'a>(
+    op: &Operation<'a>,
+    op_name: String,
+    nightly: bool,
+    live_container: bool,
+) -> Result<Vec<u8>, AppError> {
+    op.start("download")?;
+
+    let url = get_download_url(live_container, nightly);
+    let proxied_url = format!(
+        "https://worker.nabdev.workers.dev/?url={}",
+        urlencoding::encode(&url)
+    );
+
+    let on_progress_closure = Closure::wrap(Box::new(move |progress: f64| {
+        let emitter = WasmOperationUpdateEmitter {};
+        let temp_op = Operation::new(op_name.clone(), &emitter);
+        let _ = temp_op.progress("download", progress as f32);
+    }) as Box<dyn FnMut(f64)>);
+
+    let result_val = op.fail_if_err(
+        "download",
+        download_with_progress_js(&proxied_url, on_progress_closure.as_ref().unchecked_ref())
+            .await
+            .map_err(|e| AppError::Misc(format!("Failed to download IPA using fetch: {:?}", e))),
+    )?;
+
+    on_progress_closure.forget();
+
+    let uint8_array: js_sys::Uint8Array = result_val
+        .dyn_into()
+        .map_err(|_| AppError::Misc("Failed to cast result to Uint8Array".into()))?;
+    let mut bytes = vec![0; uint8_array.length() as usize];
+    uint8_array.copy_to(&mut bytes);
+
+    Ok(bytes)
 }
 
 async fn install_app_internal<'a>(op: &Operation<'a>, buffer: Vec<u8>) -> Result<(), WasmError> {

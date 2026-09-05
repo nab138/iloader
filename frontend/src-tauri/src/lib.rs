@@ -25,6 +25,7 @@ pub mod device;
 pub mod logging;
 pub mod operation;
 pub mod pairing;
+pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
 pub type CancelMutex = Mutex<Option<CancellationToken>>;
 pub type SideloaderMutex = Mutex<Option<(Sideloader, Account)>>;
@@ -161,6 +162,7 @@ async fn export_sidestore_operation(
     sideloader_state: State<'_, SideloaderMutex>,
     nightly: bool,
     live_container: bool,
+    app: AppHandle,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("export".to_string(), &emitter);
@@ -185,6 +187,32 @@ async fn export_sidestore_operation(
             .parent()
             .ok_or_else(|| AppError::Misc("Failed to get Payload directory".into())),
     )?;
+
+    let payload_parent = op.fail_if_err(
+        "export",
+        payload_path
+            .parent()
+            .ok_or_else(|| AppError::Misc("Failed to get Payload parent directory".into())),
+    )?;
+
+    let bytes = op.fail_if_err(
+        "export",
+        zip::zip_dir(&payload_parent).map_err(|e| AppError::from(e)),
+    )?;
+
+    let path = app
+        .dialog()
+        .file()
+        .add_filter("iOS App Store Package (.ipa)", &["ipa"])
+        .blocking_save_file()
+        .ok_or(AppError::Misc("No file selected".into()))?;
+
+    std::fs::write(
+        path.as_path()
+            .ok_or(AppError::Misc("Invalid file selected".into()))?,
+        bytes,
+    )
+    .map_err(|e| AppError::Misc(format!("Failed to write IPA file: {e}")))?;
 
     op.complete("export")?;
 

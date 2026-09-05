@@ -38,3 +38,4 @@ tauri-plugin-dialog = "2"
 isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
 tokio-util = "0.7.18"
 zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+walkdir = "2.5"

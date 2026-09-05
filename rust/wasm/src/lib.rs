@@ -492,7 +492,6 @@ pub async fn export_sidestore_operation(
         signed_bytes.len()
     );
 
-    // prompt the user to download the IPA file
     let window = op.fail_if_err(
         "export",
         web_sys::window().ok_or_else(|| AppError::Misc("No window object".into())),

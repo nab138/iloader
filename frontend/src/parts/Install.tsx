@@ -100,28 +100,30 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           <MonitorUp />
           {t("app.import_ipa")}
         </Button>
-        <Button
-          disabled={!loggedInAs}
-          onClick={() => {
-            if (variant === "stable" || variant === "nightly") {
-              startOperation(
-                exportSideStoreOperation,
-                false,
-                variant === "nightly",
-              );
-            } else {
-              startOperation(
-                exportLiveContainerOperation,
-                true,
-                variant === "lcnightly",
-              );
-            }
-          }}
-          variant="outline"
-        >
-          <Signature />
-          {t("next.install.export_signed")}
-        </Button>
+        {!wizardMode && (
+          <Button
+            disabled={!loggedInAs}
+            onClick={() => {
+              if (variant === "stable" || variant === "nightly") {
+                startOperation(
+                  exportSideStoreOperation,
+                  false,
+                  variant === "nightly",
+                );
+              } else {
+                startOperation(
+                  exportLiveContainerOperation,
+                  true,
+                  variant === "lcnightly",
+                );
+              }
+            }}
+            variant="outline"
+          >
+            <Signature />
+            {t("next.install.export_signed")}
+          </Button>
+        )}
       </div>
     </>
   );

@@ -33,6 +33,7 @@
 - [ ] Options for negative app ids remaining
 - [ ] Team chooser
 - [ ] Finalize new localization strings and remove unused old ones
+- [x] Export Signed app
 
 # Bugs
 

@@ -41,7 +41,7 @@ export const tauriClient: iloaderAPI = {
   async login(
     email: string,
     password: string,
-    anisette_server: string,
+    anisetteServer: string,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
@@ -59,7 +59,11 @@ export const tauriClient: iloaderAPI = {
           }
         },
       );
-      await invoke("login", { email, password, anisette_server });
+      try {
+        await invoke("login", { email, password, anisetteServer });
+      } catch (e) {
+        reject(e);
+      }
 
       await unlisten();
 
@@ -114,5 +118,11 @@ export const tauriClient: iloaderAPI = {
   },
   placePairingApp: function (_: PairingAppInfo): Promise<void> {
     throw new Error("Function not implemented.");
+  },
+  exportAppOperation: function (
+    nightly: boolean,
+    liveContainer: boolean,
+  ): Promise<void> {
+    return invoke("export_sidestore_operation", { nightly, liveContainer });
   },
 };

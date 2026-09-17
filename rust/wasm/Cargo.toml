@@ -8,9 +8,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 iloader-core = { path = "../iloader-core" }
-wasm-bindgen = { version = "0.2"  }
+wasm-bindgen.workspace = true
 wasm-bindgen-futures = "0.4"
-idevice.workspace = true
+idevice = { workspace = true, features = ["heartbeat", "pair", "wasm", "ring", "house_arrest", "afc", "core_device_proxy", "remote_pairing", "tunnel_tcp_stack", "xpc", "rsd"] }
 js-sys = "0.3.97"
 netmuxd.workspace = true
 nusb.workspace = true
@@ -18,11 +18,11 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 rootcause.workspace = true
 isideload = { version = "0.3.17", default-features = false, features = ["wasm", "install"], path = "../../../isideload/isideload" }#, git = "https://github.com/nab138/isideload", branch = "apple-codesign-quick" } # , path = "../../../isideload/isideload" }
-isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
+isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
 uuid = { version = "1", features = ["v4", "js"] }
 
 tokio = { version = "1", default-features = false, features = ["sync", "macros", "io-util"] }
-log = "0.4"
+log.workspace = true
 console_error_panic_hook = "0.1"
 getrandom_02 = { package = "getrandom", version = "0.2", default-features = false, features = [
   "js",
@@ -30,11 +30,11 @@ getrandom_02 = { package = "getrandom", version = "0.2", default-features = fals
 getrandom_04 = { package = "getrandom", version = "0.4", default-features = false, features = [
   "wasm_js",
 ] }
-serde-wasm-bindgen = "0.6.5"
-serde = { version = "1.0", features = ["derive"] }
-zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+serde-wasm-bindgen.workspace = true
+serde = { workspace = true, features = ["derive"] }
+zip = { workspace = true, features = ["deflate"] }
 urlencoding = "2.1.3"
-tokio-util = "0.7.18"
+tokio-util.workspace = true
 
 [dependencies.web-sys]
 version = "0.3"

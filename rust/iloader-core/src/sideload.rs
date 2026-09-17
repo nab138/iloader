@@ -39,14 +39,14 @@ where
     let team = sideloader.get_team().await?;
 
     let device_info = op.fail_if_err(
-        "install",
+        "sign",
         IdeviceInfo::from_device(device_provider)
             .await
             .map_err(|e| AppError::from(e)),
     )?;
 
     op.fail_if_err(
-        "install",
+        "sign",
         sideloader
             .get_dev_session()
             .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)

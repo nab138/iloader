@@ -18,13 +18,13 @@ tauri-build = { version = "2.6.0", features = [] }
 
 [dependencies]
 serde_json = "1.0"
-serde.workspace  = true
+serde = { workspace = true, features = ["derive"] }
 rootcause.workspace = true
-log = "0.4"
+log.workspace = true
 tauri = { version = "2.11.0", features = [] }
 iloader-core     = { path = "../../rust/iloader-core" }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy", "stream"] }
-idevice = { version = "0.1.60", default-features = false, features = ["usbmuxd", "ring"] }
+reqwest = { workspace = true, features = ["stream"] }
+idevice = { workspace = true, features = ["usbmuxd", "ring"] }
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"
@@ -35,7 +35,7 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 tracing-appender = "0.2.5"
 tauri-plugin-dialog = "2"
-isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
-tokio-util = "0.7.18"
-zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
+tokio-util.workspace = true
+zip = { workspace = true, features = ["deflate"] }
 walkdir = "2.5"

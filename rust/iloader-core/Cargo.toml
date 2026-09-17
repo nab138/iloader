@@ -4,19 +4,19 @@ version = "0.0.3"
 edition = "2024"
 
 [dependencies]
-serde.workspace = true
-idevice.workspace = true
+serde = { workspace = true, features = ["derive"] }
+idevice = { workspace = true, features = ["heartbeat", "pair", "wasm", "ring", "house_arrest", "afc", "core_device_proxy", "remote_pairing", "tunnel_tcp_stack", "xpc", "rsd"] }
 plist = "1.8"
-rootcause = "0.12.1"
+rootcause.workspace = true
 thiserror = "2.0.18"
 strum = { version = "0.28.0", features = ["derive"] }
-wasm-bindgen = "0.2"
-serde-wasm-bindgen = "0.6.5"
+wasm-bindgen.workspace = true
+serde-wasm-bindgen.workspace = true
 isideload = { version = "0.3.17", default-features = false, path = "../../../isideload/isideload" }# git = "https://github.com/nab138/isideload", branch = "apple-codesign-quick" } # , path = "../../../isideload/isideload" }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 chrono = { version = "0.4.44", default-features = false, features = ["wasmbind"] }
-isideload-vfs = { version = "0.0.1" } # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
+isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
 plist-macro = "0.1.6"
-tokio-util = "0.7.18"
+tokio-util.workspace = true
 tokio.workspace = true

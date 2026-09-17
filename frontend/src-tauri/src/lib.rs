@@ -1,4 +1,4 @@
-use std::{ffi::OsStr, path::PathBuf, time::Duration};
+use std::{path::PathBuf, time::Duration};
 
 use futures::StreamExt;
 use iloader_core::{
@@ -18,7 +18,7 @@ use isideload::{
     dev::developer_session::DeveloperSession,
     sideload::{SideloaderBuilder, sideloader::Sideloader},
 };
-use rootcause::{option_ext::OptionExt, prelude::*};
+use rootcause::prelude::*;
 use tauri::{AppHandle, Emitter, Listener, Manager, State, Window, async_runtime::Mutex};
 
 pub mod device;

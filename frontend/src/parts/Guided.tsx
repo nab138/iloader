@@ -91,7 +91,7 @@ function Guided() {
                 {t("app.settings")}
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="!max-w-fit">
               <DialogHeader>
                 <DialogTitle>{t("app.settings")}</DialogTitle>
                 <DialogDescription>

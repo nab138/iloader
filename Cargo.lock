@@ -170,6 +170,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "apple-codesign"
 version = "0.1.0"
+source = "git+https://github.com/nab138/apple-crates#5da0b8df9b202434b1eff2700059b1ee142592ac"
 dependencies = [
  "byteorder",
  "cms 0.2.3",

@@ -35,11 +35,6 @@ pub fn zip_dir(src_dir: &Path) -> Result<Vec<u8>, Report> {
         // Write file or directory explicitly
         // Some unzip tools unzip files with directory paths correctly, some do not!
         if path.is_file() {
-            println!(
-                "adding file {:?} as {:?} ...",
-                path.display(),
-                path_stripped.display()
-            );
             zip.start_file(path_as_string, options)?;
             let mut f = File::open(path)?;
 
@@ -47,11 +42,6 @@ pub fn zip_dir(src_dir: &Path) -> Result<Vec<u8>, Report> {
         } else if !path_stripped.as_os_str().is_empty() {
             // Only if not root! Avoids path spec / warning
             // and mapname conversion failed error on unzip
-            println!(
-                "adding dir '{}' as '{}' ...",
-                path.display(),
-                path_stripped.display()
-            );
             zip.add_directory(path_as_string, options)?;
         }
     }

@@ -69,9 +69,7 @@
     "valid_6digit": "Enter a valid 6-digit code.",
     "submit": "Submit",
     "max_certs_title": "Maximum certificates reached",
-    "max_certs_desc": "iloader will revoke your existing certificates and generate a new one.",
     "hide_certificate_list": "Hide certificate list",
-    "choose_what_to_revoke": "Choose what to revoke",
     "continue": "Continue",
     "no_keyring_available": "Unable to save credentials on this device."
   },
@@ -86,7 +84,6 @@
     "selected": "Selected",
     "pairing_in_progress_header": "Pairing with {{device}}...",
     "pairing_in_progress_hint": "Please unlock your device and click \"Trust,\" then enter your passcode if prompted.",
-    "pairing_cancel": "Cancel",
     "failed_select": "Failed to select device"
   },
   "operation": {
@@ -190,8 +187,7 @@
     "dont_use_keyring_message": "This makes iloader less secure by storing pairing files, anisette state, and certitficates on disk. Enable this only if the default keyring storage doesn't work and you understand the risks."
   },
   "dialog": {
-    "confirm": "Confirm",
-    "cancel": "Cancel"
+    "confirm": "Confirm"
   },
   "error": {
     "title": "An Error Occured: {{msg}}",
@@ -325,7 +321,10 @@
       "send_to_devices": "Send to Trusted Devices",
       "two_factor_prompt_sms": "Enter the code sent to {{number}}.",
       "unknown_two_factor": "The most recently attempted 2FA Method failed, please try a different method.",
-      "resend_code": "Resend Code"
+      "resend_code": "Resend Code",
+      "max_certs_desc": "iloader needs to revoke your existing certificates to generate a new one.",
+      "max_certs_warning": "This breaks existing SideStore installs using this Apple ID.",
+      "choose_what_to_revoke": "Manually choose what to revoke"
     },
     "device": {
       "description": "Choose a device",

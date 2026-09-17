@@ -100,7 +100,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           <MonitorUp />
           {t("app.import_ipa")}
         </Button>
-        {!wizardMode && (
+        {true && (
           <Button
             disabled={!loggedInAs}
             onClick={() => {

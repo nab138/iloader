@@ -15,8 +15,9 @@ use isideload::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
         builder::AppleAccountBuilder,
     },
-    dev::developer_session::DeveloperSession,
-    sideload::{SideloaderBuilder, sideloader::Sideloader},
+    dev::{certificates::DevelopmentCertificate, developer_session::DeveloperSession},
+    sideload::{SideloaderBuilder, builder::MaxCertsBehavior, sideloader::Sideloader},
+    util::callbacks::MaxCertsCallbackBox,
 };
 use rootcause::prelude::*;
 use tauri::{AppHandle, Emitter, Listener, Manager, State, Window, async_runtime::Mutex};
@@ -28,7 +29,7 @@ pub mod pairing;
 pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
 pub type CancelMutex = Mutex<Option<CancellationToken>>;
-pub type SideloaderMutex = Mutex<Option<(Sideloader, Account)>>;
+pub type SideloaderMutex = Mutex<Option<(Sideloader<MaxCertsCallbackBox>, Account)>>;
 
 use device::{get_devices, select_device};
 use operation::TauriOperationUpdateEmitter;
@@ -38,7 +39,7 @@ use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::Subsc
 
 use crate::{
     device::{get_provider, get_selected_device},
-    pairing::installed_pairing_apps,
+    pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
 };
 
 #[tauri::command]
@@ -87,9 +88,38 @@ async fn login(
 
     let dev_session = DeveloperSession::from_account(&mut account).await?;
 
+    let max_certs_callback: MaxCertsCallbackBox =
+        Box::new(move |certs: Vec<DevelopmentCertificate>| {
+            let window_clone = window.clone();
+            Box::pin(async move {
+                let cert_infos: Vec<CertificateInfo> = certs
+                    .iter()
+                    .map(|cert| CertificateInfo {
+                        name: cert.name.clone(),
+                        certificate_id: cert.certificate_id.clone(),
+                        serial_number: cert.serial_number.clone(),
+                        machine_name: cert.machine_name.clone(),
+                        machine_id: cert.machine_id.clone(),
+                    })
+                    .collect();
+                window_clone.emit("max-certs-reached", cert_infos)?;
+
+                let (tx, rx) = std::sync::mpsc::channel::<Option<Vec<String>>>();
+                let handler_id = window_clone.listen("max-certs-response", move |event| {
+                    let certs = event.payload();
+                    let certs = serde_json::from_str::<Option<Vec<String>>>(certs).unwrap_or(None);
+                    let _ = tx.send(certs);
+                });
+
+                let result = rx.recv_timeout(Duration::from_secs(300));
+                window_clone.unlisten(handler_id);
+                Ok(result?)
+            })
+        });
+
     let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
         .machine_name("iloader".into())
-        // .max_certs_behavior(MaxCertsBehavior::Prompt(Box::new(max_certs_callback)))
+        .max_certs_behavior(MaxCertsBehavior::Prompt(max_certs_callback))
         .build();
 
     *sideloader_state.lock().await = Some((sideloader, Account::from_account(&account)?));
@@ -410,6 +440,8 @@ pub fn run() {
             installed_pairing_apps,
             cancel_pairing,
             export_sidestore_operation,
+            place_pairing_cmd,
+            delete_stored_pairing
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -10,6 +10,7 @@ import { OperationProvider } from "./lib/OperationContext.tsx";
 import { PlatformProvider } from "./lib/PlatformContext.tsx";
 import { SideloaderProvider } from "./lib/SideloaderContext.tsx";
 import { ErrorProvider } from "./lib/ErrorContext.tsx";
+import { MaxCertsProvider } from "./parts/MaxCertificates.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -20,8 +21,10 @@ createRoot(document.getElementById("root")!).render(
             <OperationProvider>
               <SideloaderProvider>
                 <ErrorProvider>
-                  <App />
-                  <Toaster expand position="top-right" />
+                  <MaxCertsProvider>
+                    <App />
+                    <Toaster expand position="top-right" />
+                  </MaxCertsProvider>
                 </ErrorProvider>
               </SideloaderProvider>
             </OperationProvider>

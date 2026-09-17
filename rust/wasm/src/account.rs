@@ -1,0 +1,118 @@
+use iloader_core::{
+    account::{Account, CertificateInfo},
+    error::WasmError,
+};
+use isideload::{
+    anisette::remote_v3::RemoteV3AnisetteProvider,
+    auth::{
+        apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
+        builder::AppleAccountBuilder,
+    },
+    dev::{certificates::DevelopmentCertificate, developer_session::DeveloperSession},
+    sideload::{SideloaderBuilder, builder::MaxCertsBehavior},
+    util::callbacks::MaxCertsCallbackBox,
+};
+use rootcause::prelude::*;
+use std::sync::Mutex;
+use wasm_bindgen::prelude::*;
+
+use crate::{SIDELOADER, local_storage::LocalStorage};
+
+#[wasm_bindgen]
+pub async fn login(
+    email: String,
+    password: String,
+    anisette_server: String,
+    two_factor_callback: js_sys::Function,
+    max_certs_callback: js_sys::Function,
+) -> Result<(), WasmError> {
+    let storage = Box::new(LocalStorage::new()?);
+    let anisette_url = if !anisette_server.starts_with("http") {
+        format!("https://{}", anisette_server)
+    } else {
+        anisette_server
+    };
+    let anisette_provider = RemoteV3AnisetteProvider::default()?
+        .set_websocket_proxy(Some("https://worker.nabdev.workers.dev/?url=".into()))?
+        .set_storage(storage.clone())
+        .set_url(&anisette_url);
+    let mut account = AppleAccountBuilder::new(&email)
+        .anisette_provider(anisette_provider)
+        .proxy_url("https://worker.nabdev.workers.dev/?url=".into())
+        // ignore error about futures being sent between threads, it doesn't happen when compiling for wasm
+        .login(
+            &password,
+            async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
+                let promise: js_sys::Promise = two_factor_callback
+                    .call1(&JsValue::NULL, &serde_wasm_bindgen::to_value(&params)?)
+                    .map_err(|e| report!("{:?}", e).context("Failed to send 2FA code to frontend"))?
+                    .dyn_into()
+                    .map_err(|e| report!("{:?}", e).context("Failed to get 2FA code promise"))?;
+
+                let value = wasm_bindgen_futures::JsFuture::from(promise)
+                    .await
+                    .map_err(|e| {
+                        report!("{:?}", e).context("Failed to await sending 2FA code to frontend")
+                    })?;
+                Ok(serde_wasm_bindgen::from_value::<TwoFactorCallbackResponse>(
+                    value,
+                )?)
+            },
+        )
+        .await?;
+    let dev_session = DeveloperSession::from_account(&mut account).await?;
+
+    let max_certs: MaxCertsCallbackBox = Box::new(move |params: Vec<DevelopmentCertificate>| {
+        let max_certs_callback = max_certs_callback.clone();
+
+        Box::pin(async move {
+            let cert_infos: Vec<CertificateInfo> = params
+                .iter()
+                .map(|cert| CertificateInfo {
+                    name: cert.name.clone(),
+                    certificate_id: cert.certificate_id.clone(),
+                    serial_number: cert.serial_number.clone(),
+                    machine_name: cert.machine_name.clone(),
+                    machine_id: cert.machine_id.clone(),
+                })
+                .collect();
+
+            let promise: js_sys::Promise = max_certs_callback
+                .call1(&JsValue::NULL, &serde_wasm_bindgen::to_value(&cert_infos)?)
+                .map_err(|e| report!("{:?}", e).context("Failed to send 2FA code to frontend"))?
+                .dyn_into()
+                .map_err(|e| report!("{:?}", e).context("Failed to get 2FA code promise"))?;
+
+            let value = wasm_bindgen_futures::JsFuture::from(promise)
+                .await
+                .map_err(|e| {
+                    report!("{:?}", e).context("Failed to await sending 2FA code to frontend")
+                })?;
+            Ok(serde_wasm_bindgen::from_value::<Option<Vec<String>>>(
+                value,
+            )?)
+        })
+    });
+
+    let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
+        .machine_name("iloader".into())
+        .storage(storage)
+        .max_certs_behavior(MaxCertsBehavior::Prompt(max_certs))
+        .build();
+
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    *sideloader_mutex.lock().unwrap() = Some((sideloader, Account::from_account(&account)?));
+
+    Ok(())
+}
+
+#[wasm_bindgen]
+pub async fn logged_in_as() -> Result<Option<Account>, WasmError> {
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    let sideloader = sideloader_mutex.lock().unwrap();
+    if let Some((_, account)) = sideloader.as_ref() {
+        Ok(Some(account.clone()))
+    } else {
+        Ok(None)
+    }
+}

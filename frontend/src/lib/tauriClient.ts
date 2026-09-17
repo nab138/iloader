@@ -45,12 +45,12 @@ export const tauriClient: iloaderAPI = {
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
+    maxCertsReached: (certs: Certificate[]) => Promise<string[]>,
   ): Promise<void> {
     return new Promise(async (resolve, reject) => {
       const unlisten = await listen<TwoFactorCallbackParams>(
         "2fa-required",
         async (params) => {
-          console.log(params);
           try {
             const code = await get2FA(params.payload);
             await emit("2fa-recieved", code);
@@ -59,6 +59,16 @@ export const tauriClient: iloaderAPI = {
           }
         },
       );
+
+      await listen<Certificate[]>("max-certs-reached", async (params) => {
+        try {
+          const certs = await maxCertsReached(params.payload);
+          await emit("max-certs-response", certs);
+        } catch (e) {
+          reject(e);
+        }
+      });
+
       try {
         await invoke("login", { email, password, anisetteServer });
       } catch (e) {
@@ -95,6 +105,13 @@ export const tauriClient: iloaderAPI = {
   installAppOperation: function (): Promise<void> {
     return invoke("install_app_operation");
   },
+
+  exportAppOperation: function (
+    nightly: boolean,
+    liveContainer: boolean,
+  ): Promise<void> {
+    return invoke("export_sidestore_operation", { nightly, liveContainer });
+  },
   selectDevice: function (device: DeviceInfo): Promise<void> {
     return invoke("select_device", { device });
   },
@@ -114,15 +131,12 @@ export const tauriClient: iloaderAPI = {
     return invoke("cancel_pairing");
   },
   deleteStoredPairing: function (): Promise<void> {
-    throw new Error("Function not implemented.");
+    return invoke("delete_stored_pairing");
   },
-  placePairingApp: function (_: PairingAppInfo): Promise<void> {
-    throw new Error("Function not implemented.");
-  },
-  exportAppOperation: function (
-    nightly: boolean,
-    liveContainer: boolean,
-  ): Promise<void> {
-    return invoke("export_sidestore_operation", { nightly, liveContainer });
+  placePairingApp: function (appInfo: PairingAppInfo): Promise<void> {
+    return invoke("place_pairing_cmd", {
+      bundleId: appInfo.bundleId,
+      path: appInfo.path,
+    });
   },
 };

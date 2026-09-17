@@ -43,8 +43,9 @@ export const wasmClient: iloaderAPI = {
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
+    maxCertsReached: (certs: Certificate[]) => Promise<string[]>,
   ): Promise<void> {
-    return login(email, password, anisette_server, get2FA);
+    return login(email, password, anisette_server, get2FA, maxCertsReached);
   },
   logged_in_as: async function (): Promise<AccountInfo | null> {
     return new Promise(async (resolve) => {

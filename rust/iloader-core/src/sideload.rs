@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use idevice::provider::IdeviceProvider;
 use isideload::{
-    dev::devices::DevicesApi, sideload::sideloader::Sideloader, util::device::IdeviceInfo,
+    dev::devices::DevicesApi,
+    sideload::sideloader::Sideloader,
+    util::{callbacks::MaxCertsCallback, device::IdeviceInfo},
 };
 use tracing::info;
 
@@ -23,9 +25,9 @@ pub fn get_download_url(live_container: bool, nightly: bool) -> String {
     url.to_string()
 }
 
-pub async fn sign_and_install_app<F, Fut>(
+pub async fn sign_and_install_app<F, Fut, C>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader,
+    sideloader: &mut Sideloader<C>,
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
     yield_callback: F,
@@ -33,6 +35,7 @@ pub async fn sign_and_install_app<F, Fut>(
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
+    C: MaxCertsCallback,
 {
     let _ = op.progress("sign", 0.15);
 
@@ -93,15 +96,16 @@ where
     Ok(())
 }
 
-pub async fn sign_app<F, Fut>(
+pub async fn sign_app<F, Fut, C>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader,
+    sideloader: &mut Sideloader<C>,
     path: PathBuf,
     yield_callback: F,
 ) -> Result<PathBuf, AppError>
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
+    C: MaxCertsCallback,
 {
     let _ = op.progress("sign", 0.15);
 

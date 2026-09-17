@@ -64,7 +64,6 @@ function App() {
           </main>
         </div>
       )}
-      {/* push all the way to bottom if page is shorter than viewport*/}
       <footer className="mt-auto">
         <div className="p-4 text-center text-sm text-muted-foreground flex justify-between">
           <p>

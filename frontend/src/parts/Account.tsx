@@ -30,6 +30,7 @@ import type {
   TwoFactorCallbackResponse,
 } from "@/lib/client";
 import { useStore } from "@/lib/StoreContext";
+import { useMaxCerts } from "./MaxCertificates";
 
 function Account({
   wizardMode,
@@ -47,6 +48,7 @@ function Account({
     ((response: TwoFactorCallbackResponse) => void) | null
   >(null);
   const { loggedInAs, setLoggedInAs } = useSideloader();
+  const { trigger } = useMaxCerts();
 
   const [anisetteServer] = useStore<string>(
     "anisetteServer",
@@ -381,15 +383,23 @@ function Account({
   const formSubmit = useCallback(
     (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
-      let promise = client.login(email, password, anisetteServer, (params) => {
-        setTwoFactorParams(params);
-        if (params.lastError) {
-          toast.warning(params.lastError);
-        }
-        return new Promise((resolve) => {
-          resolve2FARef.current = resolve;
-        });
-      });
+      let promise = client.login(
+        email,
+        password,
+        anisetteServer,
+        (params) => {
+          setTwoFactorParams(params);
+          if (params.lastError) {
+            toast.warning(params.lastError);
+          }
+          return new Promise((resolve) => {
+            resolve2FARef.current = resolve;
+          });
+        },
+        (certs) => {
+          return trigger(certs);
+        },
+      );
       toast.promise(promise, {
         loading: t("apple_id.logging_in"),
         success: t("apple_id.logged_in_success"),
@@ -402,6 +412,7 @@ function Account({
         }
       });
     },
+
     [email, password, twoFactorCode, t, progressWizardCallback],
   );
   if (wizardMode) {

@@ -74,6 +74,9 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
     <ErrorContext.Provider
       value={{
         err: (msg: string, err: AppError) => {
+          if (typeof err === "string") {
+            err = { type: "misc", message: err };
+          }
           setMsg(msg);
           setError(err);
           setMoreDetailsOpen(false);
@@ -121,16 +124,16 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
               </Button>
             )}
             {/* this measure element is here to keep the dialog wide enough to display the full more details section so it doesn't akwardly expand when opened*/}
-            {simpleError && !moreDetailsOpen && (
+            {error && simpleError && !moreDetailsOpen && (
               <pre className="bg-black overflow-x-auto w-full rounded-sm border border-border select-text max-h-0 p-2 m-0 invisible overflow-hidden leading-[0]">
-                {error?.message.replace(/^\n+/, "")}
+                {error.message.replace(/^\n+/, "")}
               </pre>
             )}
-            {(moreDetailsOpen || !simpleError) && (
+            {error && (moreDetailsOpen || !simpleError) && (
               <pre
                 className={`bg-black p-2 overflow-x-auto w-full rounded-sm border border-border select-text`}
               >
-                {error?.message.replace(/^\n+/, "")}
+                {error.message.replace(/^\n+/, "")}
               </pre>
             )}
             <div className="mt-2 mb-2">

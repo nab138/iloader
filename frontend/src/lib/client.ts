@@ -55,6 +55,7 @@ export interface iloaderAPI {
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
+    maxCertsReached: (certs: Certificate[]) => Promise<string[] | null>,
   ): Promise<void>;
   logged_in_as(): Promise<AccountInfo | null>;
   get_selected_device(): Promise<DeviceInfo | null>;
@@ -66,9 +67,9 @@ export interface iloaderAPI {
     livecontainer: boolean,
   ): Promise<void>;
   exportAppOperation(nightly: boolean, livecontainer: boolean): Promise<void>;
-
   installAppOperation(): Promise<void>;
   getCertificates(): Promise<Certificate[]>;
+
   revokeCertificate(serialNumber: string): Promise<void>;
   installedPairingApps(): Promise<PairingAppInfo[]>;
   cancelPairing(): Promise<void>;

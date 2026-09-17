@@ -1,11 +1,3 @@
-export type Certificate = {
-  name: string | undefined;
-  certificate_id: string | undefined;
-  serial_number: string | undefined;
-  machine_name: string | undefined;
-  machine_id: string | undefined;
-};
-
 import { client } from "@/App";
 import { Button } from "@/components/ui/button";
 import {
@@ -187,7 +179,7 @@ function Pairing() {
                   variant="outline"
                   onClick={() => setConfirmExportOpen(false)}
                 >
-                  {t("dialog.cancel")}
+                  {t("common.cancel")}
                 </Button>
               </DialogFooter>
             </DialogContent>

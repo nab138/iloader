@@ -39,11 +39,6 @@ const anisetteServers = [
 function Settings() {
   const { t } = useTranslation();
 
-  const [anisetteServer, setAnisetteServer] = useStore<string>(
-    "anisetteServer",
-    "ani.sidestore.io",
-  );
-
   return (
     <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))]">
       <CardHeader>
@@ -51,27 +46,7 @@ function Settings() {
         <CardDescription>{t("next.settings.description")}</CardDescription>
       </CardHeader>
       <CardContent className="h-full flex flex-col gap-3">
-        <LangSelect />
-        <Field className="w-full">
-          <FieldLabel>{t("settings.anisette_server")}</FieldLabel>
-          <Select
-            value={anisetteServer}
-            onValueChange={(value) => setAnisetteServer(value)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Anisette Server" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {anisetteServers.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
+        <SettingsFields />
       </CardContent>
       <CardFooter className="flex gap-2 flex-wrap">
         <Certificates />
@@ -86,3 +61,37 @@ function Settings() {
   );
 }
 export default Settings;
+
+export function SettingsFields() {
+  const [anisetteServer, setAnisetteServer] = useStore<string>(
+    "anisetteServer",
+    "ani.sidestore.io",
+  );
+  const { t } = useTranslation();
+
+  return (
+    <>
+      <LangSelect />
+      <Field className="w-full">
+        <FieldLabel>{t("settings.anisette_server")}</FieldLabel>
+        <Select
+          value={anisetteServer}
+          onValueChange={(value) => setAnisetteServer(value)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Anisette Server" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {anisetteServers.map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </Field>
+    </>
+  );
+}

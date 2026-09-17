@@ -13,7 +13,6 @@ import Install from "./Install";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { useTranslation } from "react-i18next";
 import Logs from "./settings/Logs";
-import LangSelect from "./LangSelect";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +25,7 @@ import {
 import { Cog } from "lucide-react";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
+import { SettingsFields } from "./Settings";
 
 function Guided() {
   const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
@@ -98,7 +98,7 @@ function Guided() {
                   {t("next.settings.description")}
                 </DialogDescription>
               </DialogHeader>
-              <LangSelect />
+              <SettingsFields />
               <DialogFooter className="flex gap-2">
                 <Certificates />
                 <Pairing />

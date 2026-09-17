@@ -10,10 +10,10 @@
 
 # Release
 
-- [ ] Bypass unsupported browser/OS warning
+- [x] Bypass unsupported browser/OS warning
 - [ ] Detect "device is locked" error when pairing (and maybe missing PairRecordData)
 - [ ] Detect stupid simple errors (not enough app ids, max installed apps, etc) and show a more clear screen for it
-- [ ] Anisette Picker
+- [x] Anisette Picker
 - [x] Auto revoke screen for max certificates
 - [ ] Developer Portal Tools (App Ids, Devices, Provisioning Profiles)
 - [ ] Pick a license

@@ -280,7 +280,9 @@
       "browser_title": "WebUSB Not Supported",
       "browser_message": "It seems that your browser does not support WebUSB.",
       "browser_message_2": "Your can switch to a compatible browser such as Chrome, Edge, or Opera, or use the desktop version of iloader.",
-      "download_desktop": "Download Desktop App"
+      "download_desktop": "Download Desktop App",
+      "continue_button": "Continue Anyway",
+      "continue_description": "iloader will not be able to install apps on your phone on this browser/computer. You can proceed anyways to use iloader's other features, but this is unsupported."
     },
     "web_warnings": {
       "official_banner": "<strong>Notice</strong>: This site, <url>{{address}}</url>, is the <strong>only official</strong> web instance of iloader. Do not enter your Apple ID credentials on any other website claiming to be iloader.",

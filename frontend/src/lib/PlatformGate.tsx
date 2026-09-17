@@ -4,11 +4,13 @@ import { client } from "../App";
 import Header from "../parts/Header";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -24,6 +26,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
 
   const [warningOpen, setWarningOpen] = useState<boolean>(false);
   const [certification, setCertification] = useState<string>("");
+  const [bypass, setBypass] = useState<boolean>(false);
 
   useEffect(() => {
     const acknowledged = localStorage.getItem("web_warning_acknowledged");
@@ -36,7 +39,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
 
   // windows = false;
   // webusb = true;
-  if (!webusb || windows) {
+  if ((!webusb || windows) && !bypass) {
     return (
       <>
         <Header />
@@ -66,6 +69,31 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
             >
               {t("next.incompatibility.download_desktop")}
             </Button>
+            <Dialog>
+              <DialogTrigger className="bg-transparent text-gray-500 underline hover:bg-transparent">
+                {t("next.incompatibility.continue_button")}
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    {windows
+                      ? t("next.incompatibility.windows_title")
+                      : t("next.incompatibility.browser_title")}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {t("next.incompatibility.continue_description")}
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button>{t("common.cancel")}</Button>
+                  </DialogClose>
+                  <Button variant="outline" onClick={() => setBypass(true)}>
+                    {t("apple_id.continue")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </main>
       </>

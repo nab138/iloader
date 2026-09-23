@@ -40,9 +40,11 @@
 - [ ] Download progress broken on desktop
 - [x] out of range integral type conversion
 - [x] no valid provisioning profile?
-- [ ] Normalize app id names (remove spaces, special characters, etc) so that more apps work
+- [x] Normalize app id names (remove spaces, special characters, etc) so that more apps work
 - [ ] Fix the same device showing up over network and usb breaking things
 - [x] Different languages don't change interface size accordingly in some areas
 - [ ] Cancelling when selecting ipa doesn't return to select menu on web
 - [ ] closing file picker when exporting ipa causes hanging
 - [ ] signing apps doesn't actually... work on web anymore (oopsies)
+- [ ] Investigate why "Enter the correct password for this apple account" error seems to show up randomly
+- [ ] Add DeviceNotSupportedByThinning to list of known errors

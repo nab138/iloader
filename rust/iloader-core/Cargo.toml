@@ -12,7 +12,7 @@ thiserror = "2.0.18"
 strum = { version = "0.28.0", features = ["derive"] }
 wasm-bindgen.workspace = true
 serde-wasm-bindgen.workspace = true
-isideload = { version = "0.3.17", default-features = false, path = "../../../isideload/isideload" }# git = "https://github.com/nab138/isideload", branch = "apple-codesign-quick" } # , path = "../../../isideload/isideload" }
+isideload = { version = "0.4.0", default-features = false, path = "../../../isideload/isideload" }# git = "https://github.com/nab138/isideload", branch = "apple-codesign-quick" } # , path = "../../../isideload/isideload" }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 chrono = { version = "0.4.44", default-features = false, features = ["wasmbind"] }

@@ -168,15 +168,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
-name = "apple-codesign"
+name = "apple-codesign-quick"
 version = "0.1.0"
-source = "git+https://github.com/nab138/apple-crates#5da0b8df9b202434b1eff2700059b1ee142592ac"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "519defc726db80b8a43836bbd6f69eb606a42783db799716a103436042593f0b"
 dependencies = [
  "byteorder",
  "cms 0.2.3",
  "const-oid 0.9.6",
  "der 0.7.10",
- "isideload-vfs",
  "memmap2",
  "pem-rfc7468 0.7.0",
  "plist",
@@ -3008,11 +3008,11 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "0.3.17"
+version = "0.4.0"
 dependencies = [
  "aes 0.9.3",
  "aes-gcm 0.11.1",
- "apple-codesign",
+ "apple-codesign-quick",
  "async-trait",
  "base64 0.22.1",
  "cbc 0.2.1",

@@ -38,7 +38,7 @@ pub async fn login(
         .set_url(&anisette_url);
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)
-        .proxy_url("https://worker.nabdev.workers.dev/?url=".into())
+        .proxy_url(Some("https://worker.nabdev.workers.dev/?url=".into()))
         // ignore error about futures being sent between threads, it doesn't happen when compiling for wasm
         .login(
             &password,

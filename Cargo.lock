@@ -170,13 +170,15 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "apple-codesign-quick"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "519defc726db80b8a43836bbd6f69eb606a42783db799716a103436042593f0b"
+source = "git+https://github.com/nab138/apple-crates#bfc6c764b3aa56948cf0f785f8d373e84d290d00"
 dependencies = [
  "byteorder",
  "cms 0.2.3",
  "const-oid 0.9.6",
  "der 0.7.10",
+ "getrandom 0.2.17",
+ "getrandom 0.4.3",
+ "isideload-vfs",
  "memmap2",
  "pem-rfc7468 0.7.0",
  "plist",
@@ -187,6 +189,7 @@ dependencies = [
  "sha2 0.11.0",
  "spki 0.7.3",
  "thiserror 2.0.20",
+ "web-time",
  "x509-cert 0.2.5",
 ]
 

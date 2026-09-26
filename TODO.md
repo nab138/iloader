@@ -45,6 +45,6 @@
 - [x] Different languages don't change interface size accordingly in some areas
 - [ ] Cancelling when selecting ipa doesn't return to select menu on web
 - [ ] closing file picker when exporting ipa causes hanging
-- [ ] signing apps doesn't actually... work on web anymore (oopsies)
+- [x] signing apps doesn't actually... work on web anymore (oopsies)
 - [ ] Investigate why "Enter the correct password for this apple account" error seems to show up randomly
 - [ ] Add DeviceNotSupportedByThinning to list of known errors

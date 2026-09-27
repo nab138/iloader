@@ -19,6 +19,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -33,6 +34,8 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     setIsPairing,
     waitingToPair,
     setWaitingToPair,
+    wirelessPairingState,
+    setWirelessPairingState,
   } = useSideloader();
   const { t } = useTranslation();
   const { err } = useError();
@@ -107,7 +110,6 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     if (!("__TAURI_INTERNALS__" in window)) {
       client
         .listen<string | null | undefined>("pairing", (e) => {
-          console.log("Pairing event received:", e);
           setWaitingToPair(e);
           setIsPairing(true);
         })
@@ -187,6 +189,18 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     </Button>
   );
 
+  let wirelessPairingButton = "__TAURI_INTERNALS__" in window && (
+    <Button
+      variant="outline"
+      onClick={async () => {
+        setWirelessPairingState("advertising");
+        await client.initiateWirelessPairing();
+      }}
+    >
+      {t("next.device.wireless_pairing")}
+    </Button>
+  );
+
   let dialog = (
     <Dialog open={isPairing}>
       <DialogContent showCloseButton={false}>
@@ -208,6 +222,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             await client.cancelPairing();
             setIsPairing(false);
             setWaitingToPair(null);
+            setWirelessPairingState(null);
           }}
         >
           Cancel
@@ -216,14 +231,57 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     </Dialog>
   );
 
+  let wirelessDialog = (
+    <Dialog open={wirelessPairingState !== null}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t("next.device.wireless_pairing_title")}</DialogTitle>
+          <DialogDescription>
+            {wirelessPairingState === "advertising"
+              ? t("next.device.wireless_pairing_instructions")
+              : t("next.device.wireless_pairing_pin")}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-center items-center text-2xl font-bold gap-2 flex-wrap">
+          {wirelessPairingState === "advertising" ? (
+            <>
+              <p className="text-lg">
+                {t("next.device.wireless_pairing_waiting")}
+              </p>
+              <RefreshCw className="animate-spin" />
+            </>
+          ) : (
+            wirelessPairingState
+          )}
+        </div>
+        <DialogFooter>
+          <Button
+            variant="destructive"
+            onClick={async () => {
+              await client.cancelPairing();
+              setIsPairing(false);
+              setWaitingToPair(null);
+              setWirelessPairingState(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (wizardMode) {
     return (
       <>
         {dialog}
+        {wirelessDialog}
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2 flex-1">
             <div>{content}</div>
-            <div className="flex justify-center">{refreshButton}</div>
+            <div className="flex justify-center gap-2 flex-wrap">
+              {refreshButton} {wirelessPairingButton}
+            </div>
           </div>
         </div>
       </>

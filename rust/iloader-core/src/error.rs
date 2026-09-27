@@ -81,6 +81,9 @@ impl From<Report> for AppError {
             // if cause.downcast_current_context::<keyring::Error>().is_some() {
             //     return AppError::Keyring(report_str);
             // }
+            if let Some(err) = cause.downcast_current_context::<AppError>() {
+                return err.clone();
+            }
             if let Some(err) = cause.downcast_current_context::<SideloadError>() {
                 match err {
                     &SideloadError::AuthWithMessage(code, _) => match code {

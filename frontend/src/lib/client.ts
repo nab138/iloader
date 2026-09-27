@@ -76,6 +76,7 @@ export interface iloaderAPI {
   deleteStoredPairing(): Promise<void>;
   placePairingApp(appInfo: PairingAppInfo): Promise<void>;
   logout(): Promise<void>;
+  initiateWirelessPairing(): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

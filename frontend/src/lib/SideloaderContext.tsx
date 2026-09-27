@@ -1,6 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { AccountInfo, DeviceInfo } from "./client";
 import type { variant } from "@/parts/Install";
+import { client } from "@/App";
 
 export const SideloaderContext = createContext<{
   selectedDevice: DeviceInfo | null;
@@ -19,6 +26,8 @@ export const SideloaderContext = createContext<{
   setWaitingToPair: React.Dispatch<
     React.SetStateAction<string | null | undefined>
   >;
+  wirelessPairingState: string | null;
+  setWirelessPairingState: React.Dispatch<React.SetStateAction<string | null>>;
 }>({
   selectedDevice: null,
   loggedInAs: null,
@@ -34,6 +43,8 @@ export const SideloaderContext = createContext<{
   setIsPairing: () => {},
   waitingToPair: null,
   setWaitingToPair: () => {},
+  wirelessPairingState: null,
+  setWirelessPairingState: () => {},
 });
 
 export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -45,9 +56,27 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [variant, setVariant] = useState<variant>("stable");
   const [isPairing, setIsPairing] = useState<boolean>(false);
+  const [wirelessPairingState, setWirelessPairingState] = useState<
+    string | null
+  >(null);
   const [waitingToPair, setWaitingToPair] = useState<string | null | undefined>(
     null,
   );
+  let unlistenRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if ("__TAURI_INTERNALS__" in window && !unlistenRef.current) {
+      client.listen<string>("wireless-pin", (pin) => {
+        setWirelessPairingState(pin);
+      });
+    }
+
+    return () => {
+      if (unlistenRef.current) {
+        unlistenRef.current();
+      }
+    };
+  }, []);
 
   return (
     <SideloaderContext.Provider
@@ -66,6 +95,8 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsPairing,
         waitingToPair,
         setWaitingToPair,
+        wirelessPairingState,
+        setWirelessPairingState,
       }}
     >
       {children}

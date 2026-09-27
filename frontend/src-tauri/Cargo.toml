@@ -39,3 +39,5 @@ isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/
 tokio-util.workspace = true
 zip = { workspace = true, features = ["deflate"] }
 walkdir = "2.5"
+mdns-sd = "0.21.4"
+tokio.workspace = true

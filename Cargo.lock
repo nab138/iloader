@@ -1893,6 +1893,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "flume"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e139bc46ca777eb5efaf62df0ab8cc5fd400866427e56c68b22e414e53bd3be"
+dependencies = [
+ "futures-core",
+ "futures-sink",
+ "spin",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2897,6 +2908,7 @@ dependencies = [
  "isideload",
  "isideload-vfs",
  "log",
+ "mdns-sd 0.21.4",
  "reqwest",
  "rootcause",
  "rustls",
@@ -2908,6 +2920,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-shell",
  "tauri-plugin-store",
+ "tokio",
  "tokio-util",
  "tracing",
  "tracing-appender",
@@ -3476,11 +3489,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "18148fee27e99e76dbf6e137f27727113d31f766e578d1b93a93c3615fca7081"
 dependencies = [
  "fastrand",
- "flume",
+ "flume 0.11.1",
  "if-addrs",
  "log",
  "mio",
- "socket-pktinfo",
+ "socket-pktinfo 0.3.2",
+ "socket2",
+]
+
+[[package]]
+name = "mdns-sd"
+version = "0.21.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1067efe2aadc6967f84c95977dca910e98f3edfd6403efc8fa8508d289ce012d"
+dependencies = [
+ "fastrand",
+ "flume 0.12.0",
+ "if-addrs",
+ "log",
+ "mio",
+ "socket-pktinfo 0.4.1",
  "socket2",
 ]
 
@@ -3655,7 +3683,7 @@ dependencies = [
  "gloo-timers",
  "idevice",
  "log",
- "mdns-sd",
+ "mdns-sd 0.19.2",
  "nusb",
  "plist",
  "plist-macro",
@@ -5687,6 +5715,17 @@ dependencies = [
  "libc",
  "socket2",
  "windows-sys 0.60.2",
+]
+
+[[package]]
+name = "socket-pktinfo"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "612942246d0cc239cfd83af1dfd39be47f649208a3524e5e9da651910128e0ac"
+dependencies = [
+ "libc",
+ "socket2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -142,4 +142,7 @@ export const tauriClient: iloaderAPI = {
   logout: function (): Promise<void> {
     return invoke("logout");
   },
+  initiateWirelessPairing: function (): Promise<void> {
+    return invoke("initiate_wireless_pairing");
+  },
 };

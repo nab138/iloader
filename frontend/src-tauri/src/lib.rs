@@ -26,6 +26,7 @@ pub mod device;
 pub mod logging;
 pub mod operation;
 pub mod pairing;
+pub mod wireless_pairing;
 pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
 pub type CancelMutex = Mutex<Option<CancellationToken>>;
@@ -40,6 +41,7 @@ use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::Subsc
 use crate::{
     device::{get_provider, get_selected_device},
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
+    wireless_pairing::initiate_wireless_pairing,
 };
 
 #[tauri::command]
@@ -55,7 +57,7 @@ async fn login(
             let window = window.clone();
             window
                 .emit("2fa-required", params)
-                .expect("Failed to emit 2fa-required event");
+                .context("Failed to emit 2fa-required event")?;
 
             let (tx, rx) = std::sync::mpsc::channel::<TwoFactorCallbackResponse>();
             let handler_id = window.listen("2fa-recieved", move |event| {
@@ -449,7 +451,8 @@ pub fn run() {
             export_sidestore_operation,
             place_pairing_cmd,
             delete_stored_pairing,
-            logout
+            logout,
+            initiate_wireless_pairing
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

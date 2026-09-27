@@ -332,7 +332,12 @@
       "description": "Choose a device",
       "desktop_get_started": "Plug in your iDevice and click \"Refresh\" to start",
       "web_get_started": "Plug in your iDevice and click \"Connect\" to start",
-      "web_connect": "Connect"
+      "web_connect": "Connect",
+      "wireless_pairing": "Wirelessly Pair",
+      "wireless_pairing_title": "Wireless Pairing",
+      "wireless_pairing_instructions": "On your iPhone running iOS 27 or later, go to Settings > Privacy & Security > Developer Mode. Tap \"iloader-next\" when it appears in the list, then tap \"Pair.\"",
+      "wireless_pairing_pin": "Enter this PIN on your iPhone to finish pairing.",
+      "wireless_pairing_waiting": "Waiting for device..."
     },
     "settings": {
       "logs_description": "View application logs",

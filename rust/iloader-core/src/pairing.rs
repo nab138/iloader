@@ -1,12 +1,10 @@
 // used https://github.com/jkcoxson/idevice_pair/ as a guide
 use idevice::{
-    IdeviceError, IdeviceService, RemoteXpcClient,
-    core_device_proxy::CoreDeviceProxy,
+    IdeviceError, IdeviceService,
     lockdown::LockdownClient,
     pairing_file::PairingFile,
     provider::IdeviceProvider,
-    remote_pairing::{RemotePairingClient, RpPairingFile},
-    rsd::RsdHandshake,
+    remote_pairing::{RemotePairingLockdownService, RpPairingFile},
 };
 use isideload::util::storage::SideloadingStorage;
 use plist_macro::{plist, plist_to_xml_bytes};
@@ -64,45 +62,11 @@ async fn generate_rppairing(
     provider: &dyn IdeviceProvider,
     hostname: &str,
 ) -> Result<RpPairingFile, IdeviceError> {
-    info!("Connecting to CoreDeviceProxy...");
-    let proxy = CoreDeviceProxy::connect(provider).await?;
-    let rsd_port = proxy.tunnel_info().server_rsd_port;
-    info!("CDTunnel established, RSD port {rsd_port}");
+    let service = RemotePairingLockdownService::connect(&*provider).await?;
+    let mut client = service.into_client(&hostname).expect("no socket");
 
-    info!("Starting TCP stack...");
-    let adapter = proxy.create_software_tunnel()?;
-    let mut adapter = adapter.to_async_handle();
-
-    info!("Performing RSD handshake...");
-    let rsd_stream = adapter.connect(rsd_port).await?;
-    let handshake = RsdHandshake::new(rsd_stream).await?;
-    info!("RSD: {} services", handshake.services.len());
-    let tunnel_service = handshake
-        .services
-        .get("com.apple.internal.dt.coredevice.untrusted.tunnelservice")
-        .ok_or_else(|| IdeviceError::InternalError("Untrusted tunnel service not found".into()))?;
-
-    info!("Connecting to untrusted tunnel service...");
-    let tunnel_service_stream = adapter.connect(tunnel_service.port).await?;
-    let mut remote_xpc = RemoteXpcClient::new(tunnel_service_stream).await?;
-    remote_xpc.do_handshake().await?;
-    let _ = remote_xpc.recv_root().await;
-
-    info!("Starting RPPairing...");
-    info!("(You may need to tap Trust on the device)");
-    let mut pairing_file = RpPairingFile::generate(hostname);
-    let mut pairing_client = RemotePairingClient::new(remote_xpc, hostname);
-    pairing_client
-        .connect(&mut pairing_file, async || "000000".to_string())
-        .await?;
-
-    info!("Connecting to untrusted tunnel service again...");
-    let tunnel_service_stream = adapter.connect(tunnel_service.port).await?;
-    let mut remote_xpc = RemoteXpcClient::new(tunnel_service_stream).await?;
-    remote_xpc.do_handshake().await?;
-    let _ = remote_xpc.recv_root().await;
-    let mut pairing_client = RemotePairingClient::new(remote_xpc, hostname);
-    pairing_client
+    let mut pairing_file = RpPairingFile::generate(&hostname);
+    client
         .connect(&mut pairing_file, async || "000000".to_string())
         .await?;
 

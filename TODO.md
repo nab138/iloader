@@ -33,7 +33,7 @@
 - [ ] Team chooser
 - [ ] Migrate translations to locize
 - [x] Export Signed IPAs
-- [ ] Import UDIDs for airdrop (iphone to iphone install!)
+- [x] Sign out
 
 # Bugs
 
@@ -48,3 +48,5 @@
 - [x] signing apps doesn't actually... work on web anymore (oopsies)
 - [ ] Investigate why "Enter the correct password for this apple account" error seems to show up randomly
 - [ ] Add DeviceNotSupportedByThinning to list of known errors
+- [ ] Bitwarden login screen interference
+- [ ] Failing to retrieve trusted phone numbers shouldn't be a fatal error

@@ -139,4 +139,7 @@ export const tauriClient: iloaderAPI = {
       path: appInfo.path,
     });
   },
+  logout: function (): Promise<void> {
+    return invoke("logout");
+  },
 };

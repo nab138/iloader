@@ -116,3 +116,11 @@ pub async fn logged_in_as() -> Result<Option<Account>, WasmError> {
         Ok(None)
     }
 }
+
+#[wasm_bindgen]
+pub fn logout() -> Result<(), WasmError> {
+    let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
+    let mut sideloader_lock = sideloader_mutex.lock().unwrap();
+    *sideloader_lock = None;
+    Ok(())
+}

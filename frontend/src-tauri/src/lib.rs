@@ -136,6 +136,13 @@ async fn logged_in_as(
 }
 
 #[tauri::command]
+async fn logout(sideloader_state: State<'_, SideloaderMutex>) -> Result<(), AppError> {
+    let mut sideloader_lock = sideloader_state.lock().await;
+    *sideloader_lock = None;
+    Ok(())
+}
+
+#[tauri::command]
 async fn install_sidestore_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
@@ -441,7 +448,8 @@ pub fn run() {
             cancel_pairing,
             export_sidestore_operation,
             place_pairing_cmd,
-            delete_stored_pairing
+            delete_stored_pairing,
+            logout
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

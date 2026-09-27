@@ -331,7 +331,12 @@ function Account({
     <Button
       variant="destructive"
       onClick={async () => {
-        alert("todo");
+        toast.promise(client.logout(), {
+          loading: t("apple_id.signing_out"),
+          success: t("apple_id.signed_out_success"),
+          error: (e) => err(t("apple_id.sign_out_failed"), e),
+        });
+        checkLoggedInStatus();
       }}
     >
       <LogOut />

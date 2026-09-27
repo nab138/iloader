@@ -12,6 +12,7 @@ import initWasm, {
   installed_pairing_apps,
   place_pairing_file,
   export_sidestore_operation,
+  logout,
 } from "iloader-wasm";
 import type {
   AccountInfo,
@@ -158,5 +159,15 @@ export const wasmClient: iloaderAPI = {
     livecontainer: boolean,
   ): Promise<void> {
     return export_sidestore_operation(nightly, livecontainer);
+  },
+  logout: function (): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        logout();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
   },
 };

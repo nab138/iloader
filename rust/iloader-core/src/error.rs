@@ -58,6 +58,8 @@ pub enum AppError {
     Filesystem(String, String),
     #[error("WebUSB error: {0}")]
     WebUSB(String),
+    #[error("{0}")]
+    WirelessPairing(String),
 }
 
 impl Serialize for AppError {

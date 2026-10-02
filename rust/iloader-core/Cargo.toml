@@ -20,3 +20,4 @@ isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/
 plist-macro = "0.1.6"
 tokio-util.workspace = true
 tokio.workspace = true
+uuid = { version = "1.26.1", features = ["v4"] }

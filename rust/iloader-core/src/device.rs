@@ -24,6 +24,7 @@ pub enum ConnectionType {
     Network,
     WebUSB,
     Unknown,
+    WirelesslyPaired,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

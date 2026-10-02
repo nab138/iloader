@@ -7,28 +7,45 @@
 // as the SRP server/accessory. We generate and display a PIN that the user
 // types into the device.
 
-use std::net::Ipv4Addr;
-
-use idevice::remote_pairing::{
-    PAIRABLE_HOST_SERVICE_TYPE, PairableHost, PairableHostInfo, PeerDevice, RpPairingFile,
-    RpPairingSocket,
+use std::{
+    net::{AddrParseError, IpAddr, Ipv4Addr, SocketAddr, SocketAddrV6},
+    time::Duration,
 };
-use iloader_core::error::AppError;
-use mdns_sd::{ServiceDaemon, ServiceInfo};
+
+use idevice::{
+    IdeviceError,
+    lockdown::LockdownClient,
+    remote_pairing::{
+        PAIRABLE_HOST_SERVICE_TYPE, PairableHost, PairableHostInfo, PeerDevice,
+        RemotePairingClient, RpPairingFile, RpPairingSocket, connect_tls_psk_tunnel_native,
+    },
+    rsd::RsdHandshake,
+    tcp::adapter::Adapter,
+};
+use iloader_core::{
+    device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing},
+    error::AppError,
+    pairing::host_label,
+};
+use mdns_sd::{ResolvedService, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
 use rootcause::prelude::*;
 use tauri::{Emitter, State};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
-use tracing::info;
+use tracing::{debug, info};
 
 use crate::{CancelMutex, DeviceMutex};
 
+const REMOTE_PAIRING: &str = "_remotepairing._tcp.local.";
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
+const BROWSE_TIMEOUT: Duration = Duration::from_secs(6);
+
 #[tauri::command]
-pub async fn initiate_wireless_pairing(
+pub async fn connect_wireless(
     window: tauri::Window,
     cancel_state: State<'_, CancelMutex>,
     device_state: State<'_, DeviceMutex>,
-) -> Result<(), AppError> {
+) -> Result<DeviceInfo, AppError> {
     let token = tokio_util::sync::CancellationToken::new();
     {
         let mut guard = cancel_state.lock().await;
@@ -36,19 +53,148 @@ pub async fn initiate_wireless_pairing(
             old.cancel();
         }
     }
-    let (peer_device, pairing) = wireless_pairing(&window, token.clone()).await?;
+    let store = isideload::util::storage::new_storage();
+    let (peer_device, mut pairing) = wireless_pairing(&window, token.clone()).await?;
+
+    let alt_irk = pairing
+        .alt_irk
+        .as_ref()
+        .ok_or_else(|| AppError::WirelessPairing("pairing file has no alt_irk".into()))?;
+
+    let addresses = find_remote_pairing(alt_irk)
+        .await
+        .ok_or(AppError::WirelessPairing("Device not found".into()))?;
+
+    let mut control = RemotePairingClient::new(
+        RpPairingSocket::new(
+            addresses
+                .connect()
+                .await
+                .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
+        ),
+        &host_label(&store, &peer_device.remotepairing_udid)?,
+    );
+    control
+        .attempt_pair_verify()
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    control
+        .validate_pairing(&mut pairing)
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let tunnel_port = control
+        .create_tcp_listener()
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    debug!("device is listening for a tunnel on {tunnel_port}");
+    let tunnel = connect_tls_psk_tunnel_native(
+        addresses
+            .connect_to(tunnel_port)
+            .await
+            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
+        control.encryption_key(),
+    )
+    .await
+    .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let client_ip = tunnel
+        .info
+        .client_address
+        .parse()
+        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
+    let server_ip = tunnel
+        .info
+        .server_address
+        .parse()
+        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
+    let mtu = tunnel.info.mtu as usize;
+    let rsd_port = tunnel.info.server_rsd_port;
+
+    let adapter = Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
+    let mut handle = adapter.to_async_handle();
 
     if !token.is_cancelled() {
         let mut guard = cancel_state.lock().await;
         *guard = None;
     }
 
+    let mut handshake = RsdHandshake::new(
+        handle
+            .connect(rsd_port)
+            .await
+            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
+    )
+    .await
+    .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let mut lockdown = handshake
+        .connect::<LockdownClient>(&mut handle)
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let device_name_value = lockdown
+        .get_value(Some("DeviceName"), None)
+        .await
+        .map_err(|e| {
+            eprintln!(
+                "Failed to fetch DeviceName for {}: {e:?}",
+                peer_device.remotepairing_udid
+            );
+            AppError::DeviceComsWithMessage("Failed to fetch DeviceName".into(), e.to_string())
+        })?;
+
+    let device_name = device_name_value.as_string().ok_or_else(|| {
+        eprintln!(
+            "DeviceName for {} was not a string",
+            peer_device.remotepairing_udid
+        );
+        AppError::DeviceComs("DeviceName was not a string".into())
+    })?;
+
+    let version_value = lockdown
+        .get_value(Some("ProductVersion"), None)
+        .await
+        .map_err(|e| {
+            eprintln!(
+                "Failed to fetch ProductVersion for {}: {e:?}",
+                peer_device.remotepairing_udid
+            );
+            AppError::DeviceComsWithMessage("Failed to fetch ProductVersion".into(), e.to_string())
+        })?;
+
+    let version = version_value.as_string().ok_or_else(|| {
+        eprintln!(
+            "ProductVersion for {} was not a string",
+            peer_device.remotepairing_udid
+        );
+        AppError::DeviceComs("Product version was not a string".into())
+    })?;
+
+    let device_info = DeviceInfo {
+        name: device_name.to_string(),
+        udid: peer_device.remotepairing_udid.clone(),
+        connection_type: ConnectionType::WirelesslyPaired,
+        version: version.to_string(),
+    };
+
+    let device_info_with_pairing = DeviceInfoWithPairing {
+        info: device_info.clone(),
+        pairing: pairing.to_bytes(),
+    };
+
+    {
+        let mut guard = device_state.lock().await;
+        *guard = Some(device_info_with_pairing);
+    }
+
     info!("Paired succesfully!");
 
-    Ok(())
+    Ok(device_info)
 }
 
 async fn wireless_pairing(
+    storage: &dyn SideloadingStorage,
     window: &tauri::Window,
     cancel: CancellationToken,
 ) -> Result<(PeerDevice, RpPairingFile), Report> {
@@ -144,4 +290,84 @@ async fn wireless_pairing(
     info!("  udid:  {}", peer_device.remotepairing_udid);
 
     Ok((peer_device, pairing_file))
+}
+
+pub struct Addresses(SocketAddr);
+
+impl Addresses {
+    pub fn one(ip: IpAddr, port: u16) -> Self {
+        Self(SocketAddr::new(ip, port))
+    }
+
+    pub async fn connect(&self) -> Result<TcpStream, IdeviceError> {
+        self.connect_port(None).await
+    }
+
+    pub async fn connect_to(&self, port: u16) -> Result<TcpStream, IdeviceError> {
+        self.connect_port(Some(port)).await
+    }
+
+    async fn connect_port(&self, port: Option<u16>) -> Result<TcpStream, IdeviceError> {
+        let mut address = self.0;
+        if let Some(port) = port {
+            address.set_port(port);
+        }
+
+        debug!("connecting to {address}");
+        match tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(address)).await {
+            Ok(Ok(stream)) => Ok(stream),
+            Ok(Err(e)) => Err(IdeviceError::Socket(e)),
+            Err(_) => Err(IdeviceError::Socket(std::io::ErrorKind::TimedOut.into())),
+        }
+    }
+}
+
+pub async fn find_remote_pairing(alt_irk: &[u8]) -> Option<Addresses> {
+    browse(REMOTE_PAIRING, |service| {
+        let identifier = service.get_property_val_str("identifier")?;
+        let auth_tag = service.get_property_val_str("authTag")?;
+        if PeerDevice::validate_auth_tag(alt_irk, identifier, auth_tag) {
+            address(service)
+        } else {
+            None
+        }
+    })
+    .await
+}
+
+async fn browse<T>(
+    service_type: &str,
+    mut pick: impl FnMut(&ResolvedService) -> Option<T>,
+) -> Option<T> {
+    let daemon = ServiceDaemon::new().ok()?;
+    let receiver = daemon.browse(service_type).ok()?;
+    let deadline = tokio::time::Instant::now() + BROWSE_TIMEOUT;
+
+    let found = loop {
+        match tokio::time::timeout_at(deadline, receiver.recv_async()).await {
+            Ok(Ok(ServiceEvent::ServiceResolved(service))) => {
+                debug!("resolved {}", service.fullname);
+                if let Some(found) = pick(&service) {
+                    break Some(found);
+                }
+            }
+            Ok(Ok(_)) => {}
+            Ok(Err(_)) | Err(_) => break None,
+        }
+    };
+
+    let _ = daemon.shutdown();
+    found
+}
+
+fn address(service: &ResolvedService) -> Option<Addresses> {
+    let port = service.port;
+    service.addresses.iter().next().map(|ip| {
+        Addresses(match ip {
+            ScopedIp::V6(v6) => {
+                SocketAddr::V6(SocketAddrV6::new(*v6.addr(), port, 0, v6.scope_id().index))
+            }
+            ip => SocketAddr::new(ip.to_ip_addr(), port),
+        })
+    })
 }

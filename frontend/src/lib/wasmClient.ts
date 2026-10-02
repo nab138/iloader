@@ -170,7 +170,7 @@ export const wasmClient: iloaderAPI = {
       }
     });
   },
-  initiateWirelessPairing: function (): Promise<void> {
+  initiateWirelessPairing: function (): Promise<DeviceInfo> {
     throw new Error(
       "Wireless pairing is not supported in the web version of iloader.",
     );

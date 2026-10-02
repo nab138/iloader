@@ -194,7 +194,19 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
       variant="outline"
       onClick={async () => {
         setWirelessPairingState("advertising");
-        await client.initiateWirelessPairing();
+        client
+          .initiateWirelessPairing()
+          .catch((e) => {
+            toast.error(err(t("device.failed_wireless_pairing"), e));
+            setWirelessPairingState(null);
+          })
+          .then((d) => {
+            setWirelessPairingState(null);
+            if (d) {
+              setDevices((prev) => [...prev, d]);
+              checkDevice();
+            }
+          });
       }}
     >
       {t("next.device.wireless_pairing")}

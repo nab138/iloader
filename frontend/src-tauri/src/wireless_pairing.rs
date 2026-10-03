@@ -20,19 +20,21 @@ use idevice::{
         RemotePairingClient, RpPairingFile, RpPairingSocket, connect_tls_psk_tunnel_native,
     },
     rsd::RsdHandshake,
-    tcp::adapter::Adapter,
+    tcp::{adapter::Adapter, handle::AdapterHandle},
 };
 use iloader_core::{
     device::{ConnectionType, DeviceInfo, DeviceInfoWithPairing},
     error::AppError,
     pairing::host_label,
 };
+use isideload::util::storage::SideloadingStorage;
 use mdns_sd::{ResolvedService, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
 use rootcause::prelude::*;
 use tauri::{Emitter, State};
+use tauri_plugin_store::{Store, StoreExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 
 use crate::{CancelMutex, DeviceMutex};
 
@@ -41,8 +43,22 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 const BROWSE_TIMEOUT: Duration = Duration::from_secs(6);
 
 #[tauri::command]
-pub async fn connect_wireless(
+pub async fn list_wireless_devices() -> Result<Vec<DeviceInfo>, AppError> {
+    Ok(vec![])
+}
+
+#[tauri::command]
+pub async fn reconnect_wireless_device(
+    device_info: DeviceInfo,
+    device_state: State<'_, DeviceMutex>,
+) -> Result<(), AppError> {
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn connect_new_wireless(
     window: tauri::Window,
+    app: tauri::AppHandle,
     cancel_state: State<'_, CancelMutex>,
     device_state: State<'_, DeviceMutex>,
 ) -> Result<DeviceInfo, AppError> {
@@ -53,80 +69,9 @@ pub async fn connect_wireless(
             old.cancel();
         }
     }
-    let store = isideload::util::storage::new_storage();
-    let (peer_device, mut pairing) = wireless_pairing(&window, token.clone()).await?;
 
-    let alt_irk = pairing
-        .alt_irk
-        .as_ref()
-        .ok_or_else(|| AppError::WirelessPairing("pairing file has no alt_irk".into()))?;
-
-    let addresses = find_remote_pairing(alt_irk)
-        .await
-        .ok_or(AppError::WirelessPairing("Device not found".into()))?;
-
-    let mut control = RemotePairingClient::new(
-        RpPairingSocket::new(
-            addresses
-                .connect()
-                .await
-                .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
-        ),
-        &host_label(&store, &peer_device.remotepairing_udid)?,
-    );
-    control
-        .attempt_pair_verify()
-        .await
-        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
-    control
-        .validate_pairing(&mut pairing)
-        .await
-        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
-
-    let tunnel_port = control
-        .create_tcp_listener()
-        .await
-        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
-    debug!("device is listening for a tunnel on {tunnel_port}");
-    let tunnel = connect_tls_psk_tunnel_native(
-        addresses
-            .connect_to(tunnel_port)
-            .await
-            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
-        control.encryption_key(),
-    )
-    .await
-    .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
-
-    let client_ip = tunnel
-        .info
-        .client_address
-        .parse()
-        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
-    let server_ip = tunnel
-        .info
-        .server_address
-        .parse()
-        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
-    let mtu = tunnel.info.mtu as usize;
-    let rsd_port = tunnel.info.server_rsd_port;
-
-    let adapter = Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
-    let mut handle = adapter.to_async_handle();
-
-    if !token.is_cancelled() {
-        let mut guard = cancel_state.lock().await;
-        *guard = None;
-    }
-
-    let mut handshake = RsdHandshake::new(
-        handle
-            .connect(rsd_port)
-            .await
-            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
-    )
-    .await
-    .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    let store = app.store("wireless_pairing.json")?;
+    let (peer_device, mut pairing) = wireless_pairing(&store, &window, token.clone()).await?;
 
     let mut lockdown = handshake
         .connect::<LockdownClient>(&mut handle)
@@ -193,6 +138,79 @@ pub async fn connect_wireless(
     Ok(device_info)
 }
 
+async fn connect_wireless(
+    pairing: RpPairingFile,
+    peer_device: PeerDevice,
+) -> Result<(AdapterHandle, RsdHandshake), Report> {
+    let alt_irk = pairing
+        .alt_irk
+        .as_ref()
+        .ok_or_else(|| AppError::WirelessPairing("pairing file has no alt_irk".into()))?;
+
+    let addresses = find_remote_pairing(alt_irk)
+        .await
+        .ok_or(AppError::WirelessPairing("Device not found".into()))?;
+
+    let mut control = RemotePairingClient::new(
+        RpPairingSocket::new(addresses.connect().await?),
+        &host_label(&store, &peer_device.remotepairing_udid)?,
+    );
+    control
+        .attempt_pair_verify()
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    control
+        .validate_pairing(&mut pairing)
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let tunnel_port = control
+        .create_tcp_listener()
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    debug!("device is listening for a tunnel on {tunnel_port}");
+    let tunnel = connect_tls_psk_tunnel_native(
+        addresses
+            .connect_to(tunnel_port)
+            .await
+            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
+        control.encryption_key(),
+    )
+    .await
+    .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let client_ip = tunnel
+        .info
+        .client_address
+        .parse()
+        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
+    let server_ip = tunnel
+        .info
+        .server_address
+        .parse()
+        .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
+    let mtu = tunnel.info.mtu as usize;
+    let rsd_port = tunnel.info.server_rsd_port;
+
+    let adapter = Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
+    let mut handle = adapter.to_async_handle();
+
+    if !token.is_cancelled() {
+        let mut guard = cancel_state.lock().await;
+        *guard = None;
+    }
+
+    let mut handshake = RsdHandshake::new(
+        handle
+            .connect(rsd_port)
+            .await
+            .map_err(|e| AppError::WirelessPairing(e.to_string()))?,
+    )
+    .await?;
+
+    Ok((handle, handshake))
+}
+
 async fn wireless_pairing(
     storage: &dyn SideloadingStorage,
     window: &tauri::Window,
@@ -201,17 +219,41 @@ async fn wireless_pairing(
     let name = "iloader-next".to_string();
     let model = "Mac17,7".to_string();
 
-    // Bind first so we can advertise the real port.
     let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))
         .await
         .context("failed to bind TCP listener")?;
     let port = listener.local_addr().context("no local addr")?.port();
 
-    // Our persistent-ish identity. A real consumer should persist both the
-    // pairing file and `host_info.alt_irk` across runs so already-paired devices
-    // keep recognizing this host; this PoC regenerates them each run.
-    let mut pairing_file = RpPairingFile::generate(&name);
-    let host_info = PairableHostInfo::generate(&name, &model);
+    let pairing_file = if let Some(pairing_xml) = storage.retrieve_data("host_pairing_file")? {
+        match RpPairingFile::from_bytes(&pairing_xml) {
+            Ok(pairing) => Some(pairing),
+            Err(e) => {
+                warn!("Stored pairing file is invalid, regenerating: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
+    let mut pairing_file = if let Some(pairing) = pairing_file {
+        pairing
+    } else {
+        info!("Generating new host pairing file");
+        let pairing_file = RpPairingFile::generate(&name);
+        storage.store_data("host_pairing_file", &pairing_file.to_bytes())?;
+        pairing_file
+    };
+
+    let mut host_info = PairableHostInfo::generate(&name, &model);
+    if let Some(alt_irk) = storage.retrieve_data("host_alt_irk")? {
+        host_info.alt_irk = alt_irk
+            .as_slice()
+            .try_into()
+            .context("stored alt_irk was not 16 bytes")?;
+    } else {
+        storage.store_data("host_alt_irk", &host_info.alt_irk.as_ref())?;
+    }
     // host_info.allows_pinless_pairing = true;
     let service_identifier = pairing_file.identifier.clone();
 

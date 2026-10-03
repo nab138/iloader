@@ -41,7 +41,7 @@ use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::Subsc
 use crate::{
     device::{get_provider, get_selected_device},
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
-    wireless_pairing::connect_wireless,
+    wireless_pairing::connect_new_wireless,
 };
 
 #[tauri::command]
@@ -452,7 +452,7 @@ pub fn run() {
             place_pairing_cmd,
             delete_stored_pairing,
             logout,
-            connect_wireless
+            connect_new_wireless
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

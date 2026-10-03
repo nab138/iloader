@@ -30,8 +30,8 @@ use iloader_core::{
 use isideload::util::storage::SideloadingStorage;
 use mdns_sd::{ResolvedService, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
 use rootcause::prelude::*;
-use tauri::{Emitter, State};
-use tauri_plugin_store::{Store, StoreExt};
+use tauri::{Emitter, Manager, State};
+use tauri_plugin_store::StoreExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, warn};
@@ -70,8 +70,16 @@ pub async fn connect_new_wireless(
         }
     }
 
-    let store = app.store("wireless_pairing.json")?;
-    let (peer_device, mut pairing) = wireless_pairing(&store, &window, token.clone()).await?;
+    let sideloading_storage = isideload::util::storage::new_storage();
+    let (peer_device, mut pairing) =
+        wireless_pairing(&app, &sideloading_storage, &window, token.clone()).await?;
+
+    let (mut handle, mut handshake) =
+        connect_wireless(&sideloading_storage, &mut pairing, &peer_device).await?;
+    if !token.is_cancelled() {
+        let mut guard = cancel_state.lock().await;
+        *guard = None;
+    }
 
     let mut lockdown = handshake
         .connect::<LockdownClient>(&mut handle)
@@ -139,8 +147,9 @@ pub async fn connect_new_wireless(
 }
 
 async fn connect_wireless(
-    pairing: RpPairingFile,
-    peer_device: PeerDevice,
+    store: &dyn SideloadingStorage,
+    pairing: &mut RpPairingFile,
+    peer_device: &PeerDevice,
 ) -> Result<(AdapterHandle, RsdHandshake), Report> {
     let alt_irk = pairing
         .alt_irk
@@ -153,14 +162,14 @@ async fn connect_wireless(
 
     let mut control = RemotePairingClient::new(
         RpPairingSocket::new(addresses.connect().await?),
-        &host_label(&store, &peer_device.remotepairing_udid)?,
+        &host_label(store, &peer_device.remotepairing_udid)?,
     );
     control
         .attempt_pair_verify()
         .await
         .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
     control
-        .validate_pairing(&mut pairing)
+        .validate_pairing(pairing)
         .await
         .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
 
@@ -195,12 +204,7 @@ async fn connect_wireless(
     let adapter = Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
     let mut handle = adapter.to_async_handle();
 
-    if !token.is_cancelled() {
-        let mut guard = cancel_state.lock().await;
-        *guard = None;
-    }
-
-    let mut handshake = RsdHandshake::new(
+    let handshake = RsdHandshake::new(
         handle
             .connect(rsd_port)
             .await
@@ -212,6 +216,7 @@ async fn connect_wireless(
 }
 
 async fn wireless_pairing(
+    app: &tauri::AppHandle,
     storage: &dyn SideloadingStorage,
     window: &tauri::Window,
     cancel: CancellationToken,
@@ -224,33 +229,29 @@ async fn wireless_pairing(
         .context("failed to bind TCP listener")?;
     let port = listener.local_addr().context("no local addr")?.port();
 
-    let pairing_file = if let Some(pairing_xml) = storage.retrieve_data("host_pairing_file")? {
-        match RpPairingFile::from_bytes(&pairing_xml) {
-            Ok(pairing) => Some(pairing),
-            Err(e) => {
-                warn!("Stored pairing file is invalid, regenerating: {e}");
-                None
-            }
-        }
-    } else {
-        None
-    };
+    let store = app.store("wireless_pairing.json")?;
 
-    let mut pairing_file = if let Some(pairing) = pairing_file {
-        pairing
-    } else {
-        info!("Generating new host pairing file");
+    let pairing_file_path = app.path().app_data_dir()?.join("host_pairing_file.plist");
+    let pairing_file = RpPairingFile::read_from_file(&pairing_file_path).await;
+
+    let mut pairing_file = pairing_file.unwrap_or_else(|_| {
+        warn!("Stored host pairing file not found or invalid, generating a new one");
         let pairing_file = RpPairingFile::generate(&name);
-        storage.store_data("host_pairing_file", &pairing_file.to_bytes())?;
         pairing_file
-    };
+    });
+
+    pairing_file.write_to_file(pairing_file_path).await?;
 
     let mut host_info = PairableHostInfo::generate(&name, &model);
     if let Some(alt_irk) = storage.retrieve_data("host_alt_irk")? {
-        host_info.alt_irk = alt_irk
-            .as_slice()
-            .try_into()
-            .context("stored alt_irk was not 16 bytes")?;
+        host_info.alt_irk = match alt_irk.as_slice().try_into() {
+            Ok(irk) => irk,
+            Err(_) => {
+                warn!("Stored host alt_irk is invalid, generating a new one");
+                storage.store_data("host_alt_irk", &host_info.alt_irk.as_ref())?;
+                host_info.alt_irk
+            }
+        };
     } else {
         storage.store_data("host_alt_irk", &host_info.alt_irk.as_ref())?;
     }

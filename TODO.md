@@ -34,6 +34,7 @@
 - [ ] Migrate translations to locize
 - [x] Export Signed IPAs
 - [x] Sign out
+- [ ] Minimize full screen errors by default for device scanning errors
 
 # Bugs
 

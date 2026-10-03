@@ -27,7 +27,8 @@
 - [ ] Import/Export certs
 - [ ] Export accounts?
 - [ ] Developer mode detection
-- [ ] Wireless pairing
+- [x] Wireless pairing
+- [ ] Reset wireless pairing button
 - [ ] No internet warning
 - [ ] Options for negative app ids remaining
 - [ ] Team chooser

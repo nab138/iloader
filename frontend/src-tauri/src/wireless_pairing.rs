@@ -38,7 +38,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, warn};
 
-use crate::{CancelMutex, DeviceMutex};
+use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
 
 const REMOTE_PAIRING: &str = "_remotepairing._tcp.local.";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
@@ -94,6 +94,7 @@ pub async fn list_wireless_devices(app: tauri::AppHandle) -> Result<Vec<DeviceIn
 pub async fn reconnect_wireless_device(
     device_info: DeviceInfo,
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
     app: tauri::AppHandle,
 ) -> Result<DeviceInfo, AppError> {
     let store = app
@@ -118,33 +119,32 @@ pub async fn reconnect_wireless_device(
         .ok_or_else(|| AppError::Misc("Stored device not found".into()))?;
 
     let mut rppairing = RpPairingFile::from_bytes(&stored_device.pairing_file)
-        .map_err(|e| AppError::Misc("Failed to parse RPPairing".into()))?;
+        .map_err(|_| AppError::Misc("Failed to parse RPPairing".into()))?;
 
     let sideloading_storage = isideload::util::storage::new_storage();
 
-    let (mut handle, mut handshake) = connect_wireless(
+    let (handle, handshake) = connect_wireless(
         &sideloading_storage,
         &mut rppairing,
         &stored_device.peer_device,
     )
     .await?;
 
-    let mut lockdown = handshake
-        .connect::<LockdownClient>(&mut handle)
-        .await
-        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+    // let mut lockdown = handshake
+    //     .connect::<LockdownClient>(&mut handle)
+    //     .await
+    //     .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
 
-    let version_value = lockdown
-        .get_value(Some("ProductVersion"), None)
-        .await
-        .map_err(|e| {
-            eprintln!(
-                "Failed to fetch ProductVersion for {}: {e:?}",
-                stored_device.peer_device.remotepairing_udid
-            );
-            AppError::DeviceComsWithMessage("Failed to fetch ProductVersion".into(), e.to_string())
-        })?;
-    info!("Re-connected and got version: {:?}", version_value);
+    // let version_value = lockdown
+    //     .get_value(Some("ProductVersion"), None)
+    //     .await
+    //     .map_err(|e| {
+    //         eprintln!(
+    //             "Failed to fetch ProductVersion for {}: {e:?}",
+    //             stored_device.peer_device.remotepairing_udid
+    //         );
+    //         AppError::DeviceComsWithMessage("Failed to fetch ProductVersion".into(), e.to_string())
+    //     })?;
     // TODO: Update the version if it has changed
 
     let device_info_with_pairing = DeviceInfoWithPairing {
@@ -157,6 +157,11 @@ pub async fn reconnect_wireless_device(
         *guard = Some(device_info_with_pairing);
     }
 
+    {
+        let mut guard = wireless_device_state.lock().await;
+        *guard = Some((handle, handshake));
+    }
+
     Ok(device_info)
 }
 
@@ -166,6 +171,7 @@ pub async fn connect_new_wireless(
     app: tauri::AppHandle,
     cancel_state: State<'_, CancelMutex>,
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
 ) -> Result<DeviceInfo, AppError> {
     let token = tokio_util::sync::CancellationToken::new();
     {
@@ -256,6 +262,11 @@ pub async fn connect_new_wireless(
         *guard = Some(device_info_with_pairing);
     }
 
+    {
+        let mut guard = wireless_device_state.lock().await;
+        *guard = Some((handle, handshake));
+    }
+
     info!("Paired succesfully!");
 
     Ok(device_info)
@@ -313,7 +324,7 @@ async fn connect_wireless(
         .server_address
         .parse()
         .map_err(|e: AddrParseError| AppError::WirelessPairing(e.to_string()))?;
-    let mtu = tunnel.info.mtu as usize;
+    // let mtu = tunnel.info.mtu as usize;
     let rsd_port = tunnel.info.server_rsd_port;
 
     let adapter = Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);

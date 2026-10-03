@@ -11,7 +11,7 @@ use iloader_core::{
 };
 use tauri::State;
 
-use crate::{CancelMutex, DeviceMutex};
+use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
 
 pub async fn get_usbmuxd() -> Result<UsbmuxdConnection, AppError> {
     UsbmuxdConnection::default()
@@ -118,6 +118,7 @@ pub async fn get_devices(
 #[tauri::command]
 pub async fn select_device(
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
     cancel_state: State<'_, CancelMutex>,
     device: Option<DeviceInfo>,
 ) -> Result<(), AppError> {
@@ -160,6 +161,9 @@ pub async fn select_device(
         let mut guard = cancel_state.lock().await;
         *guard = None;
     }
+
+    let mut guard = wireless_device_state.lock().await;
+    *guard = None;
 
     let pairing = pairing_result?;
 

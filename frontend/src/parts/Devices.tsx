@@ -52,26 +52,6 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     }
   }, []);
 
-  const selectDevice = useCallback(async (device: DeviceInfo) => {
-    let delay = setTimeout(() => {
-      setWaitingToPair(device.name);
-      setIsPairing(true);
-    }, 300);
-    client
-      .selectDevice(device)
-      .then(() => {
-        checkDevice();
-      })
-      .catch((e) => {
-        toast.error(err(t("device.failed_select"), e));
-      })
-      .finally(() => {
-        clearTimeout(delay);
-        setIsPairing(false);
-        setWaitingToPair(null);
-      });
-  }, []);
-
   const refreshDevices = useCallback(async () => {
     toast
       .promise(client.getDevices(), {
@@ -96,6 +76,30 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
         }
       });
   }, []);
+
+  const selectDevice = useCallback(
+    async (device: DeviceInfo) => {
+      refreshDevices();
+      let delay = setTimeout(() => {
+        setWaitingToPair(device.name);
+        setIsPairing(true);
+      }, 300);
+      client
+        .selectDevice(device)
+        .then(() => {
+          checkDevice();
+        })
+        .catch((e) => {
+          toast.error(err(t("device.failed_select"), e));
+        })
+        .finally(() => {
+          clearTimeout(delay);
+          setIsPairing(false);
+          setWaitingToPair(null);
+        });
+    },
+    [refreshDevices, checkDevice],
+  );
 
   const intiateWirelessPairing = useCallback(() => {
     setWirelessPairingState("advertising");
@@ -268,9 +272,23 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   );
 
   let wirelessDialog = (
-    <Dialog open={wirelessPairingState !== null}>
+    <Dialog
+      onOpenChange={(open) => {
+        if (
+          !open &&
+          (wirelessPairingState === "deciding" ||
+            wirelessPairingState === "reconnecting")
+        ) {
+          setWirelessPairingState(null);
+        }
+      }}
+      open={wirelessPairingState !== null}
+    >
       <DialogContent
-        showCloseButton={false}
+        showCloseButton={
+          wirelessPairingState === "deciding" ||
+          wirelessPairingState === "reconnecting"
+        }
         className="!max-w-fit md:!max-w-[550px]"
       >
         <DialogHeader>
@@ -412,6 +430,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   return (
     <>
       {dialog}
+      {wirelessDialog}
       <Card
         className={"grow flex flex-col min-w-[min(100%,max(400px,35%))] flex-2"}
       >
@@ -422,7 +441,9 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           </CardHeader>
         )}
         <CardContent className="flex-1 flex flex-col">{content}</CardContent>
-        <CardFooter>{refreshButton}</CardFooter>
+        <CardFooter className="flex gap-2 flex-wrap">
+          {refreshButton} {wirelessPairingButton}
+        </CardFooter>
       </Card>
     </>
   );

@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use idevice::{
-    IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
-    provider::IdeviceProvider,
-};
+use idevice::{house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient};
 use serde::Serialize;
 
 use crate::error::AppError;
@@ -34,17 +31,8 @@ pub struct PairingAppInfo {
 }
 
 pub async fn installed_pairing_apps(
-    provider: &dyn IdeviceProvider,
+    installation_proxy: &mut InstallationProxyClient,
 ) -> Result<Vec<PairingAppInfo>, AppError> {
-    let mut installation_proxy = InstallationProxyClient::connect(provider)
-        .await
-        .map_err(|e| {
-            AppError::DeviceComsWithMessage(
-                "Failed to connect to installation proxy".into(),
-                e.to_string(),
-            )
-        })?;
-
     let installed_apps = installation_proxy
         .get_apps(Some("User"), None)
         .await
@@ -82,18 +70,9 @@ pub async fn installed_pairing_apps(
 }
 
 pub async fn get_sidestore_info(
-    provider: &dyn IdeviceProvider,
+    installation_proxy: &mut InstallationProxyClient,
     live_container: bool,
 ) -> Result<Option<PairingAppInfo>, AppError> {
-    let mut installation_proxy = InstallationProxyClient::connect(provider)
-        .await
-        .map_err(|e| {
-            AppError::DeviceComsWithMessage(
-                "Failed to connect to installation proxy".into(),
-                e.to_string(),
-            )
-        })?;
-
     let installed_apps = installation_proxy
         .get_apps(Some("User"), None)
         .await
@@ -125,14 +104,10 @@ pub async fn get_sidestore_info(
 
 pub async fn place_file(
     pairing: &Vec<u8>,
-    provider: &dyn IdeviceProvider,
+    house_arrest_client: HouseArrestClient,
     bundle_id: String,
     path: String,
 ) -> Result<(), AppError> {
-    let house_arrest_client = HouseArrestClient::connect(provider).await.map_err(|e| {
-        AppError::HouseArrest("Failed to connect to house arrest".into(), e.to_string())
-    })?;
-
     let mut afc_client = house_arrest_client
         .vend_documents(bundle_id)
         .await

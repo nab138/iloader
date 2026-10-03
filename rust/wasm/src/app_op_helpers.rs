@@ -108,7 +108,7 @@ pub async fn install_app_internal<'a>(
             .lock()
             .map_err(|e| AppError::Misc(format!("Failed to lock idevice mutex: {e:?}"))),
     )?;
-    let (device_provider, _) = op.fail_if_err(
+    let (device_provider, device_info) = op.fail_if_err(
         "sign",
         device_provider_lock
             .as_ref()
@@ -119,9 +119,16 @@ pub async fn install_app_internal<'a>(
 
     let path = op.fail_if_err("sign", extract_ipa_to_vfs(&buffer, "/"))?;
 
-    sign_and_install_app(op, sideloader, device_provider, path, async || {
-        yield_to_browser().await;
-    })
+    sign_and_install_app(
+        op,
+        sideloader,
+        &device_info.info,
+        device_provider,
+        path,
+        async || {
+            yield_to_browser().await;
+        },
+    )
     .await?;
 
     Ok(())

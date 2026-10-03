@@ -180,7 +180,7 @@ export const wasmClient: iloaderAPI = {
       "Wireless pairing is not supported in the web version of iloader.",
     );
   },
-  reconnectWirelessDevice: function (device: DeviceInfo): Promise<void> {
+  reconnectWirelessDevice: function (_: DeviceInfo): Promise<DeviceInfo> {
     throw new Error(
       "Wireless pairing is not supported in the web version of iloader.",
     );

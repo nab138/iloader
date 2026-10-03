@@ -1,3 +1,6 @@
+use idevice::{
+    IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
+};
 use iloader_core::{
     error::AppError,
     place_pairing::{PairingAppInfo, place_file},
@@ -5,11 +8,12 @@ use iloader_core::{
 use isideload::util::storage::SideloadingStorage;
 use tauri::State;
 
-use crate::{DeviceMutex, device::get_provider};
+use crate::{DeviceMutex, WirelessDeviceMutex, device::get_provider};
 
 #[tauri::command]
 pub async fn place_pairing_cmd(
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
     bundle_id: String,
     path: String,
 ) -> Result<(), AppError> {
@@ -21,14 +25,28 @@ pub async fn place_pairing_cmd(
         }
     };
 
-    let provider = get_provider(&device.info).await?;
+    let house_arrest =
+        if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
+            handshake.connect::<HouseArrestClient>(adapter).await
+        } else {
+            let provider = get_provider(&device.info).await?;
 
-    place_file(&device.pairing, &provider, bundle_id, path).await
+            HouseArrestClient::connect(&provider).await
+        }
+        .map_err(|e| {
+            AppError::DeviceComsWithMessage(
+                "Failed to connect to house arrest".into(),
+                e.to_string(),
+            )
+        })?;
+
+    place_file(&device.pairing, house_arrest, bundle_id, path).await
 }
 
 #[tauri::command]
 pub async fn installed_pairing_apps(
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
 ) -> Result<Vec<PairingAppInfo>, AppError> {
     let device = {
         let device_guard = device_state.lock().await;
@@ -38,9 +56,22 @@ pub async fn installed_pairing_apps(
         }
     };
 
-    let provider = get_provider(&device.info).await?;
+    let mut proxy = if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut()
+    {
+        handshake.connect::<InstallationProxyClient>(adapter).await
+    } else {
+        let provider = get_provider(&device.info).await?;
 
-    iloader_core::place_pairing::installed_pairing_apps(&provider).await
+        InstallationProxyClient::connect(&provider).await
+    }
+    .map_err(|e| {
+        AppError::DeviceComsWithMessage(
+            "Failed to connect to installation proxy".into(),
+            e.to_string(),
+        )
+    })?;
+
+    iloader_core::place_pairing::installed_pairing_apps(&mut proxy).await
 }
 
 #[tauri::command]

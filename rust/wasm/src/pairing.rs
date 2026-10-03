@@ -1,3 +1,4 @@
+use idevice::{IdeviceService, installation_proxy::InstallationProxyClient};
 use iloader_core::error::{AppError, WasmError};
 use isideload::util::storage::SideloadingStorage;
 use std::sync::Mutex;
@@ -49,7 +50,16 @@ pub async fn installed_pairing_apps() -> Result<JsValue, WasmError> {
         .as_ref()
         .ok_or_else(|| AppError::NoDeviceSelected)?;
 
-    let apps = iloader_core::place_pairing::installed_pairing_apps(provider).await?;
+    let mut installation_proxy = InstallationProxyClient::connect(provider)
+        .await
+        .map_err(|e| {
+            AppError::DeviceComsWithMessage(
+                "Failed to connect to installation proxy".into(),
+                e.to_string(),
+            )
+        })?;
+
+    let apps = iloader_core::place_pairing::installed_pairing_apps(&mut installation_proxy).await?;
 
     Ok(serde_wasm_bindgen::to_value(&apps)
         .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)

@@ -251,6 +251,7 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
         } catch (e) {
           unlistenFn();
           reject(e);
+          console.error("Operation failed", e);
         }
       });
     },

@@ -1,14 +1,12 @@
 use std::path::PathBuf;
 
-use idevice::provider::IdeviceProvider;
+use idevice::{provider::IdeviceProvider, rsd::RsdHandshake, tcp::handle::AdapterHandle};
 use isideload::{
-    dev::devices::DevicesApi,
-    sideload::sideloader::Sideloader,
-    util::{callbacks::MaxCertsCallback, device::IdeviceInfo},
+    dev::devices::DevicesApi, sideload::sideloader::Sideloader, util::callbacks::MaxCertsCallback,
 };
 use tracing::info;
 
-use crate::{error::AppError, operation::Operation};
+use crate::{device::DeviceInfo, error::AppError, operation::Operation};
 
 pub fn get_download_url(live_container: bool, nightly: bool) -> String {
     let url = if live_container {
@@ -25,9 +23,10 @@ pub fn get_download_url(live_container: bool, nightly: bool) -> String {
     url.to_string()
 }
 
-pub async fn sign_and_install_app<F, Fut, C>(
+pub async fn sign_and_install_app<F, Fut>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader<C>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    device_info: &DeviceInfo,
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
     yield_callback: F,
@@ -35,18 +34,75 @@ pub async fn sign_and_install_app<F, Fut, C>(
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
-    C: MaxCertsCallback,
+{
+    let signed_app_path = sign_internal(op, sideloader, device_info, path, yield_callback).await?;
+
+    op.fail_if_err(
+        "install",
+        isideload::sideload::install::install_app(device_provider, &signed_app_path, |progress| {
+            let _ = op.progress("install", progress as f32 / 100.0);
+        })
+        .await
+        .map_err(|e| AppError::from(e)),
+    )?;
+
+    let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
+
+    op.complete("install")?;
+
+    Ok(())
+}
+
+pub async fn sign_and_install_app_rsd<F, Fut>(
+    op: &Operation<'_>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    device_info: &DeviceInfo,
+    handle: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    path: PathBuf,
+    yield_callback: F,
+) -> Result<(), AppError>
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = ()>,
+{
+    let signed_app_path = sign_internal(op, sideloader, device_info, path, yield_callback).await?;
+
+    op.fail_if_err(
+        "install",
+        isideload::sideload::install::install_app_rsd(
+            handle,
+            handshake,
+            &signed_app_path,
+            |progress| {
+                let _ = op.progress("install", progress as f32 / 100.0);
+            },
+        )
+        .await
+        .map_err(|e| AppError::from(e)),
+    )?;
+
+    let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
+
+    op.complete("install")?;
+
+    Ok(())
+}
+
+async fn sign_internal<F, Fut>(
+    op: &Operation<'_>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    device_info: &DeviceInfo,
+    path: PathBuf,
+    yield_callback: F,
+) -> Result<PathBuf, AppError>
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = ()>,
 {
     let _ = op.progress("sign", 0.15);
 
     let team = sideloader.get_team().await?;
-
-    let device_info = op.fail_if_err(
-        "sign",
-        IdeviceInfo::from_device(device_provider)
-            .await
-            .map_err(|e| AppError::from(e)),
-    )?;
 
     op.fail_if_err(
         "sign",
@@ -80,20 +136,7 @@ where
 
     info!("Transferring App...");
 
-    op.fail_if_err(
-        "install",
-        isideload::sideload::install::install_app(device_provider, &signed_app_path, |progress| {
-            let _ = op.progress("install", progress as f32 / 100.0);
-        })
-        .await
-        .map_err(|e| AppError::from(e)),
-    )?;
-
-    let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
-
-    op.complete("install")?;
-
-    Ok(())
+    Ok(signed_app_path)
 }
 
 pub async fn sign_app<F, Fut, C>(

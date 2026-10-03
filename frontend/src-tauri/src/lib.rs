@@ -1,13 +1,17 @@
 use std::{path::PathBuf, time::Duration};
 
 use futures::StreamExt;
+use idevice::{
+    IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
+    rsd::RsdHandshake, tcp::handle::AdapterHandle,
+};
 use iloader_core::{
     account::{Account, CertificateInfo},
     device::DeviceInfoWithPairing,
     error::AppError,
     operation::Operation,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::{get_download_url, sign_and_install_app, sign_app},
+    sideload::{get_download_url, sign_and_install_app, sign_and_install_app_rsd, sign_app},
 };
 use isideload::{
     anisette::remote_v3::RemoteV3AnisetteProvider,
@@ -29,6 +33,7 @@ pub mod pairing;
 pub mod wireless_pairing;
 pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
+pub type WirelessDeviceMutex = Mutex<Option<(AdapterHandle, RsdHandshake)>>;
 pub type CancelMutex = Mutex<Option<CancellationToken>>;
 pub type SideloaderMutex = Mutex<Option<(Sideloader<MaxCertsCallbackBox>, Account)>>;
 
@@ -149,6 +154,7 @@ async fn install_sidestore_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
     nightly: bool,
     live_container: bool,
 ) -> Result<(), AppError> {
@@ -156,7 +162,14 @@ async fn install_sidestore_operation(
     let op = Operation::new("install_sidestore".to_string(), &emitter);
     let temp_file_path = download_internal(&op, live_container, nightly).await?;
     op.move_on("download", "sign")?;
-    install_app_internal(sideloader_state, &device_state, &op, temp_file_path).await?;
+    install_app_internal(
+        sideloader_state,
+        &device_state,
+        &wireless_device_state,
+        &op,
+        temp_file_path,
+    )
+    .await?;
     op.start("pairing")?;
 
     let device_lock = device_state.lock().await;
@@ -168,17 +181,48 @@ async fn install_sidestore_operation(
             .ok_or_else(|| AppError::Misc("No device provider available".into())),
     )?;
 
-    let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
+    let mut proxy = op.fail_if_err(
+        "pairing",
+        if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
+            handshake.connect::<InstallationProxyClient>(adapter).await
+        } else {
+            let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
+
+            InstallationProxyClient::connect(&provider).await
+        }
+        .map_err(|e| {
+            AppError::DeviceComsWithMessage(
+                "Failed to connect to installation proxy".into(),
+                e.to_string(),
+            )
+        }),
+    )?;
 
     let sidestore_info = op.fail_if_err(
         "pairing",
-        get_sidestore_info(&provider, live_container).await,
+        get_sidestore_info(&mut proxy, live_container).await,
     )?;
 
     if let Some(info) = sidestore_info {
+        let house_arrest = op.fail_if_err(
+            "pairing",
+            if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
+                handshake.connect::<HouseArrestClient>(adapter).await
+            } else {
+                let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
+
+                HouseArrestClient::connect(&provider).await
+            }
+            .map_err(|e| {
+                AppError::DeviceComsWithMessage(
+                    "Failed to connect to house arrest".into(),
+                    e.to_string(),
+                )
+            }),
+        )?;
         op.fail_if_err(
             "pairing",
-            place_file(&device.pairing, &provider, info.bundle_id, info.path).await,
+            place_file(&device.pairing, house_arrest, info.bundle_id, info.path).await,
         )?;
     } else {
         return op.fail(
@@ -264,6 +308,7 @@ async fn install_app_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("sideload".to_string(), &emitter);
@@ -280,6 +325,7 @@ async fn install_app_operation(
     install_app_internal(
         sideloader_state,
         &device_state,
+        &wireless_device_state,
         &op,
         op.fail_if_err(
             "sign",
@@ -329,6 +375,7 @@ async fn download_internal<'a>(
 async fn install_app_internal<'a>(
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: &State<'_, DeviceMutex>,
+    wireless_device_state: &State<'_, WirelessDeviceMutex>,
     op: &Operation<'a>,
     path: PathBuf,
 ) -> Result<(), AppError> {
@@ -350,9 +397,29 @@ async fn install_app_internal<'a>(
             .ok_or_else(|| AppError::Misc("No device provider available".into())),
     )?;
 
-    let device_provider = get_provider(&device.info).await?;
-
-    sign_and_install_app(op, sideloader, &device_provider, path, || async {}).await?;
+    if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
+        sign_and_install_app_rsd(
+            op,
+            sideloader,
+            &device.info,
+            adapter,
+            handshake,
+            path,
+            || async {},
+        )
+        .await?;
+    } else {
+        let device_provider = op.fail_if_err("sign", get_provider(&device.info).await)?;
+        sign_and_install_app(
+            op,
+            sideloader,
+            &device.info,
+            &device_provider,
+            path,
+            || async {},
+        )
+        .await?;
+    }
 
     Ok(())
 }
@@ -403,6 +470,7 @@ pub fn run() {
             app.manage(DeviceMutex::new(None));
             app.manage(SideloaderMutex::new(None));
             app.manage(CancelMutex::new(None));
+            app.manage(WirelessDeviceMutex::new(None));
 
             let log_dir = app
                 .path()

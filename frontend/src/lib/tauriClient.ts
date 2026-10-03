@@ -145,4 +145,12 @@ export const tauriClient: iloaderAPI = {
   initiateWirelessPairing: function (): Promise<DeviceInfo> {
     return invoke<DeviceInfo>("connect_new_wireless");
   },
+  listWirelessDevices: function (): Promise<DeviceInfo[]> {
+    return invoke<DeviceInfo[]>("list_wireless_devices");
+  },
+  reconnectWirelessDevice: function (
+    deviceInfo: DeviceInfo,
+  ): Promise<DeviceInfo> {
+    return invoke<DeviceInfo>("reconnect_wireless_device", { deviceInfo });
+  },
 };

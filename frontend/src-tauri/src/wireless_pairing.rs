@@ -30,6 +30,8 @@ use iloader_core::{
 use isideload::util::storage::SideloadingStorage;
 use mdns_sd::{ResolvedService, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
 use rootcause::prelude::*;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_store::StoreExt;
 use tokio::net::{TcpListener, TcpStream};
@@ -42,17 +44,120 @@ const REMOTE_PAIRING: &str = "_remotepairing._tcp.local.";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 const BROWSE_TIMEOUT: Duration = Duration::from_secs(6);
 
+#[derive(Serialize, Deserialize)]
+#[serde(remote = "PeerDevice")]
+pub struct PeerDeviceDef {
+    pub account_id: String,
+    pub alt_irk: Vec<u8>,
+    pub model: String,
+    pub name: String,
+    pub remotepairing_udid: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct StoredDevice {
+    #[serde(with = "PeerDeviceDef")]
+    peer_device: PeerDevice,
+    pairing_file: Vec<u8>,
+    version: String,
+}
+
 #[tauri::command]
-pub async fn list_wireless_devices() -> Result<Vec<DeviceInfo>, AppError> {
-    Ok(vec![])
+pub async fn list_wireless_devices(app: tauri::AppHandle) -> Result<Vec<DeviceInfo>, AppError> {
+    let store = app
+        .store("wireless_pairing.json")
+        .map_err(|e| AppError::Misc(e.to_string()))?;
+    let stored_devices: Vec<StoredDevice> = store
+        .get("paired_devices")
+        .and_then(|v| {
+            v.as_array().map(|devices| {
+                devices
+                    .iter()
+                    .filter_map(|device| serde_json::from_value(device.clone()).ok())
+                    .collect()
+            })
+        })
+        .unwrap_or_default();
+    let device_infos = stored_devices
+        .into_iter()
+        .map(|stored| DeviceInfo {
+            name: stored.peer_device.name,
+            udid: stored.peer_device.remotepairing_udid,
+            connection_type: ConnectionType::WirelesslyPaired,
+            version: stored.version,
+        })
+        .collect();
+    Ok(device_infos)
 }
 
 #[tauri::command]
 pub async fn reconnect_wireless_device(
     device_info: DeviceInfo,
     device_state: State<'_, DeviceMutex>,
-) -> Result<(), AppError> {
-    Ok(())
+    app: tauri::AppHandle,
+) -> Result<DeviceInfo, AppError> {
+    let store = app
+        .store("wireless_pairing.json")
+        .map_err(|e| AppError::Misc(e.to_string()))?;
+
+    let stored_devices: Vec<StoredDevice> = store
+        .get("paired_devices")
+        .and_then(|v| {
+            v.as_array().map(|devices| {
+                devices
+                    .iter()
+                    .filter_map(|device| serde_json::from_value(device.clone()).ok())
+                    .collect()
+            })
+        })
+        .unwrap_or_default();
+
+    let stored_device = stored_devices
+        .into_iter()
+        .find(|stored| stored.peer_device.remotepairing_udid == device_info.udid)
+        .ok_or_else(|| AppError::Misc("Stored device not found".into()))?;
+
+    let mut rppairing = RpPairingFile::from_bytes(&stored_device.pairing_file)
+        .map_err(|e| AppError::Misc("Failed to parse RPPairing".into()))?;
+
+    let sideloading_storage = isideload::util::storage::new_storage();
+
+    let (mut handle, mut handshake) = connect_wireless(
+        &sideloading_storage,
+        &mut rppairing,
+        &stored_device.peer_device,
+    )
+    .await?;
+
+    let mut lockdown = handshake
+        .connect::<LockdownClient>(&mut handle)
+        .await
+        .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
+
+    let version_value = lockdown
+        .get_value(Some("ProductVersion"), None)
+        .await
+        .map_err(|e| {
+            eprintln!(
+                "Failed to fetch ProductVersion for {}: {e:?}",
+                stored_device.peer_device.remotepairing_udid
+            );
+            AppError::DeviceComsWithMessage("Failed to fetch ProductVersion".into(), e.to_string())
+        })?;
+    info!("Re-connected and got version: {:?}", version_value);
+    // TODO: Update the version if it has changed
+
+    let device_info_with_pairing = DeviceInfoWithPairing {
+        info: device_info.clone(),
+        pairing: stored_device.pairing_file,
+    };
+
+    {
+        let mut guard = device_state.lock().await;
+        *guard = Some(device_info_with_pairing);
+    }
+
+    Ok(device_info)
 }
 
 #[tauri::command]
@@ -70,6 +175,10 @@ pub async fn connect_new_wireless(
         }
     }
 
+    let store = app
+        .store("wireless_pairing.json")
+        .map_err(|e| AppError::Misc(e.to_string()))?;
+
     let sideloading_storage = isideload::util::storage::new_storage();
     let (peer_device, mut pairing) =
         wireless_pairing(&app, &sideloading_storage, &window, token.clone()).await?;
@@ -85,25 +194,6 @@ pub async fn connect_new_wireless(
         .connect::<LockdownClient>(&mut handle)
         .await
         .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
-
-    let device_name_value = lockdown
-        .get_value(Some("DeviceName"), None)
-        .await
-        .map_err(|e| {
-            eprintln!(
-                "Failed to fetch DeviceName for {}: {e:?}",
-                peer_device.remotepairing_udid
-            );
-            AppError::DeviceComsWithMessage("Failed to fetch DeviceName".into(), e.to_string())
-        })?;
-
-    let device_name = device_name_value.as_string().ok_or_else(|| {
-        eprintln!(
-            "DeviceName for {} was not a string",
-            peer_device.remotepairing_udid
-        );
-        AppError::DeviceComs("DeviceName was not a string".into())
-    })?;
 
     let version_value = lockdown
         .get_value(Some("ProductVersion"), None)
@@ -124,9 +214,34 @@ pub async fn connect_new_wireless(
         AppError::DeviceComs("Product version was not a string".into())
     })?;
 
+    let mut stored_devices: Vec<Value> = store
+        .get("paired_devices")
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|device| {
+            if let Ok(stored_device) = serde_json::from_value::<StoredDevice>(device.clone()) {
+                stored_device.peer_device.remotepairing_udid != peer_device.remotepairing_udid
+            } else {
+                false
+            }
+        })
+        .collect();
+
+    stored_devices.push(
+        serde_json::to_value(StoredDevice {
+            peer_device: peer_device.clone(),
+            pairing_file: pairing.to_bytes(),
+            version: version.to_string(),
+        })
+        .map_err(|e| AppError::Misc(e.to_string()))?,
+    );
+
+    store.set("paired_devices", stored_devices);
+
     let device_info = DeviceInfo {
-        name: device_name.to_string(),
-        udid: peer_device.remotepairing_udid.clone(),
+        name: peer_device.name,
+        udid: peer_device.remotepairing_udid,
         connection_type: ConnectionType::WirelesslyPaired,
         version: version.to_string(),
     };
@@ -229,8 +344,6 @@ async fn wireless_pairing(
         .context("failed to bind TCP listener")?;
     let port = listener.local_addr().context("no local addr")?.port();
 
-    let store = app.store("wireless_pairing.json")?;
-
     let pairing_file_path = app.path().app_data_dir()?.join("host_pairing_file.plist");
     let pairing_file = RpPairingFile::read_from_file(&pairing_file_path).await;
 
@@ -327,10 +440,7 @@ async fn wireless_pairing(
         let _ = rx.recv_timeout(std::time::Duration::from_secs(2));
     }
 
-    info!("Paired with device:");
-    info!("  name:  {}", peer_device.name);
-    info!("  model: {}", peer_device.model);
-    info!("  udid:  {}", peer_device.remotepairing_udid);
+    info!("Paired with device: {}", peer_device.remotepairing_udid);
 
     Ok((peer_device, pairing_file))
 }

@@ -36,6 +36,8 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     setWaitingToPair,
     wirelessPairingState,
     setWirelessPairingState,
+    wirelesslyPairedDevices,
+    setWirelesslyPairedDevices,
   } = useSideloader();
   const { t } = useTranslation();
   const { err } = useError();
@@ -93,6 +95,36 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           setWaitingToPair(null);
         }
       });
+  }, []);
+
+  const intiateWirelessPairing = useCallback(() => {
+    setWirelessPairingState("advertising");
+    client
+      .initiateWirelessPairing()
+      .catch((e) => {
+        toast.error(err(t("next.wireless_pairing.failed"), e));
+        setWirelessPairingState(null);
+      })
+      .then((d) => {
+        setWirelessPairingState(null);
+        if (d) {
+          setDevices((prev) => [...prev, d]);
+          checkDevice();
+        }
+      });
+  }, []);
+
+  const refreshWirelesslyPairedDevices = useCallback(async () => {
+    try {
+      const devices = await client.listWirelessDevices();
+      setWirelesslyPairedDevices(devices);
+      return devices;
+    } catch (e) {
+      toast.error(
+        err(t("next.wireless_pairing.unable_load_devices"), e as any),
+      );
+    }
+    return [];
   }, []);
 
   useEffect(() => {
@@ -193,23 +225,15 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     <Button
       variant="outline"
       onClick={async () => {
-        setWirelessPairingState("advertising");
-        client
-          .initiateWirelessPairing()
-          .catch((e) => {
-            toast.error(err(t("device.failed_wireless_pairing"), e));
-            setWirelessPairingState(null);
-          })
-          .then((d) => {
-            setWirelessPairingState(null);
-            if (d) {
-              setDevices((prev) => [...prev, d]);
-              checkDevice();
-            }
-          });
+        let devices = await refreshWirelesslyPairedDevices();
+        if (devices.length > 0) {
+          setWirelessPairingState("deciding");
+        } else {
+          intiateWirelessPairing();
+        }
       }}
     >
-      {t("next.device.wireless_pairing")}
+      {t("next.wireless_pairing.button")}
     </Button>
   );
 
@@ -245,39 +269,124 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
 
   let wirelessDialog = (
     <Dialog open={wirelessPairingState !== null}>
-      <DialogContent showCloseButton={false}>
+      <DialogContent
+        showCloseButton={false}
+        className="!max-w-fit md:!max-w-[550px]"
+      >
         <DialogHeader>
-          <DialogTitle>{t("next.device.wireless_pairing_title")}</DialogTitle>
+          <DialogTitle>{t("next.wireless_pairing.title")}</DialogTitle>
           <DialogDescription>
             {wirelessPairingState === "advertising"
-              ? t("next.device.wireless_pairing_instructions")
-              : t("next.device.wireless_pairing_pin")}
+              ? t("next.wireless_pairing.instructions")
+              : wirelessPairingState === "deciding"
+                ? t("next.wireless_pairing.description")
+                : wirelessPairingState === "reconnecting"
+                  ? t("next.wireless_pairing.reconnect_instructions")
+                  : t("next.wireless_pairing.pin")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center items-center text-2xl font-bold gap-2 flex-wrap">
           {wirelessPairingState === "advertising" ? (
             <>
-              <p className="text-lg">
-                {t("next.device.wireless_pairing_waiting")}
-              </p>
+              <p className="text-lg">{t("next.wireless_pairing.waiting")}</p>
               <RefreshCw className="animate-spin" />
             </>
+          ) : wirelessPairingState === "reconnecting" ? (
+            <>
+              {wirelesslyPairedDevices.map((device) => (
+                <Button
+                  key={device.udid}
+                  variant="outline"
+                  className={
+                    "h-auto w-full justify-start p-3" +
+                    (device.udid === selectedDevice?.udid
+                      ? " border border-primary"
+                      : "")
+                  }
+                  onClick={async () => {
+                    let promise = client.reconnectWirelessDevice(device);
+                    promise;
+
+                    toast.promise(promise, {
+                      loading: t("next.wireless_pairing.reconnecting"),
+                      success: (d) => {
+                        setWirelessPairingState(null);
+                        if (d) {
+                          setDevices((prev) => [...prev, d]);
+                          checkDevice();
+                        }
+                        return t("next.wireless_pairing.reconnect_success");
+                      },
+                      error: (e) => {
+                        setWirelessPairingState(null);
+                        return err(
+                          t("next.wireless_pairing.reconnect_failed"),
+                          e,
+                        );
+                      },
+                    });
+                  }}
+                >
+                  <div className="flex flex-col items-start">
+                    <div className="text-base">{device.name}</div>
+                    <div className="text-xs font-normal text-muted-foreground">
+                      {device.udid}
+                    </div>
+                  </div>
+
+                  <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
+                    <div>{device.version}</div>
+                  </div>
+                </Button>
+              ))}
+            </>
           ) : (
-            wirelessPairingState
+            wirelessPairingState !== "deciding" && wirelessPairingState
           )}
         </div>
         <DialogFooter>
-          <Button
-            variant="destructive"
-            onClick={async () => {
-              await client.cancelPairing();
-              setIsPairing(false);
-              setWaitingToPair(null);
-              setWirelessPairingState(null);
-            }}
-          >
-            Cancel
-          </Button>
+          {(wirelessPairingState === "deciding" ||
+            wirelessPairingState === "reconnecting") && (
+            <Button
+              variant="destructive"
+              onClick={async () => {
+                setWirelessPairingState(null);
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+          )}
+          {wirelessPairingState === "deciding" && (
+            <Button
+              variant="outline"
+              onClick={async () => {
+                setWirelessPairingState("reconnecting");
+              }}
+            >
+              {t("next.wireless_pairing.reconnect")}
+            </Button>
+          )}
+          {wirelessPairingState === "deciding" && (
+            <Button onClick={intiateWirelessPairing}>
+              {t("next.wireless_pairing.new")}
+            </Button>
+          )}
+
+          {(wirelessPairingState === "advertising" ||
+            (wirelessPairingState !== "reconnecting" &&
+              wirelessPairingState !== "deciding")) && (
+            <Button
+              variant="destructive"
+              onClick={async () => {
+                await client.cancelPairing();
+                setIsPairing(false);
+                setWaitingToPair(null);
+                setWirelessPairingState(null);
+              }}
+            >
+              Cancel
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -28,6 +28,10 @@ export const SideloaderContext = createContext<{
   >;
   wirelessPairingState: string | null;
   setWirelessPairingState: React.Dispatch<React.SetStateAction<string | null>>;
+  wirelesslyPairedDevices: DeviceInfo[];
+  setWirelesslyPairedDevices: React.Dispatch<
+    React.SetStateAction<DeviceInfo[]>
+  >;
 }>({
   selectedDevice: null,
   loggedInAs: null,
@@ -45,6 +49,8 @@ export const SideloaderContext = createContext<{
   setWaitingToPair: () => {},
   wirelessPairingState: null,
   setWirelessPairingState: () => {},
+  wirelesslyPairedDevices: [],
+  setWirelesslyPairedDevices: () => {},
 });
 
 export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -62,6 +68,9 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   const [waitingToPair, setWaitingToPair] = useState<string | null | undefined>(
     null,
   );
+  const [wirelesslyPairedDevices, setWirelesslyPairedDevices] = useState<
+    DeviceInfo[]
+  >([]);
   let unlistenRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -97,6 +106,8 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
         setWaitingToPair,
         wirelessPairingState,
         setWirelessPairingState,
+        wirelesslyPairedDevices,
+        setWirelesslyPairedDevices,
       }}
     >
       {children}

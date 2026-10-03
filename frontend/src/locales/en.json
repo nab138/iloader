@@ -332,12 +332,23 @@
       "description": "Choose a device",
       "desktop_get_started": "Plug in your iDevice and click \"Refresh\" to start",
       "web_get_started": "Plug in your iDevice and click \"Connect\" to start",
-      "web_connect": "Connect",
-      "wireless_pairing": "Wirelessly Pair",
-      "wireless_pairing_title": "Wireless Pairing",
-      "wireless_pairing_instructions": "On your iPhone running iOS 27 or later, go to Settings > Privacy & Security > Developer Mode. Tap \"iloader-next\" when it appears in the list, then tap \"Pair.\"",
-      "wireless_pairing_pin": "Enter this PIN on your iPhone to finish pairing.",
-      "wireless_pairing_waiting": "Waiting for device..."
+      "web_connect": "Connect"
+    },
+    "wireless_pairing": {
+      "button": "Wirelessly Pair",
+      "new": "Pair new device",
+      "title": "Wireless Pairing",
+      "description": "On iOS 27 or later, you can use iloader without ever needing a cable as long as your device and computer are on the same Wi-Fi network.",
+      "instructions": "On your iPhone running iOS 27 or later, go to Settings > Privacy & Security > Developer Mode. Tap \"iloader-next\" when it appears in the list, then tap \"Pair.\"",
+      "pin": "Enter this PIN on your iPhone to finish pairing.",
+      "waiting": "Waiting for device...",
+      "reconnect": "Connect paired device",
+      "reconnect_instructions": "Select a previously paired device to reconnect. It must be on the same Wi-Fi network as your computer.",
+      "unable_load_devices": "Unable to load previously paired wireless devices",
+      "failed": "Failed to pair wirelessly with device",
+      "reconnecting": "Connecting to device...",
+      "reconnect_failed": "Failed to reconnect to device",
+      "reconnect_success": "Successfully reconnected to device!"
     },
     "settings": {
       "logs_description": "View application logs",

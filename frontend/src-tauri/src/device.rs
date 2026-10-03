@@ -2,7 +2,7 @@ use idevice::{
     IdeviceService,
     lockdown::LockdownClient,
     provider::UsbmuxdProvider,
-    usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection},
+    usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection, UsbmuxdDevice},
 };
 use iloader_core::error::AppError;
 use iloader_core::{
@@ -10,6 +10,7 @@ use iloader_core::{
     pairing::pairing_file,
 };
 use tauri::State;
+use tracing::warn;
 
 use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
 
@@ -25,12 +26,28 @@ pub async fn get_devices(
 ) -> Result<Vec<Result<DeviceInfo, AppError>>, AppError> {
     let mut usbmuxd = get_usbmuxd().await?;
 
-    let devs = usbmuxd.get_devices().await.map_err(|e| {
+    let mut devs = usbmuxd.get_devices().await.map_err(|e| {
         AppError::Usbmuxd("Failed to list devices from usbmuxd".into(), e.to_string())
     })?;
     if devs.is_empty() {
         return Ok(vec![]);
     }
+
+    let mut unique_devs: Vec<UsbmuxdDevice> = Vec::with_capacity(devs.len());
+    for device in devs.drain(..) {
+        if let Some(existing) = unique_devs
+            .iter_mut()
+            .find(|existing| existing.udid == device.udid)
+        {
+            warn!("Multiple devices found with the same UDID, using USB connection");
+            if matches!(device.connection_type, Connection::Usb) {
+                *existing = device;
+            }
+        } else {
+            unique_devs.push(device);
+        }
+    }
+    devs = unique_devs;
 
     let usbmuxd_addr = UsbmuxdAddr::from_env_var().map_err(|e| {
         AppError::Usbmuxd(

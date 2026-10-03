@@ -66,10 +66,10 @@ async fn generate_rppairing(
     provider: &dyn IdeviceProvider,
     hostname: &str,
 ) -> Result<RpPairingFile, IdeviceError> {
-    let service = RemotePairingLockdownService::connect(&*provider).await?;
-    let mut client = service.into_client(&hostname).expect("no socket");
+    let service = RemotePairingLockdownService::connect(provider).await?;
+    let mut client = service.into_client(hostname).expect("no socket");
 
-    let mut pairing_file = RpPairingFile::generate(&hostname);
+    let mut pairing_file = RpPairingFile::generate(hostname);
     client
         .connect(&mut pairing_file, async || "000000".to_string())
         .await?;

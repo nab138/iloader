@@ -1,4 +1,6 @@
-use idevice::{IdeviceService, installation_proxy::InstallationProxyClient};
+use idevice::{
+    IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
+};
 use iloader_core::error::{AppError, WasmError};
 use isideload::util::storage::SideloadingStorage;
 use std::sync::Mutex;
@@ -76,7 +78,14 @@ pub async fn place_pairing_file(bundle_id: String, path: String) -> Result<(), W
         .as_ref()
         .ok_or_else(|| AppError::NoDeviceSelected)?;
 
-    iloader_core::place_pairing::place_file(&device_info.pairing, provider, bundle_id, path)
+    let house_arrest = HouseArrestClient::connect(provider).await.map_err(|e| {
+        AppError::DeviceComsWithMessage(
+            "Failed to connect to house arrest client".into(),
+            e.to_string(),
+        )
+    })?;
+
+    iloader_core::place_pairing::place_file(&device_info.pairing, house_arrest, bundle_id, path)
         .await?;
 
     Ok(())

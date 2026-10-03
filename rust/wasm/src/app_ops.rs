@@ -4,6 +4,9 @@ use crate::{
     operation::WasmOperationUpdateEmitter,
     zip::{export_ipa, extract_ipa_to_vfs},
 };
+use idevice::{
+    IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
+};
 use iloader_core::{
     error::{AppError, WasmError},
     operation::Operation,
@@ -119,15 +122,37 @@ pub async fn install_sidestore_operation(
             .ok_or_else(|| AppError::Misc("No device provider available".into())),
     )?;
 
-    let sidestore_info = op.fail_if_err(
+    let house_arrest = HouseArrestClient::connect(provider).await.map_err(|e| {
+        AppError::DeviceComsWithMessage(
+            "Failed to connect to house arrest client".into(),
+            e.to_string(),
+        )
+    })?;
+
+    let mut installation_proxy = InstallationProxyClient::connect(provider)
+        .await
+        .map_err(|e| {
+            AppError::DeviceComsWithMessage(
+                "Failed to connect to house arrest client".into(),
+                e.to_string(),
+            )
+        })?;
+
+    let sidestore_info: Option<iloader_core::place_pairing::PairingAppInfo> = op.fail_if_err(
         "pairing",
-        get_sidestore_info(provider, live_container).await,
+        get_sidestore_info(&mut installation_proxy, live_container).await,
     )?;
 
     if let Some(info) = sidestore_info {
         op.fail_if_err(
             "pairing",
-            place_file(&device_info.pairing, provider, info.bundle_id, info.path).await,
+            place_file(
+                &device_info.pairing,
+                house_arrest,
+                info.bundle_id,
+                info.path,
+            )
+            .await,
         )?;
     } else {
         op.fail(

@@ -133,7 +133,7 @@ pub async fn place_file(
             AppError::HouseArrest("Failed to open file on device".into(), e.to_string())
         })?;
 
-    file.write_entire(&pairing)
+    file.write_entire(pairing)
         .await
         .map_err(|e| AppError::HouseArrest("Failed to write pairing file".into(), e.to_string()))?;
     file.close()

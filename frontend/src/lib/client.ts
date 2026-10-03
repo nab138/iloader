@@ -13,6 +13,7 @@ export enum ConnectionType {
   Network = 1,
   WebUSB = 2,
   Unknown = 3,
+  WirelesslyPaired = 4,
 }
 
 export type AccountInfo = {

@@ -178,39 +178,40 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           </p>
         </div>
       )}
-      {devices.map((device) => (
-        <Button
-          key={device.udid}
-          variant="outline"
-          className={
-            "h-auto w-full justify-start p-3" +
-            (device.udid === selectedDevice?.udid
-              ? " border border-primary"
-              : "")
-          }
-          onClick={async () => {
-            if ("__TAURI_INTERNALS__" in window) {
-              selectDevice(device);
-              checkDevice();
+      {devices.map((device) => {
+        let isSelected =
+          device.udid === selectedDevice?.udid &&
+          device.connection_type === selectedDevice?.connection_type;
+        return (
+          <Button
+            key={device.udid + device.connection_type}
+            variant="outline"
+            className={
+              "h-auto w-full justify-start p-3" +
+              (isSelected ? " border border-primary" : "")
             }
-          }}
-        >
-          {device.udid === selectedDevice?.udid && (
-            <CheckIcon className="mr-3 h-5 w-5" />
-          )}
-          <div className="flex flex-col items-start">
-            <div className="text-base">{device.name}</div>
-            <div className="text-xs font-normal text-muted-foreground">
-              {device.udid}
+            onClick={async () => {
+              if ("__TAURI_INTERNALS__" in window) {
+                selectDevice(device);
+                checkDevice();
+              }
+            }}
+          >
+            {isSelected && <CheckIcon className="mr-3 h-5 w-5" />}
+            <div className="flex flex-col items-start">
+              <div className="text-base">{device.name}</div>
+              <div className="text-xs font-normal text-muted-foreground">
+                {device.udid}
+              </div>
             </div>
-          </div>
 
-          <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
-            <div>{device.version}</div>
-            <div>{device.connection_type}</div>
-          </div>
-        </Button>
-      ))}
+            <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
+              <div>{device.version}</div>
+              <div>{device.connection_type}</div>
+            </div>
+          </Button>
+        );
+      })}
     </div>
   );
 

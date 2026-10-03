@@ -43,7 +43,7 @@ where
             let _ = op.progress("install", progress as f32 / 100.0);
         })
         .await
-        .map_err(|e| AppError::from(e)),
+        .map_err(AppError::from),
     )?;
 
     let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
@@ -79,7 +79,7 @@ where
             },
         )
         .await
-        .map_err(|e| AppError::from(e)),
+        .map_err(AppError::from),
     )?;
 
     let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
@@ -110,7 +110,7 @@ where
             .get_dev_session()
             .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)
             .await
-            .map_err(|e| AppError::from(e)),
+            .map_err(AppError::from),
     )?;
 
     let _ = op.progress("sign", 0.2);
@@ -123,13 +123,13 @@ where
                 Some(team.clone()),
                 false,
                 Some(async |progress| {
-                    let _ = op.progress("sign", 0.2 + (progress as f32 * 0.8));
+                    let _ = op.progress("sign", 0.2 + (progress * 0.8));
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
                     yield_callback().await;
                 }),
             )
             .await
-            .map_err(|e| AppError::from(e)),
+            .map_err(AppError::from),
     )?;
 
     op.move_on("sign", "install")?;

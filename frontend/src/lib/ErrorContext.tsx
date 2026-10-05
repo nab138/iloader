@@ -77,7 +77,6 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
           if (typeof err === "string") {
             err = { type: "misc", message: err };
           }
-          if (err.type === "canceled") return msg;
           setMsg(msg);
           setError(err);
           setMoreDetailsOpen(false);

@@ -1,8 +1,6 @@
-** This is a work in progress, it is not deployed yet. I will deploy it when it is done. Do not try to use this yet. **
-
 # iloader-next
 
-A combined web and desktop app for sideloading iOS apps. The next generation of iloader.
+A combined web and desktop app for sideloading iOS apps. The next generation of iloader. Track progress on [trello](https://trello.com/b/hAe1LHTj/iloader).
 
 ## Architecture
 

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { useError } from "@/lib/ErrorContext";
-import type { DeviceInfo } from "@/lib/client";
+import { ConnectionType, type DeviceInfo } from "@/lib/client";
 import {
   Dialog,
   DialogContent,
@@ -112,7 +112,14 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
       .then((d) => {
         setWirelessPairingState(null);
         if (d) {
-          setDevices((prev) => [...prev, d]);
+          setDevices((prev) => [
+            ...prev.filter(
+              (dev) =>
+                dev.connection_type === ConnectionType.WirelesslyPaired &&
+                dev.udid !== d.udid,
+            ),
+            d,
+          ]);
           checkDevice();
         }
       });
@@ -331,7 +338,15 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                       success: (d) => {
                         setWirelessPairingState(null);
                         if (d) {
-                          setDevices((prev) => [...prev, d]);
+                          setDevices((prev) => [
+                            ...prev.filter(
+                              (dev) =>
+                                dev.connection_type ===
+                                  ConnectionType.WirelesslyPaired &&
+                                dev.udid !== d.udid,
+                            ),
+                            d,
+                          ]);
                           checkDevice();
                         }
                         return t("next.wireless_pairing.reconnect_success");
@@ -377,7 +392,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           )}
           {wirelessPairingState === "deciding" && (
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={async () => {
                 setWirelessPairingState("reconnecting");
               }}

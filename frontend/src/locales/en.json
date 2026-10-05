@@ -252,16 +252,17 @@
       ],
       "not_enough_app_ids": [
         "You do not have enough App IDs available to install this app.",
-        "Wait for App IDs to expire after 7 days (cannot be deleted sooner), then try again.",
-        "Installing apps from SideStore sometimes allows you to use less App IDs, so try installing from there instead."
-      ],
-      "max_apps": [
-        "You can only have 3 sideloaded apps installed at a time with a free Apple ID.",
-        "Delete other sideloaded apps to free up space for this one.",
-        "Expired apps still count towards the 3 app limit."
+        "App IDs are not the same as apps. You are limited to 10 App IDs per Apple account, and an individual app may use multiple IDs.",
+        "Deleting other apps will not free up App IDs. To free up App IDs, wait 7 days for old ones to expire.",
+        "Installing apps from SideStore sometimes allows uses less App IDs, so try installing from there instead."
       ],
       "web_usb": [
         "[platform::web]Close the browser, unplug and reconnect the device, then open the browser again and try again."
+      ],
+      "wireless_pairing": [
+        "Ensure your device and computer are on the same Wi-Fi network.",
+        "Ensure your device is running iOS 27 or later.",
+        "TODO: RESET WIRELESS PAIRING"
       ]
     },
     "support_message": "If the issue persists, press \"Copy to clipboard\" and send the copied error to the <discord>Discord</discord> or a <github>GitHub issue</github> for support."
@@ -388,6 +389,21 @@
       "step_3_title": "Install SideStore"
     },
     "pairing_in_progress_unknown": "Pairing with your device...",
-    "error_description": "Please read and try ALL suggestions before contacting support."
+    "error_description": "Please read and try ALL suggestions before contacting support.",
+    "max_apps": {
+      "title": "Maximum Sideloaded Apps Reached",
+      "description": "You can only have 3 sideloaded apps installed at a time with a free Apple ID. Delete other sideloaded apps to free up space for a new one. Expired apps still count towards this limit.",
+      "installed_sideloaded_apps": "Installed Sideloaded Apps",
+      "delete_hint": "Select an app to delete."
+    },
+    "altstore": {
+      "title": "Installing AltStore",
+      "success_title": "AltStore Installed!",
+      "success_message": "Open AltStore and refresh it to complete the installation!",
+      "step_download": "Download AltStore",
+      "step_sign": "Sign AltStore",
+      "step_install": "Install AltStore",
+      "app": "AltStore (Classic)"
+    }
   }
 }

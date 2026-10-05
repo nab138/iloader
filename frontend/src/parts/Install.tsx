@@ -19,8 +19,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { MonitorDown, MonitorUp, Signature } from "lucide-react";
 import {
+  exportAltStoreOperation,
   exportLiveContainerOperation,
   exportSideStoreOperation,
+  installAltStoreOperation,
   installLiveContainerOperation,
   installSideStoreOperation,
   sideloadOperation,
@@ -28,7 +30,12 @@ import {
 } from "@/lib/OperationContext";
 import { useSideloader } from "@/lib/SideloaderContext";
 
-export type variant = "stable" | "nightly" | "lcstable" | "lcnightly";
+export type variant =
+  | "stable"
+  | "nightly"
+  | "lcstable"
+  | "lcnightly"
+  | "altstore";
 
 function Install({ wizardMode }: { wizardMode?: boolean }) {
   const { selectedDevice, loggedInAs, variant, setVariant } = useSideloader();
@@ -58,6 +65,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
             <SelectItem value="lcnightly">
               {t("app.livecontainer_sidestore_nightly")}
             </SelectItem>
+            <SelectItem value="altstore">{t("next.altstore.app")}</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>
@@ -74,7 +82,9 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         <Button
           disabled={!selectedDevice || !loggedInAs}
           onClick={() => {
-            if (variant === "stable" || variant === "nightly") {
+            if (variant === "altstore") {
+              startOperation(installAltStoreOperation, false, false);
+            } else if (variant === "stable" || variant === "nightly") {
               startOperation(
                 installSideStoreOperation,
                 false,
@@ -104,7 +114,9 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           <Button
             disabled={!loggedInAs}
             onClick={() => {
-              if (variant === "stable" || variant === "nightly") {
+              if (variant === "altstore") {
+                startOperation(exportAltStoreOperation, false, false);
+              } else if (variant === "stable" || variant === "nightly") {
                 startOperation(
                   exportSideStoreOperation,
                   false,

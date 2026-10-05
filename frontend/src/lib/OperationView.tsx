@@ -38,7 +38,9 @@ function OperationView() {
   );
   const { platform } = usePlatform();
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [underage, setUnderage] = useState<boolean>(false);
+  const [specialErrorType, setSpecialErrorType] = useState<
+    "underage" | "max_apps" | "max_app_ids" | null
+  >(null);
 
   const getSuggestions = useCallback(
     (type: ErrorVariant): string[] => {
@@ -53,7 +55,11 @@ function OperationView() {
       const suggestionSet = new Set<string>();
       for (let f of state.failed) {
         if (f.extra_details.type === "underage") {
-          setUnderage(true);
+          setSpecialErrorType("underage");
+        } else if (f.extra_details.type === "max_apps") {
+          setSpecialErrorType("max_apps");
+        } else if (f.extra_details.type === "not_enough_app_ids") {
+          setSpecialErrorType("max_app_ids");
         }
         for (const suggestion of getSuggestions(f.extra_details.type)) {
           suggestionSet.add(suggestion);
@@ -179,11 +185,12 @@ function OperationView() {
             )}
             {opFailed && (
               <div>
-                {suggestions.length > 0 && (
-                  <h3 className="text-lg font-semibold mb-2">
-                    {t("error.suggestions_heading")}
-                  </h3>
-                )}
+                {specialErrorType !== "max_app_ids" &&
+                  suggestions.length > 0 && (
+                    <h3 className="text-lg font-semibold mb-2">
+                      {t("error.suggestions_heading")}
+                    </h3>
+                  )}
                 {suggestions.length > 0 && (
                   <ul>
                     {suggestions.map((s) => (
@@ -211,7 +218,7 @@ function OperationView() {
                     ))}
                   </ul>
                 )}
-                {!underage && (
+                {specialErrorType === null && (
                   <p className="mt-4 text-base text-muted-foreground">
                     <Trans
                       i18nKey="error.support_message"
@@ -246,7 +253,7 @@ function OperationView() {
         )}
         {done && (
           <DialogFooter>
-            {opFailed && (
+            {opFailed && specialErrorType !== "max_app_ids" && (
               <Button
                 variant="outline"
                 onClick={() =>

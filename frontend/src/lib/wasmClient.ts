@@ -185,4 +185,10 @@ export const wasmClient: iloaderAPI = {
       "Wireless pairing is not supported in the web version of iloader.",
     );
   },
+  installAltstoreOperation: function (): Promise<void> {
+    throw new Error("Function not implemented.");
+  },
+  exportAltStoreOperation: function (): Promise<void> {
+    throw new Error("Function not implemented.");
+  },
 };

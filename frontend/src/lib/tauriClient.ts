@@ -153,4 +153,10 @@ export const tauriClient: iloaderAPI = {
   ): Promise<DeviceInfo> {
     return invoke<DeviceInfo>("reconnect_wireless_device", { deviceInfo });
   },
+  installAltstoreOperation: function (): Promise<void> {
+    return invoke("install_altstore_operation");
+  },
+  exportAltStoreOperation: function (): Promise<void> {
+    throw new Error("Function not implemented.");
+  },
 };

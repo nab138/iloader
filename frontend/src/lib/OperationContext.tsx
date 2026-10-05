@@ -76,6 +76,46 @@ export const installSideStoreOperation: Operation = {
   ],
 };
 
+export const installAltStoreOperation: Operation = {
+  id: "install_altstore",
+  titleKey: "next.altstore.title",
+  successTitleKey: "next.altstore.success_title",
+  successMessageKey: "next.altstore.success_message",
+  steps: [
+    {
+      id: "download",
+      titleKey: "next.altstore.step_download",
+    },
+    {
+      id: "sign",
+      titleKey: "next.altstore.step_sign",
+    },
+    {
+      id: "install",
+      titleKey: "next.altstore.step_install",
+    },
+  ],
+};
+
+export const exportAltStoreOperation: Operation = {
+  id: "export_altstore",
+  titleKey: "next.operations.export_title",
+  steps: [
+    {
+      id: "download",
+      titleKey: "next.altstore.step_download",
+    },
+    {
+      id: "sign",
+      titleKey: "next.altstore.step_sign",
+    },
+    {
+      id: "export",
+      titleKey: "next.operations.sideload_step_export",
+    },
+  ],
+};
+
 export const installLiveContainerOperation: Operation = {
   id: "install_sidestore",
   titleKey: "operations.install_livecontainer_title",
@@ -245,6 +285,10 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
               nightly ?? false,
               livecontainer ?? false,
             );
+          } else if (operation.id === "install_altstore") {
+            await client.installAltstoreOperation();
+          } else if (operation.id === "export_altstore") {
+            await client.exportAltStoreOperation();
           }
           unlistenFn();
           resolve();

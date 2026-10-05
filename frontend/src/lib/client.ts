@@ -68,7 +68,10 @@ export interface iloaderAPI {
     livecontainer: boolean,
   ): Promise<void>;
   exportAppOperation(nightly: boolean, livecontainer: boolean): Promise<void>;
+  installAltstoreOperation(): Promise<void>;
+  exportAltStoreOperation(): Promise<void>;
   installAppOperation(): Promise<void>;
+
   getCertificates(): Promise<Certificate[]>;
 
   revokeCertificate(serialNumber: string): Promise<void>;

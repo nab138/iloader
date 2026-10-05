@@ -26,6 +26,7 @@ export const errorSuggestionKeys = {
   not_enough_app_ids: ["not_enough_app_ids"],
   max_apps: ["max_apps"],
   web_usb: ["web_usb", "trust"],
+  wireless_pairing: ["wireless_pairing"],
 } as const;
 
 export type ErrorVariant = keyof typeof errorSuggestionKeys;

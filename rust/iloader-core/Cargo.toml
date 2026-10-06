@@ -12,7 +12,7 @@ thiserror = "2.0.18"
 strum = { version = "0.28.0", features = ["derive"] }
 wasm-bindgen.workspace = true
 serde-wasm-bindgen.workspace = true
-isideload = { version = "0.4.0", default-features = false, path = "../../../isideload/isideload" }
+isideload = { version = "0.4.2", default-features = false } # , path = "../../../isideload/isideload" }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 chrono = { version = "0.4.44", default-features = false, features = ["wasmbind"] }
@@ -21,3 +21,4 @@ plist-macro = "0.1.6"
 tokio-util.workspace = true
 tokio.workspace = true
 uuid = { version = "1.26.1", features = ["v4"] }
+reqwest.workspace = true

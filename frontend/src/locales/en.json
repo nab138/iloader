@@ -94,7 +94,7 @@
   "operations": {
     "install_sidestore_title": "Installing SideStore",
     "install_sidestore_success_title": "SideStore Installed!",
-    "install_sidestore_success_message": "Open SideStore and refresh it to complete the installation!",
+    "install_sidestore_success_message": "Open SideStore and refresh it to complete the installation.",
     "install_sidestore_step_download": "Download SideStore",
     "install_sidestore_step_pairing": "Place Pairing File",
     "install_livecontainer_title": "Installing LiveContainer+SideStore",
@@ -360,10 +360,9 @@
     },
     "install": {
       "title": "Install",
-      "description": "Install SideStore on your device",
-      "variant_description": "SideStore Variant",
-      "variant_hint": "Only change this if you know what you're doing",
-      "install_button": "Install SideStore",
+      "description": "Install apps on your device",
+      "variant_description": "Choose what to install",
+      "variant_hint": "Stable versions are reccommended for all users.",
       "export_signed": "Export Signed IPA"
     },
     "operations": {
@@ -384,9 +383,11 @@
       "guided_mode_hint": "Switch to advanced mode"
     },
     "guided": {
+      "title": "iloader Wizard",
+      "description": "iloader will guide you through sideloading in 3 easy steps.",
       "step_1_title": "Select Device",
       "step_2_title": "Log In",
-      "step_3_title": "Install SideStore"
+      "step_3_title": "Install App"
     },
     "pairing_in_progress_unknown": "Pairing with your device...",
     "error_description": "Please read and try ALL suggestions before contacting support.",
@@ -399,7 +400,7 @@
     "altstore": {
       "title": "Installing AltStore",
       "success_title": "AltStore Installed!",
-      "success_message": "Open AltStore and refresh it to complete the installation!",
+      "success_message": "Open AltStore and select a server in settings to finish setting it up.",
       "step_download": "Download AltStore",
       "step_sign": "Sign AltStore",
       "step_install": "Install AltStore",

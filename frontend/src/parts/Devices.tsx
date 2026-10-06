@@ -52,7 +52,18 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     }
   }, []);
 
-  const refreshDevices = useCallback(async () => {
+  const refreshDevices = useCallback(async (silent?: boolean) => {
+    if (silent) {
+      client
+        .getDevices()
+        .then((response) => {
+          setDevices(response);
+        })
+        .catch((e) => {
+          toast.error(err(t("device.unable_load_devices_prefix"), e));
+        });
+      return;
+    }
     toast
       .promise(client.getDevices(), {
         loading: "Getting devices...",
@@ -79,7 +90,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
 
   const selectDevice = useCallback(
     async (device: DeviceInfo) => {
-      refreshDevices();
+      refreshDevices(true);
       let delay = setTimeout(() => {
         setWaitingToPair(device.name);
         setIsPairing(true);
@@ -223,7 +234,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   );
 
   let refreshButton = (
-    <Button onClick={refreshDevices}>
+    <Button onClick={() => refreshDevices()}>
       <RefreshCw />
       {t(
         "__TAURI_INTERNALS__" in window

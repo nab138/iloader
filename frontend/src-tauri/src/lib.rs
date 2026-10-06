@@ -37,7 +37,10 @@ use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::{
-    app_ops::{export_sidestore_operation, install_app_operation, install_sidestore_operation},
+    app_ops::{
+        export_sidestore_operation, install_altstore_operation, install_app_operation,
+        install_sidestore_operation,
+    },
     device::get_selected_device,
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
     wireless_pairing::{connect_new_wireless, list_wireless_devices, reconnect_wireless_device},
@@ -242,6 +245,7 @@ pub fn run() {
             connect_new_wireless,
             list_wireless_devices,
             reconnect_wireless_device,
+            install_altstore_operation,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

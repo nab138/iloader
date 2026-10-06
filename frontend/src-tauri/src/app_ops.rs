@@ -2,10 +2,11 @@ use idevice::{
     IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
 };
 use iloader_core::{
+    altsource::{ALTSTORE_SOURCE_URL, get_altstore_url},
     error::AppError,
     operation::Operation,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::sign_app,
+    sideload::{get_download_url, sign_app},
 };
 use tauri::{AppHandle, State, Window};
 use tauri_plugin_dialog::DialogExt;
@@ -14,7 +15,7 @@ use crate::device::get_provider;
 use crate::operation::TauriOperationUpdateEmitter;
 use crate::{
     DeviceMutex, SideloaderMutex, WirelessDeviceMutex,
-    app_op_helpers::{download_internal, install_app_internal},
+    app_op_helpers::{download_ipa, install_app_internal},
 };
 
 #[tauri::command]
@@ -28,7 +29,8 @@ pub async fn install_sidestore_operation(
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("install_sidestore".to_string(), &emitter);
-    let temp_file_path = download_internal(&op, live_container, nightly).await?;
+    op.start("download")?;
+    let temp_file_path = download_ipa(&op, &get_download_url(live_container, nightly)).await?;
     op.move_on("download", "sign")?;
     install_app_internal(
         sideloader_state,
@@ -108,6 +110,36 @@ pub async fn install_sidestore_operation(
 }
 
 #[tauri::command]
+pub async fn install_altstore_operation(
+    window: Window,
+    sideloader_state: State<'_, SideloaderMutex>,
+    device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
+) -> Result<(), AppError> {
+    let emitter = TauriOperationUpdateEmitter::new(&window);
+    let op = Operation::new("install_altstore".to_string(), &emitter);
+    op.start("download")?;
+    let altstore_url = op.fail_if_err(
+        "download",
+        get_altstore_url(ALTSTORE_SOURCE_URL)
+            .await
+            .map_err(AppError::from),
+    )?;
+    let temp_file_path = download_ipa(&op, &altstore_url).await?;
+    op.move_on("download", "sign")?;
+    install_app_internal(
+        sideloader_state,
+        &device_state,
+        &wireless_device_state,
+        &op,
+        temp_file_path,
+    )
+    .await?;
+
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn export_sidestore_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
@@ -117,7 +149,7 @@ pub async fn export_sidestore_operation(
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("export".to_string(), &emitter);
-    let temp_file_path = download_internal(&op, live_container, nightly).await?;
+    let temp_file_path = download_ipa(&op, &get_download_url(live_container, nightly)).await?;
     op.move_on("download", "sign")?;
     let mut sideloader_lock = sideloader_state.lock().await;
 

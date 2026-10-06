@@ -8,10 +8,11 @@ use idevice::{
     IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
 };
 use iloader_core::{
+    altsource::{ALTSTORE_SOURCE_URL, get_altstore_url},
     error::{AppError, WasmError},
     operation::Operation,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::sign_app,
+    sideload::{get_download_url, sign_app},
 };
 use js_sys::{Array, Uint8Array};
 use std::sync::Mutex;
@@ -100,7 +101,8 @@ pub async fn install_sidestore_operation(
     let op = Operation::new("install_sidestore".to_string(), &emitter);
     let op_name = "install_sidestore".to_string();
 
-    let bytes = download_internal(&op, op_name, nightly, live_container).await?;
+    op.start("download")?;
+    let bytes = download_internal(&op, op_name, &get_download_url(live_container, nightly)).await?;
 
     op.move_on("download", "sign")?;
 
@@ -171,6 +173,30 @@ pub async fn install_sidestore_operation(
 }
 
 #[wasm_bindgen]
+pub async fn install_altstore_operation() -> Result<(), WasmError> {
+    let emitter = WasmOperationUpdateEmitter {};
+    let op = Operation::new("install_altstore".to_string(), &emitter);
+    let op_name = "install_altstore".to_string();
+
+    op.start("download")?;
+    let proxied_url = format!(
+        "https://worker.nabdev.workers.dev/?url={}",
+        urlencoding::encode(&ALTSTORE_SOURCE_URL)
+    );
+    let altstore_url = op.fail_if_err(
+        "download",
+        get_altstore_url(&proxied_url).await.map_err(AppError::from),
+    )?;
+    let bytes = download_internal(&op, op_name, &altstore_url).await?;
+
+    op.move_on("download", "sign")?;
+
+    install_app_internal(&op, bytes.to_vec()).await?;
+
+    Ok(())
+}
+
+#[wasm_bindgen]
 pub async fn export_sidestore_operation(
     nightly: bool,
     live_container: bool,
@@ -179,7 +205,8 @@ pub async fn export_sidestore_operation(
     let op = Operation::new("export".to_string(), &emitter);
     let op_name = "export".to_string();
 
-    let bytes = download_internal(&op, op_name, nightly, live_container).await?;
+    op.start("download")?;
+    let bytes = download_internal(&op, op_name, &get_download_url(live_container, nightly)).await?;
 
     op.move_on("download", "sign")?;
 

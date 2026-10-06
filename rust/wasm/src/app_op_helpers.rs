@@ -2,7 +2,7 @@ use crate::{IDEVICE, SIDELOADER, operation::WasmOperationUpdateEmitter, zip::ext
 use iloader_core::{
     error::{AppError, WasmError},
     operation::Operation,
-    sideload::{get_download_url, sign_and_install_app},
+    sideload::sign_and_install_app,
 };
 use std::sync::Mutex;
 use wasm_bindgen::prelude::*;
@@ -47,12 +47,8 @@ extern "C" {
 pub async fn download_internal<'a>(
     op: &Operation<'a>,
     op_name: String,
-    nightly: bool,
-    live_container: bool,
+    url: &str,
 ) -> Result<Vec<u8>, AppError> {
-    op.start("download")?;
-
-    let url = get_download_url(live_container, nightly);
     let proxied_url = format!(
         "https://worker.nabdev.workers.dev/?url={}",
         urlencoding::encode(&url)

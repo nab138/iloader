@@ -100,7 +100,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           }}
         >
           <MonitorDown />
-          {t("next.install.install_button")}
+          {t("next.guided.step_3_title")}
         </Button>
         <Button
           disabled={!selectedDevice || !loggedInAs}
@@ -110,7 +110,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           <MonitorUp />
           {t("app.import_ipa")}
         </Button>
-        {true && (
+        {!wizardMode && (
           <Button
             disabled={!loggedInAs}
             onClick={() => {

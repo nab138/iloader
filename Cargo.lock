@@ -2856,6 +2856,7 @@ dependencies = [
  "isideload-vfs",
  "plist",
  "plist-macro",
+ "reqwest",
  "rootcause",
  "serde",
  "serde-wasm-bindgen",
@@ -3025,7 +3026,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "0.4.0"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7966b7abd7ff8f66f383889ffe6222ab3ad154e41d30e26554e035a86cb4a168"
 dependencies = [
  "aes 0.9.3",
  "aes-gcm 0.11.1",

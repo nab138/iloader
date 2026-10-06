@@ -4,20 +4,14 @@ use futures::StreamExt;
 use iloader_core::{
     error::AppError,
     operation::Operation,
-    sideload::{get_download_url, sign_and_install_app, sign_and_install_app_rsd},
+    sideload::{sign_and_install_app, sign_and_install_app_rsd},
 };
 use tauri::State;
 
 use crate::{DeviceMutex, SideloaderMutex, WirelessDeviceMutex, device::get_provider};
 
-pub async fn download_internal<'a>(
-    op: &Operation<'a>,
-    live_container: bool,
-    nightly: bool,
-) -> Result<PathBuf, AppError> {
-    op.start("download")?;
-    let download_url = get_download_url(live_container, nightly);
-    let response = reqwest::get(&download_url)
+pub async fn download_ipa<'a>(op: &Operation<'a>, download_url: &str) -> Result<PathBuf, AppError> {
+    let response = reqwest::get(download_url)
         .await
         .map_err(|e| AppError::Misc(format!("Failed to download sidestore: {e}")))?;
     let total_size = response

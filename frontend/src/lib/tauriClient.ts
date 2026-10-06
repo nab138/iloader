@@ -157,6 +157,6 @@ export const tauriClient: iloaderAPI = {
     return invoke("install_altstore_operation");
   },
   exportAltStoreOperation: function (): Promise<void> {
-    throw new Error("Function not implemented.");
+    return invoke("export_altstore_operation");
   },
 };

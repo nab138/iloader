@@ -12,6 +12,7 @@ import initWasm, {
   installed_pairing_apps,
   place_pairing_file,
   export_sidestore_operation,
+  install_altstore_operation,
   logout,
 } from "iloader-wasm";
 import type {
@@ -186,7 +187,7 @@ export const wasmClient: iloaderAPI = {
     );
   },
   installAltstoreOperation: function (): Promise<void> {
-    throw new Error("Function not implemented.");
+    return install_altstore_operation();
   },
   exportAltStoreOperation: function (): Promise<void> {
     throw new Error("Function not implemented.");

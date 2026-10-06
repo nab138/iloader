@@ -46,7 +46,7 @@ where
         .map_err(AppError::from),
     )?;
 
-    let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
+    // let _ = isideload_vfs::fs::remove_dir_all(signed_app_path);
 
     op.complete("install")?;
 
@@ -128,6 +128,7 @@ where
                     yield_callback().await;
                 }),
                 Some(&device_info.pairing),
+                Some(&device_info.info.udid),
             )
             .await
             .map_err(AppError::from),
@@ -169,6 +170,7 @@ where
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
                     yield_callback().await;
                 }),
+                None,
                 None,
             )
             .await

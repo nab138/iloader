@@ -37,7 +37,7 @@ function Guided() {
       <CardHeader>
         <CardTitle className="text-xl">Install SideStore</CardTitle>
         <CardDescription>
-          iloader will guide you through installing SideStore in 3 easy steps.
+          iloader will guide you through sideloading in 3 easy steps.
         </CardDescription>
         <div className="mt-6 px-2 md:px-5">
           <div className="relative flex justify-between">

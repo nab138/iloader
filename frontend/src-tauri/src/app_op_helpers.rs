@@ -74,7 +74,7 @@ pub async fn install_app_internal<'a>(
         sign_and_install_app_rsd(
             op,
             sideloader,
-            &device.info,
+            &device,
             adapter,
             handshake,
             path,
@@ -83,15 +83,7 @@ pub async fn install_app_internal<'a>(
         .await?;
     } else {
         let device_provider = op.fail_if_err("sign", get_provider(&device.info).await)?;
-        sign_and_install_app(
-            op,
-            sideloader,
-            &device.info,
-            &device_provider,
-            path,
-            || async {},
-        )
-        .await?;
+        sign_and_install_app(op, sideloader, &device, &device_provider, path, || async {}).await?;
     }
 
     Ok(())

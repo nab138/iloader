@@ -122,7 +122,7 @@ pub async fn install_app_internal<'a>(
     sign_and_install_app(
         op,
         sideloader,
-        &device_info.info,
+        &device_info,
         device_provider,
         path,
         async || {

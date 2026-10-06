@@ -6,7 +6,7 @@ use isideload::{
 };
 use tracing::info;
 
-use crate::{device::DeviceInfo, error::AppError, operation::Operation};
+use crate::{device::DeviceInfoWithPairing, error::AppError, operation::Operation};
 
 pub fn get_download_url(live_container: bool, nightly: bool) -> String {
     let url = if live_container {
@@ -26,7 +26,7 @@ pub fn get_download_url(live_container: bool, nightly: bool) -> String {
 pub async fn sign_and_install_app<F, Fut>(
     op: &Operation<'_>,
     sideloader: &mut Sideloader<impl MaxCertsCallback>,
-    device_info: &DeviceInfo,
+    device_info: &DeviceInfoWithPairing,
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
     yield_callback: F,
@@ -56,7 +56,7 @@ where
 pub async fn sign_and_install_app_rsd<F, Fut>(
     op: &Operation<'_>,
     sideloader: &mut Sideloader<impl MaxCertsCallback>,
-    device_info: &DeviceInfo,
+    device_info: &DeviceInfoWithPairing,
     handle: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     path: PathBuf,
@@ -92,7 +92,7 @@ where
 async fn sign_internal<F, Fut>(
     op: &Operation<'_>,
     sideloader: &mut Sideloader<impl MaxCertsCallback>,
-    device_info: &DeviceInfo,
+    device_info: &DeviceInfoWithPairing,
     path: PathBuf,
     yield_callback: F,
 ) -> Result<PathBuf, AppError>
@@ -108,7 +108,7 @@ where
         "sign",
         sideloader
             .get_dev_session()
-            .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)
+            .ensure_device_registered(&team, &device_info.info.name, &device_info.info.udid, None)
             .await
             .map_err(AppError::from),
     )?;
@@ -127,6 +127,7 @@ where
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
                     yield_callback().await;
                 }),
+                Some(&device_info.pairing),
             )
             .await
             .map_err(AppError::from),
@@ -168,6 +169,7 @@ where
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
                     yield_callback().await;
                 }),
+                None,
             )
             .await
             .map_err(|e| AppError::from(e)),

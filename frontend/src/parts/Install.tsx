@@ -19,7 +19,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { MonitorDown, MonitorUp, Signature } from "lucide-react";
 import {
-  exportAltStoreOperation,
   exportLiveContainerOperation,
   exportSideStoreOperation,
   installAltStoreOperation,
@@ -29,6 +28,7 @@ import {
   useOperations,
 } from "@/lib/OperationContext";
 import { useSideloader } from "@/lib/SideloaderContext";
+import { toast } from "sonner";
 
 export type variant =
   | "stable"
@@ -115,7 +115,8 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
             disabled={!loggedInAs}
             onClick={() => {
               if (variant === "altstore") {
-                startOperation(exportAltStoreOperation, false, false);
+                toast.error("Exporting AltStore is not supported yet.");
+                // startOperation(exportAltStoreOperation, false, false);
               } else if (variant === "stable" || variant === "nightly") {
                 startOperation(
                   exportSideStoreOperation,

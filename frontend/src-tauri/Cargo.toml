@@ -28,7 +28,7 @@ idevice = { workspace = true, features = ["usbmuxd", "ring"] }
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"
-isideload = { version = "0.4.3" } # , path = "../../../isideload/isideload" }
+isideload = { version = "0.4.5" } # , path = "../../../isideload/isideload" }
 rustls = { version = "0.23.40", default-features = false, features = ["ring"] }
 tauri-plugin-store = "2"
 tracing.workspace = true

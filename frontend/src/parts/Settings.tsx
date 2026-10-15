@@ -25,15 +25,22 @@ import {
 } from "@/components/ui/select";
 import { useStore } from "@/lib/StoreContext";
 
-const anisetteServers = [
-  ["ani.sidestore.io", "SideStore (.io)"],
-  ["ani.stikstore.app", "StikStore"],
-  ["ani.sidestore.app", "SideStore (.app)"],
-  ["ani.sidestore.zip", "SideStore (.zip)"],
-  ["ani.846969.xyz", "SideStore (.xyz)"],
-  ["ani.neoarz.xyz", "neoarz"],
-  ["ani.xu30.top", "SteX"],
-  ["anisette.wedotstud.io", "WE. Studio"],
+// TODO: Fetch anisette list from server
+// Old android servers
+// let anisetteServers = [
+//   ["ani.sidestore.io", "SideStore (.io)"],
+//   ["ani.stikstore.app", "StikStore"],
+//   ["ani.sidestore.app", "SideStore (.app)"],
+//   ["ani.sidestore.zip", "SideStore (.zip)"],
+//   ["ani.846969.xyz", "SideStore (.xyz)"],
+//   ["ani.neoarz.xyz", "neoarz"],
+//   ["ani.xu30.top", "SteX"],
+//   ["anisette.wedotstud.io", "WE. Studio"],
+// ];
+// new windows servers
+let anisetteServers = [
+  ["ani.jkcoxson.com", "Jkcoxson"],
+  ["ani2.stikstore.app", "StikStore (secondary)"],
 ];
 
 function Settings() {
@@ -64,8 +71,8 @@ export default Settings;
 
 export function SettingsFields() {
   const [anisetteServer, setAnisetteServer] = useStore<string>(
-    "anisetteServer",
-    "ani.sidestore.io",
+    "anisetteServerWin",
+    "ani.jkcoxson.com",
   );
   const { t } = useTranslation();
 

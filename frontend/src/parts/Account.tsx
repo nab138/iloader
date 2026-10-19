@@ -51,8 +51,8 @@ function Account({
   const { trigger } = useMaxCerts();
 
   const [anisetteServer] = useStore<string>(
-    "anisetteServerWin",
-    "ani.jkcoxson.com",
+    "newAnisetteServer",
+    "mac-ani.jkcoxson.com",
   );
 
   const checkLoggedInStatus = async () => {

@@ -1,25 +1,32 @@
 use std::collections::HashMap;
 
-use idevice::{house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient};
+use idevice::{
+    afc::AfcClient, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
+};
 use serde::Serialize;
 
 use crate::error::AppError;
 
 const PAIRING_APPS: &[(&str, &str)] = &[
-    ("SideStore", "ALTPairingFile.mobiledevicepairing"),
+    (
+        "SideStore",
+        "ALTPairingFile.mobiledevicepairing;PairingFile_RemoteRP.plist;PairingFile_Lockdown.plist",
+    ),
     (
         "LiveContainer",
         "SideStore/Documents/ALTPairingFile.mobiledevicepairing",
     ),
     ("Feather", "pairingFile.plist"),
     ("StikDebug", "pairingFile.plist"),
-    ("StikDebug (Sideloaded)", "rp_pairing_file.plist"),
+    ("StikDebug (Sideloaded)", "pairingFile.plist"),
     ("StikTest", "stiktest_pairing.plist"),
     ("Protokolle", "pairingFile.plist"),
     ("Antrag", "pairingFile.plist"),
     ("SparseBox", "pairingFile.plist"),
     ("StikStore", "pairingFile.plist"),
+    ("ByeTunes", "pairing file/pairingFile.plist"),
     ("Reynard", "pairingFile.plist"),
+    ("PanicAnalyzer", "pairingFile.plist"),
 ];
 
 #[derive(Serialize)]
@@ -113,6 +120,19 @@ pub async fn place_file(
         .await
         .map_err(|e| AppError::HouseArrest("Failed to vend documents".into(), e.to_string()))?;
 
+    let files = path.split(';').map(|s| s.trim()).filter(|s| !s.is_empty());
+    for file in files {
+        place_individual_file(&mut afc_client, pairing.clone(), file.to_string()).await?;
+    }
+
+    Ok(())
+}
+
+async fn place_individual_file(
+    afc_client: &mut AfcClient,
+    pairing: Vec<u8>,
+    path: String,
+) -> Result<(), AppError> {
     afc_client
         .mk_dir(format!(
             "/Documents/{}",
@@ -133,7 +153,7 @@ pub async fn place_file(
             AppError::HouseArrest("Failed to open file on device".into(), e.to_string())
         })?;
 
-    file.write_entire(pairing)
+    file.write_entire(&pairing)
         .await
         .map_err(|e| AppError::HouseArrest("Failed to write pairing file".into(), e.to_string()))?;
     file.close()

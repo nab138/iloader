@@ -39,8 +39,12 @@ import { useStore } from "@/lib/StoreContext";
 // ];
 // new windows servers
 let anisetteServers = [
-  ["ani.jkcoxson.com", "Jkcoxson"],
-  ["ani2.stikstore.app", "StikStore (secondary)"],
+  ["mac-ani.jkcoxson.com", "Jkcoxson (Mac)"],
+  ["new.ani.sidestore.io", "SideStore (Mac, .io)"],
+  ["ani3.stikstore.app", "StikStore (Mac)"],
+  // works ~50% of the time, and doesn't work with SMS 2FA
+  ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
+  ["ani2.stikstore.app", "StikStore (Windows)"],
 ];
 
 function Settings() {
@@ -71,8 +75,8 @@ export default Settings;
 
 export function SettingsFields() {
   const [anisetteServer, setAnisetteServer] = useStore<string>(
-    "anisetteServerWin",
-    "ani.jkcoxson.com",
+    "newAnisetteServer",
+    "mac-ani.jkcoxson.com",
   );
   const { t } = useTranslation();
 

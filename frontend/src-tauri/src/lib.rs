@@ -13,8 +13,12 @@ use isideload::{
         builder::AppleAccountBuilder,
     },
     dev::{certificates::DevelopmentCertificate, developer_session::DeveloperSession},
-    sideload::{SideloaderBuilder, builder::MaxCertsBehavior, sideloader::Sideloader},
-    util::callbacks::MaxCertsCallbackBox,
+    sideload::{
+        SideloaderBuilder,
+        builder::{ExtensionsBehavior, ExtensionsBehaviorSelection, MaxCertsBehavior},
+        sideloader::Sideloader,
+    },
+    util::callbacks::{ExtensionsBehaviorCallbackBox, MaxCertsCallbackBox},
 };
 use rootcause::prelude::*;
 use tauri::{Emitter, Listener, Manager, State, async_runtime::Mutex};
@@ -30,7 +34,12 @@ pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
 pub type WirelessDeviceMutex = Mutex<Option<(AdapterHandle, RsdHandshake)>>;
 pub type CancelMutex = Mutex<Option<CancellationToken>>;
-pub type SideloaderMutex = Mutex<Option<(Sideloader<MaxCertsCallbackBox>, Account)>>;
+pub type SideloaderMutex = Mutex<
+    Option<(
+        Sideloader<MaxCertsCallbackBox, ExtensionsBehaviorCallbackBox>,
+        Account,
+    )>,
+>;
 
 use device::{get_devices, select_device};
 use tokio_util::sync::CancellationToken;
@@ -123,6 +132,10 @@ async fn login(
 
     let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
         .machine_name("iloader".into())
+        // TODO: Prompt
+        .extensions_behavior(ExtensionsBehaviorSelection::Fixed(
+            ExtensionsBehavior::ReuseMain,
+        ))
         .max_certs_behavior(MaxCertsBehavior::Prompt(max_certs_callback))
         .build();
 

@@ -1,6 +1,8 @@
 use isideload::{
-    auth::apple_account::AppleAccount, dev::certificates::CertificatesApi,
-    sideload::sideloader::Sideloader, util::callbacks::MaxCertsCallback,
+    auth::apple_account::AppleAccount,
+    dev::certificates::CertificatesApi,
+    sideload::sideloader::Sideloader,
+    util::callbacks::{ExtensionsBehaviorCallback, MaxCertsCallback},
 };
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
@@ -37,8 +39,8 @@ pub struct CertificateInfo {
     pub machine_id: Option<String>,
 }
 
-pub async fn get_certificates<C: MaxCertsCallback>(
-    sideloader: &mut Sideloader<C>,
+pub async fn get_certificates<C: MaxCertsCallback, E: ExtensionsBehaviorCallback>(
+    sideloader: &mut Sideloader<C, E>,
 ) -> Result<Vec<CertificateInfo>, AppError> {
     let team = sideloader.get_team().await?;
     let dev_session = sideloader.get_dev_session();
@@ -57,9 +59,9 @@ pub async fn get_certificates<C: MaxCertsCallback>(
         .collect())
 }
 
-pub async fn revoke_certificate<C: MaxCertsCallback>(
+pub async fn revoke_certificate<C: MaxCertsCallback, E: ExtensionsBehaviorCallback>(
     serial_number: String,
-    sideloader: &mut Sideloader<C>,
+    sideloader: &mut Sideloader<C, E>,
 ) -> Result<(), AppError> {
     let team = sideloader.get_team().await?;
     let dev_session = sideloader.get_dev_session();

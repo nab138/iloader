@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use idevice::{provider::IdeviceProvider, rsd::RsdHandshake, tcp::handle::AdapterHandle};
 use isideload::{
-    dev::devices::DevicesApi, sideload::sideloader::Sideloader, util::callbacks::MaxCertsCallback,
+    dev::devices::DevicesApi,
+    sideload::sideloader::Sideloader,
+    util::callbacks::{ExtensionsBehaviorCallback, MaxCertsCallback},
 };
 use tracing::info;
 
@@ -25,7 +27,7 @@ pub fn get_download_url(live_container: bool, nightly: bool) -> String {
 
 pub async fn sign_and_install_app<F, Fut>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback, impl ExtensionsBehaviorCallback>,
     device_info: &DeviceInfoWithPairing,
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
@@ -55,7 +57,7 @@ where
 
 pub async fn sign_and_install_app_rsd<F, Fut>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback, impl ExtensionsBehaviorCallback>,
     device_info: &DeviceInfoWithPairing,
     handle: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
@@ -91,7 +93,7 @@ where
 
 async fn sign_internal<F, Fut>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader<impl MaxCertsCallback>,
+    sideloader: &mut Sideloader<impl MaxCertsCallback, impl ExtensionsBehaviorCallback>,
     device_info: &DeviceInfoWithPairing,
     path: PathBuf,
     yield_callback: F,
@@ -141,9 +143,9 @@ where
     Ok(signed_app_path)
 }
 
-pub async fn sign_app<F, Fut, C>(
+pub async fn sign_app<F, Fut, C, E>(
     op: &Operation<'_>,
-    sideloader: &mut Sideloader<C>,
+    sideloader: &mut Sideloader<C, E>,
     path: PathBuf,
     yield_callback: F,
 ) -> Result<PathBuf, AppError>
@@ -151,6 +153,7 @@ where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
     C: MaxCertsCallback,
+    E: ExtensionsBehaviorCallback,
 {
     let _ = op.progress("sign", 0.15);
 

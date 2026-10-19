@@ -16,7 +16,10 @@ use iloader_core::{
     device::DeviceInfoWithPairing,
     error::{AppError, WasmError},
 };
-use isideload::{sideload::sideloader::Sideloader, util::callbacks::MaxCertsCallbackBox};
+use isideload::{
+    sideload::sideloader::Sideloader,
+    util::callbacks::{ExtensionsBehaviorCallbackBox, MaxCertsCallbackBox},
+};
 use netmuxd::usb::provider::UsbMuxProvider;
 use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, layer::SubscriberExt, util::SubscriberInitExt};
@@ -25,8 +28,14 @@ use wasm_bindgen::prelude::*;
 pub static IDEVICE: OnceLock<Mutex<Option<(UsbMuxProvider, DeviceInfoWithPairing)>>> =
     OnceLock::new();
 pub static CANCEL_TOKEN: OnceLock<Mutex<Option<CancellationToken>>> = OnceLock::new();
-pub static SIDELOADER: OnceLock<Mutex<Option<(Sideloader<MaxCertsCallbackBox>, Account)>>> =
-    OnceLock::new();
+pub static SIDELOADER: OnceLock<
+    Mutex<
+        Option<(
+            Sideloader<MaxCertsCallbackBox, ExtensionsBehaviorCallbackBox>,
+            Account,
+        )>,
+    >,
+> = OnceLock::new();
 
 #[wasm_bindgen(start)]
 pub fn main() {

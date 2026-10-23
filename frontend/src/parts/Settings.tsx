@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { IdCard } from "lucide-react";
+import { IdCard, InfoIcon } from "lucide-react";
 import Logs from "./settings/Logs";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
@@ -24,6 +24,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useStore } from "@/lib/StoreContext";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // TODO: Fetch anisette list from server
 // Old android servers
@@ -46,6 +51,8 @@ let anisetteServers = [
   ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
   ["ani2.stikstore.app", "StikStore (Windows)"],
 ];
+
+export type ExtensionsBehavior = "register_all" | "reuse_main";
 
 function Settings() {
   const { t } = useTranslation();
@@ -78,13 +85,26 @@ export function SettingsFields() {
     "newAnisetteServer",
     "mac-ani.jkcoxson.com",
   );
+  const [extensionBehavior, setExtensionBehavior] =
+    useStore<ExtensionsBehavior>("extensionBehavior", "reuse_main");
+
   const { t } = useTranslation();
 
   return (
     <>
       <LangSelect />
       <Field className="w-full">
-        <FieldLabel>{t("settings.anisette_server")}</FieldLabel>
+        <FieldLabel>
+          {t("settings.anisette_server")}
+          <Tooltip>
+            <TooltipTrigger>
+              <InfoIcon className="w-4" />
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t("next.settings.anisette_server_extended_desc")}</p>
+            </TooltipContent>
+          </Tooltip>
+        </FieldLabel>
         <Select
           value={anisetteServer}
           onValueChange={(value) => setAnisetteServer(value)}
@@ -97,6 +117,36 @@ export function SettingsFields() {
               {anisetteServers.map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field className="w-full">
+        <FieldLabel>
+          {t("next.settings.extension_behavior")}{" "}
+          <Tooltip>
+            <TooltipTrigger>
+              <InfoIcon className="w-4" />
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t("next.settings.extension_behavior_extended_desc")}</p>
+            </TooltipContent>
+          </Tooltip>
+        </FieldLabel>
+        <Select
+          value={extensionBehavior}
+          onValueChange={(value) => setExtensionBehavior(value as any)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Extensions Behavior" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {["reuse_main", "register_all"].map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t("next.settings." + value)}
                 </SelectItem>
               ))}
             </SelectGroup>

@@ -9,8 +9,14 @@ use isideload::{
         builder::AppleAccountBuilder,
     },
     dev::{certificates::DevelopmentCertificate, developer_session::DeveloperSession},
-    sideload::{SideloaderBuilder, builder::MaxCertsBehavior},
-    util::callbacks::MaxCertsCallbackBox,
+    sideload::{
+        SideloaderBuilder,
+        builder::{ExtensionsBehavior, ExtensionsBehaviorSelection, MaxCertsBehavior},
+    },
+    util::{
+        callbacks::{ExtensionsBehaviorCallbackBox, MaxCertsCallbackBox},
+        storage::SideloadingStorage,
+    },
 };
 use rootcause::prelude::*;
 use std::sync::Mutex;
@@ -94,10 +100,35 @@ pub async fn login(
         })
     });
 
+    let extensions_callback: ExtensionsBehaviorCallbackBox = Box::new(move |_| {
+        Box::pin(async move {
+            let browser_store = LocalStorage::new()?;
+            let raw_json = browser_store.retrieve("preferences.json");
+            let json = serde_json::from_str::<serde_json::Value>(
+                &raw_json.unwrap_or_default().unwrap_or_default(),
+            )
+            .unwrap_or_default();
+            match json.get("extensionBehavior") {
+                Some(serde_json::Value::String(s)) => match s.as_str() {
+                    "reuse_main" => Ok(ExtensionsBehavior::ReuseMain),
+                    "register_all" => Ok(ExtensionsBehavior::RegisterAll),
+                    _ => Err(report!(
+                        "Invalid string for extensionBehavior in preferences.json"
+                    )),
+                },
+                Some(_) => Err(report!(
+                    "Invalid value for extensionBehavior in preferences.json"
+                )),
+                None => Ok(ExtensionsBehavior::ReuseMain),
+            }
+        })
+    });
+
     let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
         .machine_name("iloader".into())
         .storage(storage)
         .max_certs_behavior(MaxCertsBehavior::Prompt(max_certs))
+        .extensions_behavior(ExtensionsBehaviorSelection::Prompt(extensions_callback))
         .build();
 
     let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));

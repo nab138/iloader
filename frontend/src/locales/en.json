@@ -158,7 +158,7 @@
     "place_all": "Place In All Apps"
   },
   "settings": {
-    "anisette_server": "Anisette Server:",
+    "anisette_server": "Anisette Server",
     "custom_anisette_placeholder": "Custom Anisette Server",
     "custom_anisette": "Custom",
     "use_custom_anisette": "Use custom Anisette server",
@@ -356,7 +356,12 @@
       "title": "Utilities",
       "description": "Tools & Settings",
       "certificates_description": "View & Revoke Developer Certificates",
-      "pairing_description": "Automatically place your pairing file in supported apps"
+      "pairing_description": "Automatically place your pairing file in supported apps",
+      "anisette_server_extended_desc": "Anisette servers create your fake Mac identity. They are all the same, just hosted by different people. They are never sent your credentials.",
+      "extension_behavior": "App Extension Behavior",
+      "extension_behavior_extended_desc": "App extensions (widgets, etc) also require app IDs and provisioning profiles. To save app IDs, iloader can re-use the main ID/profile for extensions.",
+      "reuse_main": "Reuse main profile",
+      "register_all": "Register all profiles"
     },
     "install": {
       "title": "Install",

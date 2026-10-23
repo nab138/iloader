@@ -6,7 +6,9 @@
     "build:wasm": "cd frontend && bun run wasm:build",
     "dev:wasm": "nodemon --watch rust/wasm/src --watch rust/iloader-core/src -e rs --exec \"cd frontend && bun run wasm:build\"",
     "dev:web": "cd frontend && bun run dev",
-    "dev:tauri": "cd frontend && bun run tauri:dev"
+    "dev:tauri": "cd frontend && bun run tauri:dev",
+    "dev:runtauri": "concurrently -c \"green,magenta\" -n \"vite,tauri\" \"bun run dev:web\" \"bun run dev:tauri\"",
+    "dev:runweb": "concurrently -c \"blue,green\" -n \"wasm,vite\" \"bun run dev:wasm\" \"bun run dev:web\""
   },
   "devDependencies": {
     "concurrently": "^9.2.5",

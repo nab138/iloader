@@ -22,6 +22,7 @@ use isideload::{
 };
 use rootcause::prelude::*;
 use tauri::{Emitter, Listener, Manager, State, async_runtime::Mutex};
+use tauri_plugin_store::StoreExt;
 
 pub mod app_op_helpers;
 pub mod app_ops;
@@ -58,6 +59,7 @@ use crate::{
 #[tauri::command]
 async fn login(
     window: tauri::Window,
+    app: tauri::AppHandle,
     sideloader_state: State<'_, SideloaderMutex>,
     email: String,
     password: String,
@@ -130,12 +132,30 @@ async fn login(
             })
         });
 
+    let extensions_callback: ExtensionsBehaviorCallbackBox = Box::new(move |_| {
+        let app_clone = app.clone();
+        Box::pin(async move {
+            let store = app_clone.store("preferences.json")?;
+            match store.get("extensionBehavior") {
+                Some(serde_json::Value::String(s)) => match s.as_str() {
+                    "reuse_main" => Ok(ExtensionsBehavior::ReuseMain),
+                    "register_all" => Ok(ExtensionsBehavior::RegisterAll),
+                    _ => Err(report!(
+                        "Invalid string for extensionBehavior in preferences.json"
+                    )),
+                },
+                Some(_) => Err(report!(
+                    "Invalid value for extensionBehavior in preferences.json"
+                )),
+                None => Ok(ExtensionsBehavior::ReuseMain),
+            }
+        })
+    });
+
     let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
         .machine_name("iloader".into())
         // TODO: Prompt
-        .extensions_behavior(ExtensionsBehaviorSelection::Fixed(
-            ExtensionsBehavior::ReuseMain,
-        ))
+        .extensions_behavior(ExtensionsBehaviorSelection::Prompt(extensions_callback))
         .max_certs_behavior(MaxCertsBehavior::Prompt(max_certs_callback))
         .build();
 

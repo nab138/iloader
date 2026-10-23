@@ -2864,6 +2864,7 @@ dependencies = [
  "rootcause",
  "serde",
  "serde-wasm-bindgen",
+ "serde_json",
  "tokio",
  "tokio-util",
  "tracing",

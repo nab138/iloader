@@ -35,6 +35,7 @@ serde = { workspace = true, features = ["derive"] }
 zip = { workspace = true, features = ["deflate"] }
 urlencoding = "2.1.3"
 tokio-util.workspace = true
+serde_json = "1.0.154"
 
 [dependencies.web-sys]
 version = "0.3"

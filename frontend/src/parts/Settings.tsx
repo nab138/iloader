@@ -44,12 +44,13 @@ import {
 // ];
 // new windows servers
 let anisetteServers = [
-  ["mac-ani.jkcoxson.com", "Jkcoxson (Mac)"],
-  ["new.ani.sidestore.io", "SideStore (Mac, .io)"],
+  ["mac-ani.jkcoxson.com", "Jkcoxson"],
+  ["ani.iloader.app", "iloader"],
+  ["new.ani.sidestore.io", "SideStore (.io)"],
   ["ani3.stikstore.app", "StikStore (Mac)"],
   // works ~50% of the time, and doesn't work with SMS 2FA
-  ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
-  ["ani2.stikstore.app", "StikStore (Windows)"],
+  // ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
+  // ["ani2.stikstore.app", "StikStore (Windows)"],
 ];
 
 export type ExtensionsBehavior = "register_all" | "reuse_main";

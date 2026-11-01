@@ -123,7 +123,7 @@ where
             .sign_app(
                 path,
                 Some(team.clone()),
-                false,
+                true,
                 Some(async |progress| {
                     let _ = op.progress("sign", 0.2 + (progress * 0.8));
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen
@@ -167,7 +167,7 @@ where
             .sign_app(
                 path,
                 Some(team.clone()),
-                false,
+                true,
                 Some(async |progress| {
                     let _ = op.progress("sign", 0.2 + (progress as f32 * 0.8));
                     // without this, the browser will just hang until signing is done, this lets progress updates be seen

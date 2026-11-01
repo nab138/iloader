@@ -5,7 +5,7 @@
     "": {
       "name": "iloader-next",
       "devDependencies": {
-        "concurrently": "^9.2.1",
+        "concurrently": "^9.2.5",
         "nodemon": "^3.1.14",
       },
     },

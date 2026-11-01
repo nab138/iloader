@@ -2824,7 +2824,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-core"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "chrono",
  "idevice",
@@ -2848,7 +2848,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-wasm"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
@@ -3003,9 +3003,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "0.5.0"
+version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "649ccce64715f7b8f1e9eb330defc48d06d5d35eb8d13d17783533b02c67ba32"
+checksum = "7cab6348bffd8f32c9358b80c8723bc1da45ad97b0c1f30a1533ade22d4d9496"
 dependencies = [
  "aes 0.9.3",
  "aes-gcm 0.11.1",

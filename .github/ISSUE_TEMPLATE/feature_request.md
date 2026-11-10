@@ -1,6 +1,9 @@
 ---
 name: Feature request
-description: Suggest an idea for this project. This is NOT for support!
+about: Suggest an idea for this project. This is NOT for support!
+title: ''
+labels: ''
+assignees: ''
 
 ---
 

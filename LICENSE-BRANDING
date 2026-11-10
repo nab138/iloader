@@ -1,0 +1,63 @@
+# iloader - Branding and Attribution Notice
+
+Copyright (C) 2026 nab138
+
+The source code of iloader is licensed under the GNU Affero General Public
+License (see LICENSE). Nothing in this notice restricts your rights to the
+source code under AGPL.
+
+The following materials are NOT covered by the AGPL and are subject to the
+separate terms below. All rights in them are reserved by the author except
+as granted here:
+
+- iloader's own logos, icons, graphical branding, and promotional assets,
+  wherever they appear in the repository, the app, or the iloader website.
+- The name "iloader" and any associated wordmarks or trademarks.
+
+## Permitted use
+
+You may use the iloader branding in forks, derivative works, documentation,
+tutorials, examples, and educational materials, provided that you:
+
+1. **State that there is no official endorsement.** Include a clear, visible
+   statement that your work is not officially endorsed or sponsored by the
+   original author. Place it in each of the following that applies: your
+   README or repository front page, the app's  About screen or equivalent, 
+   and any download, release, or store page.
+2. **Link to the official website.** Include a clear link to
+   <https://iloader.app> wherever the branding is used.
+3. **Do not imply officialness.** Do not claim your work is the official
+   release, and do not use the branding in any way that suggests endorsement.
+
+Referring to iloader by name in order to describe it, such as "works with 
+iloader", is always allowed, provided you do not imply endorsement.
+
+## Commercial use
+
+You may not use the iloader branding in connection with any of the following:
+
+- Selling or charging for the app or any fork or derivative of it, or for
+  access to downloading, installing, updating, or using it.
+- Gating features, updates, or support behind payments or donations, or using
+  paywalls, ads, "donate to unlock" prompts, or similar.
+- Including donation links, sponsorship prompts, ads, or affiliate links in or
+  alongside a fork or derivative. This covers the app, website, release
+  page, and repository.
+
+**Exception for documentation and commentary.** Documentation, tutorials,
+videos, articles, and similar educational or commentary content about iloader
+may carry ordinary monetization (such as a donate button, ads, or sponsorship),
+provided that the app itself is not sold or gated and the branding is not used
+to imply endorsement.
+
+If you want to do any of the above with a fork or derivative, you must first
+remove all iloader branding, or obtain the author's written permission.
+Removing branding means replacing the name, logos, wordmarks, in-app text, and
+(where practical) package or bundle identifiers, and not using any
+confusingly similar variants.
+
+This notice applies to all forks, modifications, and derivative
+  works of both the iloader app and the iloader website.
+
+Anything above can be waived only by written permission from the author. 
+Contact: [email or issue tracker link].

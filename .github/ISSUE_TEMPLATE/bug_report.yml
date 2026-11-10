@@ -29,8 +29,6 @@ body:
     options:
       - label: I followed ALL suggestions given by iloader
         required: true
-- type: markdown
-  attributes:
 - type: checkboxes
   id: computerceritifcation
   attributes:

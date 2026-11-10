@@ -29,6 +29,34 @@ body:
     options:
       - label: I followed ALL suggestions given by iloader
         required: true
+- type: markdown
+  attributes:
+    value: "## Desktop Information"
+- type: input
+  id: os
+  attributes:
+    label: Computer OS
+    description: What operating system is the computer you're running iloader on using and what version is it? (Windows 11, Ubuntu, Android, etc)
+    placeholder: Windows 11
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: iloader version
+    description: What version of iloader are you experiencing this problem with?
+    placeholder: v2.0.0
+  validations:
+    required: true
+- type: dropdown
+  id: package
+  attributes:
+    label: Where are you using iloader?
+    options:
+      - Web
+      - Desktop
+  validations:
+    required: true
 - type: checkboxes
   id: computerceritifcation
   attributes:

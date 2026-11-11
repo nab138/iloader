@@ -24,7 +24,7 @@ use isideload::{
 use keyring::Entry;
 use rootcause::prelude::*;
 use serde_json::Value;
-use tauri::{Emitter, Listener, Manager, State, async_runtime::Mutex};
+use tauri::{AppHandle, Emitter, Listener, Manager, State, async_runtime::Mutex};
 use tauri_plugin_store::StoreExt;
 
 pub mod app_op_helpers;
@@ -68,10 +68,24 @@ async fn login(
     app: tauri::AppHandle,
     sideloader_state: State<'_, SideloaderMutex>,
     email: String,
-    password: String,
+    password: Option<String>,
     anisette_server: String,
     store_credentials: bool,
 ) -> Result<(), AppError> {
+    let password = match password {
+        Some(p) => p,
+        None => {
+            let pass_entry = Entry::new("iloader", &email).map_err(|e| {
+                AppError::KeyringWithMessage(
+                    "Failed to create keyring entry for credentials".to_string(),
+                    e.to_string(),
+                )
+            })?;
+            pass_entry.get_password().map_err(|e| {
+                AppError::KeyringWithMessage("Failed to get credentials".to_string(), e.to_string())
+            })?
+        }
+    };
     let tfa_closure = {
         async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
             let window = window.clone();
@@ -204,6 +218,31 @@ async fn login(
 }
 
 #[tauri::command]
+fn delete_account(handle: AppHandle, email: String) -> Result<(), AppError> {
+    let store = handle
+        .store("data.json")
+        .map_err(|e| AppError::Misc(format!("Failed to get store: {:?}", e)))?;
+    let mut existing_ids = store
+        .get("ids")
+        .unwrap_or_else(|| Value::Array(vec![]))
+        .as_array()
+        .cloned()
+        .unwrap_or_else(std::vec::Vec::new);
+    existing_ids.retain(|v| v.as_str().is_none_or(|s| s != email));
+    store.set("ids", Value::Array(existing_ids));
+    let pass_entry = Entry::new("iloader", &email).map_err(|e| {
+        AppError::KeyringWithMessage(
+            "Failed to create keyring entry for credentials".into(),
+            e.to_string(),
+        )
+    })?;
+    pass_entry.delete_credential().map_err(|e| {
+        AppError::KeyringWithMessage("Failed to delete credentials".into(), e.to_string())
+    })?;
+    Ok(())
+}
+
+#[tauri::command]
 async fn logged_in_as(
     sideloader_state: State<'_, SideloaderMutex>,
 ) -> Result<Option<Account>, AppError> {
@@ -318,6 +357,7 @@ pub fn run() {
             list_wireless_devices,
             reconnect_wireless_device,
             install_altstore_operation,
+            delete_account,
             reset_wireless_pairing,
         ])
         .run(tauri::generate_context!())

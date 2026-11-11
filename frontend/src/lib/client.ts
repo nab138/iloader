@@ -51,7 +51,7 @@ export interface iloaderAPI {
   selectDevice(deviceInfo: DeviceInfo): Promise<void>;
   login(
     email: string,
-    password: string,
+    password: string | null,
     anisette_server: string,
     store_credentials: boolean,
     get2FA: (
@@ -85,6 +85,7 @@ export interface iloaderAPI {
   listWirelessDevices(): Promise<DeviceInfo[]>;
   reconnectWirelessDevice(device: DeviceInfo): Promise<DeviceInfo>;
   resetWirelessPairing(): Promise<void>;
+  deleteAccount(email: string): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

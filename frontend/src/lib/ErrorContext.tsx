@@ -142,18 +142,18 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
             )}
             {/* this measure element is here to keep the dialog wide enough to display the full more details section so it doesn't akwardly expand when opened*/}
             {error && simpleError && !moreDetailsOpen && (
-              <pre className="bg-black overflow-x-auto w-full rounded-sm border border-border select-text max-h-0 p-2 m-0 invisible overflow-hidden leading-[0]">
+              <pre className="bg-black overflow-x-auto w-full rounded-sm border border-border select-text max-h-0 px-2 py-0 m-0 invisible overflow-hidden leading-[0]">
                 {error.message.replace(/^\n+/, "")}
               </pre>
             )}
             {error && (moreDetailsOpen || !simpleError) && (
               <pre
-                className={`bg-black p-2 overflow-x-auto w-full rounded-sm border border-border select-text`}
+                className={`bg-black p-2 overflow-x-auto w-full rounded-sm border border-border select-text mb-2`}
               >
                 {error.message.replace(/^\n+/, "")}
               </pre>
             )}
-            <div className="mt-2 mb-2">
+            <div className="mb-2">
               {suggestions.length > 0 && (
                 <>
                   <h3 className="text-base font-bold">
@@ -209,10 +209,7 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
               <Button
                 variant={"outline"}
                 onClick={() => {
-                  showSupportDialog(
-                    msg ?? t("error.unknown"),
-                    error ?? { type: "misc", message: "" },
-                  );
+                  showSupportDialog(error ?? { type: "misc", message: "" });
                 }}
               >
                 {t("next.error.get_support")}

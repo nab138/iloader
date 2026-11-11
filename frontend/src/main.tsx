@@ -20,9 +20,9 @@ createRoot(document.getElementById("root")!).render(
       <PlatformProvider>
         <StoreProvider>
           <LogProvider>
-            <OperationProvider>
-              <SideloaderProvider>
-                <SupportProvider>
+            <SupportProvider>
+              <OperationProvider>
+                <SideloaderProvider>
                   <ErrorProvider>
                     <MaxCertsProvider>
                       <TooltipProvider>
@@ -31,9 +31,9 @@ createRoot(document.getElementById("root")!).render(
                       </TooltipProvider>
                     </MaxCertsProvider>
                   </ErrorProvider>
-                </SupportProvider>
-              </SideloaderProvider>
-            </OperationProvider>
+                </SideloaderProvider>
+              </OperationProvider>
+            </SupportProvider>
           </LogProvider>
         </StoreProvider>
       </PlatformProvider>

@@ -201,4 +201,7 @@ export const wasmClient: iloaderAPI = {
   exportAltStoreOperation: function (): Promise<void> {
     throw new Error("Function not implemented.");
   },
+  deleteAccount: function (_: string): Promise<void> {
+    throw new Error("Saving credentials is not supported on web");
+  },
 };

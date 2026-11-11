@@ -168,4 +168,7 @@ export const tauriClient: iloaderAPI = {
   resetWirelessPairing: function (): Promise<void> {
     return invoke("reset_wireless_pairing");
   },
+  deleteAccount: function (email: string): Promise<void> {
+    return invoke("delete_account", { email });
+  },
 };

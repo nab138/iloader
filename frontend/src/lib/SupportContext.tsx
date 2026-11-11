@@ -15,14 +15,13 @@ import { Button } from "@/components/ui/button";
 import { client } from "@/App";
 
 export const SupportContext = createContext<{
-  showSupportDialog: (msg: string, err: AppError) => void;
+  showSupportDialog: (err: AppError) => void;
 }>({ showSupportDialog: () => {} });
 
 export const SupportProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { t } = useTranslation();
-  const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [anisetteServer] = useStore<string>(
     "newAnisetteServer",
@@ -33,22 +32,19 @@ export const SupportProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <SupportContext.Provider
       value={{
-        showSupportDialog: (msg: string, err: AppError) => {
+        showSupportDialog: (err: AppError) => {
           if (typeof err === "string") {
             err = { type: "misc", message: err };
           }
-          setMsg(msg);
           setError(err);
-          return msg;
         },
       }}
     >
       <Dialog
-        open={error !== null || msg !== null}
+        open={error !== null}
         onOpenChange={(open) => {
           if (!open) {
             setError(null);
-            setMsg(null);
           }
         }}
       >
@@ -96,7 +92,6 @@ export const SupportProvider: React.FC<{ children: React.ReactNode }> = ({
             <Button
               onClick={() => {
                 setError(null);
-                setMsg(null);
               }}
             >
               {t("common.dismiss")}

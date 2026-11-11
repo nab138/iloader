@@ -57,7 +57,7 @@
     "deleting": "Deleting...",
     "deletion_failed": "Deletion failed",
     "deleted_success": "Deleted successfully!",
-    "add_account": "Add Account +",
+    "add_account": "+ Add Account",
     "new_login": "New Login",
     "save_credentials": "Save Credentials",
     "enter_email_password": "Please enter both email and password.",
@@ -262,6 +262,11 @@
         "Ensure your device and computer are on the same Wi-Fi network.",
         "Ensure your device is running iOS 27 or later.",
         "Reset your stored wireless pairing (Wirelessly pair > Connect paired device > Reset wireless pairing data) and re-pair"
+      ],
+      "max_apps": [
+        "You can only have 3 sideloaded apps installed at a time with a free Apple ID.",
+        "Delete other sideloaded apps to free up space for this one.",
+        "Expired apps still count towards the 3 app limit."
       ]
     }
   },
@@ -420,12 +425,11 @@
       "get_support": "Get Support",
       "get_support_description": "Still having issues? We'll try our best to help, but please be respectful by following these guidelines:",
       "guidelines": [
-        "Check #common-issues on Discord and/or check existing GitHub issues with the same problem first",
-        "Try all the suggestions iloader offers before asking for help",
-        "Provide as much context as possible, not just an error message",
-        "Don't spam, be polite, and be patient"
+        "Try all the suggestions iloader offered before asking for help (press dismiss to see again)",
+        "Check #common-issues on Discord and/or see if there is an existing GitHub issue for the same problem",
+        "Provide as much context as possible, not just an error message"
       ],
-      "final_get_support": "Click the buttons below to  join the Discord or open a GitHub issue. The error will be copied to your clipboard automatically.",
+      "final_get_support": "You can join the Discord or open a GitHub issue for help. The error will be copied to your clipboard automatically.",
       "discord": "Join the Discord"
     }
   }

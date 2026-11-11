@@ -57,7 +57,9 @@ function Account({
   >(null);
   const { loggedInAs, setLoggedInAs } = useSideloader();
   const [storedIds, setStoredIds] = useState<string[]>([]);
+  const [addAccountOpen, setAddAccountOpen] = useState<boolean>(false);
   const [storeCredentials, setStoreCredentials] = useState<boolean>(false);
+  const [forceUpdateIds, setForceUpdateIds] = useState<number>(0);
   const { trigger } = useMaxCerts();
 
   const [anisetteServer] = useStore<string>(
@@ -73,10 +75,6 @@ function Account({
       toast.error("Failed to check login status: " + e);
     }
   };
-
-  useEffect(() => {
-    checkLoggedInStatus();
-  }, []);
 
   const { t } = useTranslation();
   const { platform } = usePlatform();
@@ -111,7 +109,8 @@ function Account({
       setStoredIds(ids);
     };
     getStoredIds();
-  }, []);
+    checkLoggedInStatus();
+  }, [forceUpdateIds]);
 
   const dialogs = (
     <>
@@ -356,7 +355,7 @@ function Account({
           success: t("apple_id.signed_out_success"),
           error: (e) => err(t("apple_id.sign_out_failed"), e),
         });
-        checkLoggedInStatus();
+        setForceUpdateIds((i) => i + 1);
       }}
     >
       <LogOut />
@@ -364,65 +363,113 @@ function Account({
     </Button>
   );
 
+  const savedAccounts = (
+    <>
+      {storedIds.length !== 0 && "__TAURI_INTERNALS__" in window && (
+        <div className="mb-2">
+          <h3 className="text-base mb-2 mt-0 pt-0">
+            {t("apple_id.saved_logins")}
+          </h3>
+          <div className="flex gap-3 flex-wrap">
+            {storedIds.map((id) => (
+              <div
+                key={id}
+                className="flex border rounded-md bg-secondary p-3 gap-2 flex-col items-center"
+              >
+                <div className="font-bold">{id}</div>
+                <div className="flex flex-wrap w-full justify-center gap-2">
+                  <Button type="button" onClick={() => doLogin(id, null)}>
+                    {t("apple_id.login")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => {
+                      let promise = async () => {
+                        await client.deleteAccount(id);
+                        setForceUpdateIds((v) => v + 1);
+                      };
+                      toast.promise(promise, {
+                        loading: t("apple_id.deleting"),
+                        error: (e) => err(t("apple_id.deletion_failed"), e),
+                        success: t("apple_id.deleted_success"),
+                      });
+                    }}
+                  >
+                    {t("common.delete")}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
   const logInForm = (
-    <FieldSet>
-      <FieldGroup className="gap-4">
-        <Field>
-          <FieldLabel htmlFor="account-email">
-            {t("next.apple_id.email_label")}
-          </FieldLabel>
-          <Input
-            id="account-email"
-            placeholder="example@icloud.com"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => {
-              if (!warningAcknowledged && platform === "web")
-                setWarningOpen(true);
-              setEmail(e.target.value);
-            }}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="account-password">
-            {t("next.apple_id.password_label")}
-          </FieldLabel>
-          <Input
-            id="account-password"
-            placeholder="••••••••"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => {
-              if (!warningAcknowledged && platform === "web")
-                setWarningOpen(true);
-              setPassword(e.target.value);
-            }}
-          />
-        </Field>
-        {"__TAURI_INTERNALS__" in window && (
-          <Field orientation="horizontal" data-disabled>
-            <Checkbox
-              id="store-crednetials"
-              name="store-credentials"
-              checked={storeCredentials}
-              onCheckedChange={(e) => {
-                setStoreCredentials(e as boolean);
-              }}
-            />
-            <FieldLabel htmlFor="toggle-checkbox">
-              {t("apple_id.save_credentials")}
-            </FieldLabel>
-          </Field>
-        )}
-      </FieldGroup>
-    </FieldSet>
+    <>
+      {(storedIds.length === 0 ||
+        addAccountOpen ||
+        !("__TAURI_INTERNALS__" in window)) && (
+        <FieldSet>
+          <FieldGroup className="gap-4">
+            <Field>
+              <FieldLabel htmlFor="account-email">
+                {t("next.apple_id.email_label")}
+              </FieldLabel>
+              <Input
+                id="account-email"
+                placeholder="example@icloud.com"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  if (!warningAcknowledged && platform === "web")
+                    setWarningOpen(true);
+                  setEmail(e.target.value);
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="account-password">
+                {t("next.apple_id.password_label")}
+              </FieldLabel>
+              <Input
+                id="account-password"
+                placeholder="••••••••"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => {
+                  if (!warningAcknowledged && platform === "web")
+                    setWarningOpen(true);
+                  setPassword(e.target.value);
+                }}
+              />
+            </Field>
+            {"__TAURI_INTERNALS__" in window && (
+              <Field orientation="horizontal" data-disabled>
+                <Checkbox
+                  id="store-crednetials"
+                  name="store-credentials"
+                  checked={storeCredentials}
+                  onCheckedChange={(e) => {
+                    setStoreCredentials(e as boolean);
+                  }}
+                />
+                <FieldLabel htmlFor="toggle-checkbox">
+                  {t("apple_id.save_credentials")}
+                </FieldLabel>
+              </Field>
+            )}
+          </FieldGroup>
+        </FieldSet>
+      )}
+    </>
   );
 
-  const formSubmit = useCallback(
-    (e: React.SubmitEvent<HTMLFormElement>) => {
-      e.preventDefault();
+  const doLogin = useCallback(
+    (email: string, password: string | null) => {
       let promise = client.login(
         email,
         password,
@@ -447,14 +494,22 @@ function Account({
         error: (e) => err(t("apple_id.login_failed"), e),
       });
       promise.then(() => {
-        checkLoggedInStatus();
+        setForceUpdateIds((i) => i + 1);
         if (progressWizardCallback) {
           progressWizardCallback();
         }
       });
     },
+    [twoFactorCode, t, progressWizardCallback, storeCredentials],
+  );
 
-    [email, password, twoFactorCode, t, progressWizardCallback],
+  const formSubmit = useCallback(
+    (e: React.SubmitEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      doLogin(email, password);
+    },
+
+    [email, password, doLogin],
   );
   if (wizardMode) {
     return (
@@ -471,14 +526,33 @@ function Account({
           <form className="contents" onSubmit={formSubmit}>
             <div className="flex flex-col gap-2">
               <div className="flex flex-col gap-2 flex-1 justify-center items-center ">
-                <div className="min-w-[min(100%,max(400px,35%))]">
+                <div className="min-w-[min(100%,max(400px,35%))] ">
+                  <div className="flex items-center justify-center text-center">
+                    {savedAccounts}
+                  </div>
                   {logInForm}
                 </div>
-                <div className="flex justify-center">
-                  <Button type="submit" className="w-fit">
-                    <LogIn />
-                    {t("apple_id.login")}
-                  </Button>
+                <div className="flex justify-center gap-2">
+                  {(storedIds.length === 0 ||
+                    addAccountOpen ||
+                    !("__TAURI_INTERNALS__" in window)) && (
+                    <Button type="submit" className="w-fit">
+                      <LogIn />
+                      {t("apple_id.login")}
+                    </Button>
+                  )}{" "}
+                  {storedIds.length !== 0 &&
+                    "__TAURI_INTERNALS__" in window && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setAddAccountOpen((old) => !old)}
+                      >
+                        {addAccountOpen
+                          ? t("common.cancel")
+                          : t("apple_id.add_account")}
+                      </Button>
+                    )}
                 </div>
               </div>
             </div>
@@ -504,12 +578,31 @@ function Account({
           </>
         ) : (
           <form className="contents" onSubmit={formSubmit}>
-            <CardContent className="h-full">{logInForm}</CardContent>
-            <CardFooter>
-              <Button type="submit" className="w-fit">
-                <LogIn />
-                {t("apple_id.login")}
-              </Button>
+            <CardContent className="h-full">
+              {savedAccounts}
+              {logInForm}
+            </CardContent>
+
+            <CardFooter className="flex gap-2 flex-wrap">
+              {(storedIds.length === 0 ||
+                addAccountOpen ||
+                !("__TAURI_INTERNALS__" in window)) && (
+                <Button type="submit" className="w-fit">
+                  <LogIn />
+                  {t("apple_id.login")}
+                </Button>
+              )}{" "}
+              {storedIds.length !== 0 && "__TAURI_INTERNALS__" in window && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setAddAccountOpen((old) => !old)}
+                >
+                  {addAccountOpen
+                    ? t("common.cancel")
+                    : t("apple_id.add_account")}
+                </Button>
+              )}
             </CardFooter>
           </form>
         )}

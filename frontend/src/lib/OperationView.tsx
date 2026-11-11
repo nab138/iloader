@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +27,7 @@ import { usePlatform } from "./PlatformContext";
 import { useStore } from "./StoreContext";
 import { client } from "../App";
 import { Progress } from "@/components/ui/progress";
+import { useSupport } from "./SupportContext";
 
 function OperationView() {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ function OperationView() {
     },
     [anisetteServer, t, platform],
   );
+  const { showSupportDialog } = useSupport();
 
   useEffect(() => {
     if (!state) return;
@@ -187,9 +189,16 @@ function OperationView() {
               <div>
                 {specialErrorType !== "max_app_ids" &&
                   suggestions.length > 0 && (
-                    <h3 className="text-lg font-semibold mb-2">
-                      {t("error.suggestions_heading")}
-                    </h3>
+                    <>
+                      <h3 className="text-base font-bold">
+                        {t("next.error.suggestions_heading")}
+                      </h3>
+                      {state.failed[0]?.extra_details?.type != "misc" && (
+                        <h4 className="text-sm text-muted-foreground mb-1">
+                          {t("next.error.suggestions_subheading")}
+                        </h4>
+                      )}
+                    </>
                   )}
                 {suggestions.length > 0 && (
                   <ul>
@@ -219,32 +228,8 @@ function OperationView() {
                   </ul>
                 )}
                 {specialErrorType === null && (
-                  <p className="mt-4 text-base text-muted-foreground">
-                    <Trans
-                      i18nKey="error.support_message"
-                      components={{
-                        discord: (
-                          <span
-                            onClick={() =>
-                              client.openUrl("https://discord.gg/EA6yVgydBz")
-                            }
-                            role="link"
-                            className="text-primary underline cursor-pointer"
-                          />
-                        ),
-                        github: (
-                          <span
-                            onClick={() =>
-                              client.openUrl(
-                                "https://github.com/nab138/iloader-next/issues",
-                              )
-                            }
-                            role="link"
-                            className="text-primary underline cursor-pointer"
-                          />
-                        ),
-                      }}
-                    />
+                  <p className="text-sm text-muted-foreground mt-2">
+                    {t("next.error.support_message")}
                   </p>
                 )}
               </div>
@@ -253,18 +238,36 @@ function OperationView() {
         )}
         {done && (
           <DialogFooter>
-            {opFailed && specialErrorType !== "max_app_ids" && (
+            <Button
+              variant={"outline"}
+              className="w-fit"
+              onClick={() =>
+                copyError(
+                  state.failed[0]?.extra_details,
+                  platform,
+                  anisetteServer,
+                  t,
+                )
+              }
+            >
+              {t("common.copy_to_clipboard")}
+            </Button>
+            {specialErrorType === null && (
               <Button
-                variant="outline"
-                onClick={() =>
-                  copyError(state.failed[0]?.extra_details, platform, t)
-                }
+                variant={"outline"}
+                onClick={() => {
+                  showSupportDialog(
+                    state.failed[0]?.extra_details ?? {
+                      type: "misc",
+                      message: "",
+                    },
+                  );
+                }}
               >
-                {t("common.copy_to_clipboard")}
+                {t("next.error.get_support")}
               </Button>
             )}
-
-            <Button onClick={clearOperation}>Dismiss</Button>
+            <Button onClick={clearOperation}>{t("common.dismiss")}</Button>
           </DialogFooter>
         )}
       </DialogContent>

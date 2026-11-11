@@ -28,7 +28,8 @@ import { client } from "@/App";
 
 export const ErrorContext = createContext<{
   err: (msg: string, err: AppError) => string;
-}>({ err: () => "" });
+  getErrCallback: (msg: string, err: AppError) => [string, () => void];
+}>({ err: () => "", getErrCallback: () => ["", () => {}] });
 
 export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -81,6 +82,26 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
           setError(err);
           setMoreDetailsOpen(false);
           return msg;
+        },
+        getErrCallback: (msg: string, err: AppError) => {
+          if (typeof err === "string") {
+            err = { type: "misc", message: err };
+          }
+          let simpleError = err.message;
+          let lines =
+            error?.message.split("\n").filter((line) => line.includes("●")) ??
+            [];
+          if (lines.length > 0) {
+            simpleError = lines[lines.length - 1].replace(/●\s*/, "").trim();
+          }
+          return [
+            `${msg}: ${simpleError}`,
+            () => {
+              setMsg(msg);
+              setError(err);
+              setMoreDetailsOpen(false);
+            },
+          ];
         },
       }}
     >

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { client } from "@/App";
 import { CheckIcon, RefreshCw, TabletSmartphone } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useSideloader } from "@/lib/SideloaderContext";
@@ -40,7 +40,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     setWirelesslyPairedDevices,
   } = useSideloader();
   const { t } = useTranslation();
-  const { err } = useError();
+  const { err, getErrCallback } = useError();
 
   const checkDevice = useCallback(async () => {
     try {
@@ -52,41 +52,56 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     }
   }, []);
 
-  const refreshDevices = useCallback(async (silent?: boolean) => {
-    if (silent) {
-      client
-        .getDevices()
-        .then((response) => {
-          setDevices(response);
+  const refreshDevices = useCallback(
+    async (silent?: boolean, minimizedErrors?: boolean) => {
+      if (silent) {
+        client
+          .getDevices()
+          .then((response) => {
+            setDevices(response);
+          })
+          .catch((e) => {
+            toast.error(err(t("device.unable_load_devices_prefix"), e));
+          });
+        return;
+      }
+      toast
+        .promise(client.getDevices(), {
+          loading: "Getting devices...",
+          success: (response) => {
+            setDevices(response);
+            const len = response.length;
+            if (len === 0) {
+              return "No devices found";
+            } else {
+              return "Found " + len + " device" + (len > 1 ? "s" : "");
+            }
+          },
+          error: (e) => {
+            let localizedStr = t("device.unable_load_devices_prefix");
+            if (!minimizedErrors) return { message: err(localizedStr, e) };
+            let [msg, showError] = getErrCallback(localizedStr, e);
+            return {
+              message: msg,
+              action: (
+                <Button variant={"outline"} onClick={showError}>
+                  {t("common.more_details")}
+                </Button>
+              ),
+            };
+          },
         })
-        .catch((e) => {
-          toast.error(err(t("device.unable_load_devices_prefix"), e));
-        });
-      return;
-    }
-    toast
-      .promise(client.getDevices(), {
-        loading: "Getting devices...",
-        success: (response) => {
-          setDevices(response);
-          const len = response.length;
-          if (len === 0) {
-            return "No devices found";
-          } else {
-            return "Found " + len + " device" + (len > 1 ? "s" : "");
+        .unwrap()
+        .then(() => {
+          if (!("__TAURI_INTERNALS__" in window)) {
+            checkDevice();
+            setIsPairing(false);
+            setWaitingToPair(null);
           }
-        },
-        error: (e) => err(t("device.unable_load_devices_prefix"), e),
-      })
-      .unwrap()
-      .then(() => {
-        if (!("__TAURI_INTERNALS__" in window)) {
-          checkDevice();
-          setIsPairing(false);
-          setWaitingToPair(null);
-        }
-      });
-  }, []);
+        });
+    },
+    [],
+  );
 
   const selectDevice = useCallback(
     async (device: DeviceInfo) => {
@@ -153,9 +168,11 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
     checkDevice();
   }, [checkDevice]);
 
+  const didRefreshDevices = useRef<boolean>(false);
   useEffect(() => {
-    if ("__TAURI_INTERNALS__" in window) {
-      refreshDevices();
+    if (!didRefreshDevices.current && "__TAURI_INTERNALS__" in window) {
+      didRefreshDevices.current = true;
+      refreshDevices(false, true);
     }
   }, [refreshDevices]);
 

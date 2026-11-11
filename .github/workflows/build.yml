@@ -77,7 +77,7 @@ jobs:
           bun-version: latest
 
       - name: Install frontend dependencies
-        run: bun i --frozen-lockfile
+        run: cd frontend && bun i --frozen-lockfile
 
       - name: Clean old bundles
         if: matrix.platform != 'macos-latest'
@@ -89,9 +89,6 @@ jobs:
           bunx rimraf target/aarch64-apple-darwin/release/bundle
           bunx rimraf target/x86_64-apple-darwin/release/bundle
           bunx rimraf target/universal-apple-darwin/release/bundle
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli
 
       - name: Build
         run: cd frontend && bun run build && bun run tauri:build -- ${{ matrix.args }}

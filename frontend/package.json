@@ -9,8 +9,8 @@
     "build_prod": "bun run wasm:build_prod && tsc && vite build",
     "wasm:build": "wasm-pack build --dev ../rust/wasm --out-dir ../../frontend/wasm --target web --out-name iloader",
     "wasm:build_prod": "wasm-pack build --release ../rust/wasm --out-dir ../../frontend/wasm --target web --out-name iloader",
-    "tauri:dev": "cargo tauri dev --additional-watch-folders ../rust/iloader-core/src",
-    "tauri:build": "cargo tauri build"
+    "tauri:dev": "tauri dev --additional-watch-folders ../rust/iloader-core/src",
+    "tauri:build": "tauri build"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

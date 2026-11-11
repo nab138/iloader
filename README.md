@@ -12,7 +12,7 @@ Layout:
 - frontend
   - src # React frontend code, shared between both apps
     - lib/client.ts # Definitions for what an iloader backend needs to be able to do
-    - lib/tauriClient.ts, lib/wasmClient.ts # Bridge from web frontend to the respective apps' backends. 
+    - lib/tauriClient.ts, lib/wasmClient.ts # Bridge from web frontend to the respective apps' backends.
   - src-tauri # Tauri desktop app code, exposes tauri commands for iloader-core
 - rust
   - iloader-core # Core rust code powering both apps
@@ -34,10 +34,10 @@ Install dependencies:
 bun i && cd frontend && bun i && cd ..
 ```
 
-Install wasm-pack and Tauri CLI:
+Install wasm-pack:
 
 ```
-cargo install wasm-pack && cargo install tauri-cli
+cargo install wasm-pack
 ```
 
 Start dev server:

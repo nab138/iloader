@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   type AppError,
   copyError,
@@ -20,11 +20,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { client } from "@/App";
+import { useSupport } from "./SupportContext";
 
 export const ErrorContext = createContext<{
   err: (msg: string, err: AppError) => string;
@@ -45,6 +47,7 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
     "mac-ani.jkcoxson.com",
   );
   const { platform } = usePlatform();
+  const { showSupportDialog } = useSupport();
 
   const getSuggestions = useCallback(
     (type: ErrorVariant): string[] => {
@@ -121,13 +124,6 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
               {t("error.title", { msg: msg ?? t("error.unknown") })}
             </DialogTitle>
             <DialogDescription>{t("next.error_description")}</DialogDescription>
-            <Button
-              variant={"secondary"}
-              className="w-fit"
-              onClick={() => copyError(error, platform, t)}
-            >
-              {t("common.copy_to_clipboard")}
-            </Button>
           </DialogHeader>
           <div className="flex w-max max-w-full flex-col">
             {simpleError && (
@@ -159,9 +155,16 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
             )}
             <div className="mt-2 mb-2">
               {suggestions.length > 0 && (
-                <h3 className="text-base font-bold mb-1">
-                  {t("error.suggestions_heading")}
-                </h3>
+                <>
+                  <h3 className="text-base font-bold">
+                    {t("next.error.suggestions_heading")}
+                  </h3>
+                  {error?.type != "misc" && (
+                    <h4 className="text-sm text-muted-foreground mb-1">
+                      {t("next.error.suggestions_subheading")}
+                    </h4>
+                  )}
+                </>
               )}
               {suggestions.length > 0 && (
                 <ul className="list-disc pl-5 space-y-1">
@@ -190,45 +193,39 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
                   ))}
                 </ul>
               )}
-              {error?.type !== "underage" && (
-                <p className="mt-2">
-                  <Trans
-                    i18nKey="error.support_message"
-                    components={{
-                      discord: (
-                        <span
-                          onClick={() =>
-                            client.openUrl("https://discord.gg/EA6yVgydBz")
-                          }
-                          role="link"
-                          className="underline cursor-pointer"
-                        />
-                      ),
-                      github: (
-                        <span
-                          onClick={() =>
-                            client.openUrl(
-                              "https://github.com/nab138/iloader/issues",
-                            )
-                          }
-                          role="link"
-                          className="underline cursor-pointer"
-                        />
-                      ),
-                    }}
-                  />
-                </p>
-              )}
             </div>
+            <p className="text-sm text-muted-foreground mb-3">
+              {t("next.error.support_message")}
+            </p>
 
-            <Button
-              onClick={() => {
-                setError(null);
-                setMsg(null);
-              }}
-            >
-              {t("common.dismiss")}
-            </Button>
+            <DialogFooter>
+              <Button
+                variant={"outline"}
+                className="w-fit"
+                onClick={() => copyError(error, platform, anisetteServer, t)}
+              >
+                {t("common.copy_to_clipboard")}
+              </Button>
+              <Button
+                variant={"outline"}
+                onClick={() => {
+                  showSupportDialog(
+                    msg ?? t("error.unknown"),
+                    error ?? { type: "misc", message: "" },
+                  );
+                }}
+              >
+                {t("next.error.get_support")}
+              </Button>
+              <Button
+                onClick={() => {
+                  setError(null);
+                  setMsg(null);
+                }}
+              >
+                {t("common.dismiss")}
+              </Button>
+            </DialogFooter>
           </div>
         </DialogContent>
       </Dialog>

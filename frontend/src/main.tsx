@@ -12,6 +12,7 @@ import { SideloaderProvider } from "./lib/SideloaderContext.tsx";
 import { ErrorProvider } from "./lib/ErrorContext.tsx";
 import { MaxCertsProvider } from "./parts/MaxCertificates.tsx";
 import { TooltipProvider } from "./components/ui/tooltip.tsx";
+import { SupportProvider } from "./lib/SupportContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -21,14 +22,16 @@ createRoot(document.getElementById("root")!).render(
           <LogProvider>
             <OperationProvider>
               <SideloaderProvider>
-                <ErrorProvider>
-                  <MaxCertsProvider>
-                    <TooltipProvider>
-                      <App />
-                      <Toaster expand position="bottom-left" />
-                    </TooltipProvider>
-                  </MaxCertsProvider>
-                </ErrorProvider>
+                <SupportProvider>
+                  <ErrorProvider>
+                    <MaxCertsProvider>
+                      <TooltipProvider>
+                        <App />
+                        <Toaster expand position="bottom-left" />
+                      </TooltipProvider>
+                    </MaxCertsProvider>
+                  </ErrorProvider>
+                </SupportProvider>
               </SideloaderProvider>
             </OperationProvider>
           </LogProvider>

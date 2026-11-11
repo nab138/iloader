@@ -7,7 +7,7 @@
     "dismiss": "Dismiss",
     "refresh": "Refresh",
     "delete": "Delete",
-    "copy_to_clipboard": "Copy to clipboard",
+    "copy_to_clipboard": "Copy error to clipboard",
     "more_details": "More Details",
     "copied_success": "Copied to clipboard"
   },
@@ -192,7 +192,6 @@
   "error": {
     "title": "An Error Occured: {{msg}}",
     "unknown": "Unknown",
-    "suggestions_heading": "Suggestions",
     "suggestions": {
       "underage": [
         "Your Apple ID may be below the required age to use developer services."
@@ -221,8 +220,8 @@
       "operation_update": [],
       "usbmuxd": [
         "[platform::windows]Ensure you have ((link:https://apple.co/ms:iTunes)) installed and check that it can detect your device.",
-        "[platform::windows]Uninstall iTunes and Apple Mobile Device Support, then install \"Apple Devices\" from the Microsoft Store.",
-        "[platform::linux]Make sure usbmuxd is installed and running."
+        "[platform::windows]If you have iTunes and it isn't working, uninstall iTunes and Apple Mobile Device Support, then install \"Apple Devices\" from the Microsoft Store.",
+        "[platform::linux]Make sure ((link:https://github.com/libimobiledevice/usbmuxd:usbmuxd)) is installed and running."
       ],
       "trust": [
         "Unlock your device, go to the home screen, and accept any trust prompts that appear."
@@ -264,8 +263,7 @@
         "Ensure your device is running iOS 27 or later.",
         "Reset your stored wireless pairing (Wirelessly pair > Connect paired device > Reset wireless pairing data) and re-pair"
       ]
-    },
-    "support_message": "If the issue persists, press \"Copy to clipboard\" and send the copied error to the <discord>Discord</discord> or a <github>GitHub issue</github> for support."
+    }
   },
   "update": {
     "new_version_available": "A new version is available: {{version}}. Do you want to update?",
@@ -414,6 +412,21 @@
       "step_sign": "Sign AltStore",
       "step_install": "Install AltStore",
       "app": "AltStore (Classic)"
+    },
+    "error": {
+      "support_message": "Please read and follow ALL advice. If the issue still persists, click \"Get Support\"",
+      "suggestions_heading": "What to try next",
+      "suggestions_subheading": "These are intelligent suggestions based on your specific error, not generic advice.",
+      "get_support": "Get Support",
+      "get_support_description": "Still having issues? We'll try our best to help, but please be respectful by following these guidelines:",
+      "guidelines": [
+        "Check #common-issues on Discord and/or check existing GitHub issues with the same problem first",
+        "Try all the suggestions iloader offers before asking for help",
+        "Provide as much context as possible, not just an error message",
+        "Don't spam, be polite, and be patient"
+      ],
+      "final_get_support": "Click the buttons below to  join the Discord or open a GitHub issue. The error will be copied to your clipboard automatically.",
+      "discord": "Join the Discord"
     }
   }
 }

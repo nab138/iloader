@@ -226,7 +226,7 @@ async fn get_certificates(
 
     let (sideloader, _) = sideloader_lock
         .as_mut()
-        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+        .ok_or_else(|| AppError::NotLoggedIn)?;
 
     iloader_core::account::get_certificates(sideloader).await
 }
@@ -239,7 +239,7 @@ async fn revoke_certificate(
     let mut sideloader_lock = sideloader_state.lock().await;
     let (sideloader, _) = sideloader_lock
         .as_mut()
-        .ok_or_else(|| AppError::Misc("Not logged in".into()))?;
+        .ok_or_else(|| AppError::NotLoggedIn)?;
 
     iloader_core::account::revoke_certificate(serial_number, sideloader).await
 }

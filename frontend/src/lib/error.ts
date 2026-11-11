@@ -140,6 +140,7 @@ export const parseLinkToken = (
 export const copyError = (
   error: AppError | null,
   platform: "mac" | "windows" | "linux" | "web",
+  anisette_server: string,
   t: TFunction,
 ) => {
   navigator.clipboard.writeText(
@@ -147,6 +148,7 @@ export const copyError = (
 Type: ${error?.type ?? "unknown"}
 Version: ${__APP_VERSION__}
 Platform: ${platform}
+Anisette Server: ${anisette_server}
 ` +
       "```\n" +
       (error?.message.replace(/^\n+/, "") ?? "unknown error") +

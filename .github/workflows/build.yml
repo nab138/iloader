@@ -91,7 +91,7 @@ jobs:
           bunx rimraf target/universal-apple-darwin/release/bundle
 
       - name: Build
-        run: cd frontend && bun run build && bun run tauri:build -- ${{ matrix.args }}
+        run: cd frontend && TAURI_BUILD=true bun run build && bun run tauri:build -- ${{ matrix.args }}
 
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v7

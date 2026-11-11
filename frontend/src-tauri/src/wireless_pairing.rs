@@ -166,6 +166,30 @@ pub async fn reconnect_wireless_device(
 }
 
 #[tauri::command]
+pub async fn reset_wireless_pairing(
+    app: tauri::AppHandle,
+    device_state: State<'_, DeviceMutex>,
+    wireless_device_state: State<'_, WirelessDeviceMutex>,
+) -> Result<(), AppError> {
+    let store = app
+        .store("wireless_pairing.json")
+        .map_err(|e| AppError::Misc(e.to_string()))?;
+    store.delete("paired_devices");
+
+    {
+        let mut guard = device_state.lock().await;
+        *guard = None;
+    }
+
+    {
+        let mut guard = wireless_device_state.lock().await;
+        *guard = None;
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn connect_new_wireless(
     window: tauri::Window,
     app: tauri::AppHandle,

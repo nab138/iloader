@@ -83,6 +83,7 @@ export interface iloaderAPI {
   initiateWirelessPairing(): Promise<DeviceInfo>;
   listWirelessDevices(): Promise<DeviceInfo[]>;
   reconnectWirelessDevice(device: DeviceInfo): Promise<DeviceInfo>;
+  resetWirelessPairing(): Promise<void>;
 }
 
 let clientInstance: iloaderAPI | null = null;

@@ -54,7 +54,10 @@ use crate::{
     },
     device::get_selected_device,
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
-    wireless_pairing::{connect_new_wireless, list_wireless_devices, reconnect_wireless_device},
+    wireless_pairing::{
+        connect_new_wireless, list_wireless_devices, reconnect_wireless_device,
+        reset_wireless_pairing,
+    },
 };
 
 #[tauri::command]
@@ -287,6 +290,7 @@ pub fn run() {
             list_wireless_devices,
             reconnect_wireless_device,
             install_altstore_operation,
+            reset_wireless_pairing,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

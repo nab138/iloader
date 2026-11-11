@@ -159,4 +159,7 @@ export const tauriClient: iloaderAPI = {
   exportAltStoreOperation: function (): Promise<void> {
     return invoke("export_altstore_operation");
   },
+  resetWirelessPairing: function (): Promise<void> {
+    return invoke("reset_wireless_pairing");
+  },
 };

@@ -403,7 +403,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           )}
           {wirelessPairingState === "deciding" && (
             <Button
-              variant="secondary"
+              variant="outline"
               onClick={async () => {
                 setWirelessPairingState("reconnecting");
               }}
@@ -411,9 +411,31 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
               {t("next.wireless_pairing.reconnect")}
             </Button>
           )}
+
           {wirelessPairingState === "deciding" && (
             <Button onClick={intiateWirelessPairing}>
               {t("next.wireless_pairing.new")}
+            </Button>
+          )}
+
+          {wirelessPairingState === "reconnecting" && (
+            <Button
+              variant="outline"
+              onClick={async () => {
+                toast.promise(
+                  client.resetWirelessPairing().then(() => {
+                    setWirelessPairingState("deciding");
+                  }),
+                  {
+                    success: t("next.wireless_pairing.success_reset"),
+                    loading: t("next.wrireless_pairing.resetting"),
+                    error: (e) =>
+                      err(t("next.wireless_pairing.failed_reset"), e),
+                  },
+                );
+              }}
+            >
+              {t("next.wireless_pairing.reset")}
             </Button>
           )}
 

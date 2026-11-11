@@ -51,5 +51,6 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
+    __TAURI_BUILD__: JSON.stringify(process.env.TAURI_ENV_PLATFORM !== undefined),
   },
 });

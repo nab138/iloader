@@ -93,7 +93,7 @@ let clientInstance: iloaderAPI | null = null;
 export async function getClient(): Promise<iloaderAPI> {
   if (clientInstance) return clientInstance;
 
-  if ("__TAURI_INTERNALS__" in window) {
+  if (__TAURI_BUILD__ || "__TAURI_INTERNALS__" in window) {
     const { tauriClient } = await import("./tauriClient");
     clientInstance = tauriClient;
   } else {

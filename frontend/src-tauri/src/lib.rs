@@ -21,7 +21,9 @@ use isideload::{
     },
     util::callbacks::{ExtensionsBehaviorCallbackBox, MaxCertsCallbackBox},
 };
+use keyring::Entry;
 use rootcause::prelude::*;
+use serde_json::Value;
 use tauri::{Emitter, Listener, Manager, State, async_runtime::Mutex};
 use tauri_plugin_store::StoreExt;
 
@@ -68,6 +70,7 @@ async fn login(
     email: String,
     password: String,
     anisette_server: String,
+    store_credentials: bool,
 ) -> Result<(), AppError> {
     let tfa_closure = {
         async |params: TwoFactorCallbackParams| -> Result<TwoFactorCallbackResponse, Report> {
@@ -143,6 +146,7 @@ async fn login(
             })
         });
 
+    let app_clone = app.clone();
     let extensions_callback: ExtensionsBehaviorCallbackBox = Box::new(move |_| {
         let app_clone = app.clone();
         Box::pin(async move {
@@ -171,7 +175,31 @@ async fn login(
         .build();
 
     *sideloader_state.lock().await = Some((sideloader, Account::from_account(&account)?));
-
+    if store_credentials {
+        let pass_entry = Entry::new("iloader", &email).map_err(|e| {
+            AppError::KeyringWithMessage(
+                "Failed to create entry for credentials".into(),
+                e.to_string(),
+            )
+        })?;
+        pass_entry.set_password(&password).map_err(|e| {
+            AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())
+        })?;
+        let store = app_clone
+            .store("data.json")
+            .map_err(|e| AppError::Misc(format!("Failed to get store: {:?}", e)))?;
+        let mut existing_ids = store
+            .get("ids")
+            .unwrap_or_else(|| Value::Array(vec![]))
+            .as_array()
+            .cloned()
+            .unwrap_or_else(std::vec::Vec::new);
+        let value = Value::String(email.clone());
+        if !existing_ids.contains(&value) {
+            existing_ids.push(value);
+        }
+        store.set("ids", Value::Array(existing_ids));
+    }
     Ok(())
 }
 

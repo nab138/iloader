@@ -42,6 +42,7 @@ export const tauriClient: iloaderAPI = {
     email: string,
     password: string,
     anisetteServer: string,
+    storeCredentials: boolean,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
@@ -70,7 +71,12 @@ export const tauriClient: iloaderAPI = {
       });
 
       try {
-        await invoke("login", { email, password, anisetteServer });
+        await invoke("login", {
+          email,
+          password,
+          anisetteServer,
+          storeCredentials,
+        });
       } catch (e) {
         reject(e);
       }

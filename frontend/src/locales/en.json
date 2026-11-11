@@ -262,7 +262,7 @@
       "wireless_pairing": [
         "Ensure your device and computer are on the same Wi-Fi network.",
         "Ensure your device is running iOS 27 or later.",
-        "TODO: RESET WIRELESS PAIRING"
+        "Reset your stored wireless pairing (Wirelessly pair > Connect paired device > Reset wireless pairing data) and re-pair"
       ]
     },
     "support_message": "If the issue persists, press \"Copy to clipboard\" and send the copied error to the <discord>Discord</discord> or a <github>GitHub issue</github> for support."

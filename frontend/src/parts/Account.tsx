@@ -31,7 +31,15 @@ import type {
 } from "@/lib/client";
 import { useStore } from "@/lib/StoreContext";
 import { useMaxCerts } from "./MaxCertificates";
+import type { Store } from "@tauri-apps/plugin-store";
+import { Checkbox } from "@/components/ui/checkbox";
 
+let loadAccountsPromise: Promise<Store> | undefined;
+if ("__TAURI_INTERNALS__" in window) {
+  loadAccountsPromise = import("@tauri-apps/plugin-store").then(({ load }) =>
+    load("data.json"),
+  );
+}
 function Account({
   wizardMode,
   progressWizardCallback,
@@ -48,6 +56,8 @@ function Account({
     ((response: TwoFactorCallbackResponse) => void) | null
   >(null);
   const { loggedInAs, setLoggedInAs } = useSideloader();
+  const [storedIds, setStoredIds] = useState<string[]>([]);
+  const [storeCredentials, setStoreCredentials] = useState<boolean>(false);
   const { trigger } = useMaxCerts();
 
   const [anisetteServer] = useStore<string>(
@@ -92,6 +102,16 @@ function Account({
 
     return rawWarnings as string[];
   };
+
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let getStoredIds = async () => {
+      let store = (await loadAccountsPromise) as Store;
+      let ids = (await store.get<string[]>("ids")) ?? [];
+      setStoredIds(ids);
+    };
+    getStoredIds();
+  }, []);
 
   const dialogs = (
     <>
@@ -364,7 +384,7 @@ function Account({
             }}
           />
         </Field>
-        <Field className="mb-5">
+        <Field>
           <FieldLabel htmlFor="account-password">
             {t("next.apple_id.password_label")}
           </FieldLabel>
@@ -381,6 +401,21 @@ function Account({
             }}
           />
         </Field>
+        {"__TAURI_INTERNALS__" in window && (
+          <Field orientation="horizontal" data-disabled>
+            <Checkbox
+              id="store-crednetials"
+              name="store-credentials"
+              checked={storeCredentials}
+              onCheckedChange={(e) => {
+                setStoreCredentials(e as boolean);
+              }}
+            />
+            <FieldLabel htmlFor="toggle-checkbox">
+              {t("apple_id.save_credentials")}
+            </FieldLabel>
+          </Field>
+        )}
       </FieldGroup>
     </FieldSet>
   );
@@ -392,6 +427,7 @@ function Account({
         email,
         password,
         anisetteServer,
+        storeCredentials,
         (params) => {
           setTwoFactorParams(params);
           if (params.lastError) {

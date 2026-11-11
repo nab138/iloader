@@ -25,7 +25,7 @@ createRoot(document.getElementById("root")!).render(
                   <MaxCertsProvider>
                     <TooltipProvider>
                       <App />
-                      <Toaster expand position="top-right" />
+                      <Toaster expand position="bottom-left" />
                     </TooltipProvider>
                   </MaxCertsProvider>
                 </ErrorProvider>

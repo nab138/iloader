@@ -41,3 +41,4 @@ zip = { workspace = true, features = ["deflate"] }
 walkdir = "2.5"
 mdns-sd = "0.21.4"
 tokio.workspace = true
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "linux-native-sync-persistent"] }

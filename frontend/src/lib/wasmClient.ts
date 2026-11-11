@@ -42,11 +42,15 @@ export const wasmClient: iloaderAPI = {
     email: string,
     password: string,
     anisette_server: string,
+    store_credentials: boolean,
     get2FA: (
       params: TwoFactorCallbackParams,
     ) => Promise<TwoFactorCallbackResponse>,
     maxCertsReached: (certs: Certificate[]) => Promise<string[]>,
   ): Promise<void> {
+    if (store_credentials) {
+      console.warn("Cannot store credentials on web, use a password manager");
+    }
     return login(email, password, anisette_server, get2FA, maxCertsReached);
   },
   logged_in_as: async function (): Promise<AccountInfo | null> {

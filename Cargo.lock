@@ -2886,6 +2886,7 @@ dependencies = [
  "iloader-core",
  "isideload",
  "isideload-vfs",
+ "keyring",
  "log",
  "mdns-sd 0.21.5",
  "reqwest",

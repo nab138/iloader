@@ -2879,7 +2879,7 @@ dependencies = [
 
 [[package]]
 name = "iloader_tauri"
-version = "0.0.3"
+version = "0.1.0"
 dependencies = [
  "futures",
  "idevice",

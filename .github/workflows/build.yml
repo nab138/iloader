@@ -46,8 +46,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            src-tauri/target
-            node_modules
+            target
+            frontend/node_modules
           key: ${{ matrix.platform }}-iloader-${{ hashFiles('**/Cargo.lock', 'package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-iloader-
@@ -81,24 +81,20 @@ jobs:
 
       - name: Clean old bundles
         if: matrix.platform != 'macos-latest'
-        run: bunx rimraf src-tauri/target/release/bundle
+        run: bunx rimraf target/release/bundle
 
       - name: Clean old bundles
         if: matrix.platform == 'macos-latest'
         run: |
-          bunx rimraf src-tauri/target/aarch64-apple-darwin/release/bundle
-          bunx rimraf src-tauri/target/x86_64-apple-darwin/release/bundle
-          bunx rimraf src-tauri/target/universal-apple-darwin/release/bundle
+          bunx rimraf target/aarch64-apple-darwin/release/bundle
+          bunx rimraf target/x86_64-apple-darwin/release/bundle
+          bunx rimraf target/universal-apple-darwin/release/bundle
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli
 
       - name: Build
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: ${{ matrix.args }}
-          includeUpdaterJson: ${{ github.event_name == 'release' }}
-          releaseId: ${{ github.event_name == 'release' && github.event.release.id || '' }}
-          assetNamePattern: "[name]-[platform]-[arch][ext]"
+        run: cd frontend && bun run tauri:build
 
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v7

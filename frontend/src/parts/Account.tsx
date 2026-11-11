@@ -102,8 +102,8 @@ function Account({
   };
 
   useEffect(() => {
-    if (!("__TAURI_INTERNALS__" in window)) return;
     let getStoredIds = async () => {
+      if (!("__TAURI_INTERNALS__" in window)) return;
       let store = (await loadAccountsPromise) as Store;
       let ids = (await store.get<string[]>("ids")) ?? [];
       setStoredIds(ids);

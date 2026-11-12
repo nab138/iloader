@@ -1,6 +1,6 @@
 [package]
 name = "iloader_tauri"
-version = "0.1.0"
+version = "0.1.1"
 description = ""
 authors = ["nab138"]
 license = ""

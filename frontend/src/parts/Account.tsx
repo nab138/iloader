@@ -356,6 +356,7 @@ function Account({
           error: (e) => err(t("apple_id.sign_out_failed"), e),
         });
         setForceUpdateIds((i) => i + 1);
+        checkLoggedInStatus();
       }}
     >
       <LogOut />
@@ -495,6 +496,7 @@ function Account({
       });
       promise.then(() => {
         setForceUpdateIds((i) => i + 1);
+        checkLoggedInStatus();
         if (progressWizardCallback) {
           progressWizardCallback();
         }

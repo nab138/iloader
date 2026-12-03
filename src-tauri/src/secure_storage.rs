@@ -29,12 +29,22 @@ pub fn keyring_available() -> bool {
     !FORCE_DISABLE_KEYRING.load(Ordering::Relaxed) && check_keyring_available()
 }
 
+// Probe once per launch, and only write the test item if it doesn't exist yet.
+// Rewriting it on every call can show a macOS keychain prompt each time.
 fn check_keyring_available() -> bool {
-    let entry = keyring::Entry::new("iloader", "test");
-    if let Ok(entry) = entry {
-        return entry.set_password("test").is_ok() && entry.get_password().is_ok();
-    }
-    false
+    static AVAILABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *AVAILABLE.get_or_init(|| {
+        let Ok(entry) = keyring::Entry::new("iloader", "test") else {
+            return false;
+        };
+        match entry.get_password() {
+            Ok(_) => true,
+            Err(keyring::Error::NoEntry) => {
+                entry.set_password("test").is_ok() && entry.get_password().is_ok()
+            }
+            Err(_) => false,
+        }
+    })
 }
 
 pub fn create_sideloading_storage(

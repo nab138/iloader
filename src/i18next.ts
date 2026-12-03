@@ -4,11 +4,13 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 const languages = [
   ["az", "Azərbaycan"],
+  ["ca", "Català"],
   ["en", "English"],
   ["el", "Ελληνικά"],
   ["am", "Հայերեն"],
   ["es", "Español"],
   ["it", "Italiano"],
+  ["ge", "ქართული"],
   ["de", "Deutsch"],
   ["de_ch", "Schweizerdeutsch"],
   ["fr", "Français"],
@@ -16,11 +18,12 @@ const languages = [
   ["nl", "Nederlands"],
   ["vi", "Tiếng Việt"],
   ["ru", "Русский"],
+  ["uk", "Українська"],
   ["ro", "Română"],
   ["ar", "العربية"],
   ["tr", "Türkçe"],
   ["zh_tw", "Traditional Chinese （繁體中文)"],
-  ["zh_cn", "Simpified Chinese （简体中文)"],
+  ["zh_cn", "Simplified Chinese （简体中文)"],
   ["ko", "한국어"],
   ["zh_hk", "Cantonese （粵語)"],
   ["ja", "日本語"],
@@ -29,6 +32,7 @@ const languages = [
   ["hu", "Magyar"],
   ["kh", "ភាសាខ្មែរ"],
   ["id", "Bahasa Indonesia"],
+  ["pt_pt", "Português (Portugal)"],
   ["pt_br", "Português (Brasileiro)"]
 ] as const;
 

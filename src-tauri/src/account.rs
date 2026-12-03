@@ -50,7 +50,6 @@ pub async fn login_new(
                 e.to_string(),
             )
         })?;
-        // Skip the write when nothing changed, it can trigger a keychain prompt.
         if pass_entry.get_password().ok().as_deref() != Some(password.as_str()) {
             pass_entry.set_password(&password).map_err(|e| {
                 AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())

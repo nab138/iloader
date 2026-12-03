@@ -62,8 +62,29 @@ impl Serialize for AppError {
     {
         let mut state = serializer.serialize_struct("AppError", 2)?;
         state.serialize_field("type", self.as_ref())?;
-        state.serialize_field("message", &self.to_string())?;
+        state.serialize_field("message", &error_message(self))?;
         state.end()
+    }
+}
+
+fn error_message(error: &AppError) -> String {
+    format!(
+        "{}\n\n{} | {}",
+        error,
+        env!("CARGO_PKG_VERSION"),
+        os_name()
+    )
+}
+
+fn os_name() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "Windows"
+    } else if cfg!(target_os = "macos") {
+        "macOS"
+    } else if cfg!(target_os = "linux") {
+        "Linux"
+    } else {
+        std::env::consts::OS
     }
 }
 

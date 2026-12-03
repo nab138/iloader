@@ -1,0 +1,90 @@
+name: Close known issues
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: known-issues-${{ github.event.issue.number || 'backfill' }}
+  cancel-in-progress: false
+
+jobs:
+  close-known-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const rules = [
+              {
+                id: "auth-22410",
+                pattern: /\bauth\s+error\s*[:：]?\s*-22410\b/i,
+                message: "Fixed in the latest version. Update iloader and reset anisette state, then try again."
+              },
+              {
+                id: "auth-22406",
+                pattern: /\bauth\s+error\s*[:：]?\s*-22406\b/i,
+                message: "Not an iloader issue. Check your password and try again."
+              },
+              {
+                id: "auth-20970",
+                pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
+                message: "Not an iloader issue. Check your email and try again."
+              }
+            ];
+
+            const repo = context.repo;
+            let candidates;
+            if (context.eventName === "workflow_dispatch") {
+              // Collect every page before closing issues to avoid skipping results.
+              candidates = await github.paginate(
+                github.rest.issues.listForRepo,
+                { ...repo, state: "open", per_page: 100 }
+              );
+            } else {
+              candidates = [context.payload.issue];
+            }
+
+            for (const candidate of candidates) {
+              if (candidate.pull_request) continue;
+              const params = { ...repo, issue_number: candidate.number };
+              const { data: issue } = await github.rest.issues.get(params);
+              if (issue.state !== "open") continue;
+
+              const text = issue.title + "\n" + (issue.body ?? "");
+              const matches = rules.filter(rule => rule.pattern.test(text));
+              if (!matches.length) continue;
+
+              const comments = await github.paginate(
+                github.rest.issues.listComments,
+                { ...params, per_page: 100 }
+              );
+              const missing = matches.filter(rule => {
+                const marker = "<!-- known-issue:" + rule.id + " -->";
+                return !comments.some(comment =>
+                  comment.user?.type === "Bot" &&
+                  comment.body?.includes(marker)
+                );
+              });
+
+              if (missing.length) {
+                const body = [
+                  "Automatically closing this issue because it matches a known error:",
+                  ...missing.map(rule =>
+                    "- " + rule.message + "\n<!-- known-issue:" + rule.id + " -->"
+                  )
+                ].join("\n\n");
+                await github.rest.issues.createComment({ ...params, body });
+              }
+
+              await github.rest.issues.update({
+                ...params,
+                state: "closed",
+                state_reason: "not_planned"
+              });
+              core.info("Closed issue #" + issue.number);
+            }

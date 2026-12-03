@@ -40,6 +40,7 @@ let anisetteServers = [
   ["ani.iloader.app", "iloader"],
   ["new.ani.sidestore.io", "SideStore (.io)"],
   ["ani3.stikstore.app", "StikStore"],
+  ["ani2.iloader.app", "iloader (secondary)"], // fun fact: this is running on a dell optiplex sitting in my room
   // works ~50% of the time, and doesn't work with SMS 2FA
   // ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
   // ["ani2.stikstore.app", "StikStore (Windows)"],

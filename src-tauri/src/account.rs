@@ -50,9 +50,11 @@ pub async fn login_new(
                 e.to_string(),
             )
         })?;
-        pass_entry.set_password(&password).map_err(|e| {
-            AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())
-        })?;
+        if pass_entry.get_password().ok().as_deref() != Some(password.as_str()) {
+            pass_entry.set_password(&password).map_err(|e| {
+                AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())
+            })?;
+        }
         let store = handle
             .store("data.json")
             .map_err(|e| AppError::Misc(format!("Failed to get store: {:?}", e)))?;

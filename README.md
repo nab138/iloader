@@ -138,6 +138,7 @@ Thank you to everyone who has contributed translations! See the [Translating](#t
 - [SabaZhvania](https://github.com/SabaZhvania): Georgian (ge)
 - [Masterkey55](https://github.com/Masterkey55): European Portuguese (pt_pt) & Improved Brazilian Portuguese (pt_br)
 - [tortilladepatatas123](https://github.com/tortilladepatatas123): Catalan (ca)
+- [yozurukt](https://github.com/yozurukt): Improved Simplified Chinese (zh_cn), Traditional Chinese (zh_tw) & Cantonese (zh_hk)
 
 ## License
 

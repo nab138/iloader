@@ -50,9 +50,11 @@ pub async fn login_new(
                 e.to_string(),
             )
         })?;
-        pass_entry.set_password(&password).map_err(|e| {
-            AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())
-        })?;
+        if pass_entry.get_password().ok().as_deref() != Some(password.as_str()) {
+            pass_entry.set_password(&password).map_err(|e| {
+                AppError::KeyringWithMessage("Failed to save credentials".into(), e.to_string())
+            })?;
+        }
         let store = handle
             .store("data.json")
             .map_err(|e| AppError::Misc(format!("Failed to get store: {:?}", e)))?;
@@ -206,9 +208,9 @@ async fn login(
                 // just temporary while waiting for the anisette servers to start reporting this
                 .set_client_info_override(Some(AnisetteClientInfo {
                     client_info:
-                        "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+                        "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
                             .to_string(),
-                    user_agent: "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0".to_string(),
+                    user_agent: "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0".to_string(),
                 }))
                 .set_url(&anisette_url),
         )

@@ -202,7 +202,7 @@ async fn login(
 
     let mut account = AppleAccount::builder(&email.to_lowercase())
         .anisette_provider(
-            RemoteV3AnisetteProvider::default()?
+            RemoteV3AnisetteProvider::default_provider()?
                 .set_serial_number("0".to_string())
                 .set_storage(create_sideloading_storage(app)?)
                 // just temporary while waiting for the anisette servers to start reporting this

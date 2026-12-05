@@ -2778,7 +2778,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "chrono",
  "idevice",
@@ -2802,7 +2802,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-wasm"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
@@ -2833,7 +2833,7 @@ dependencies = [
 
 [[package]]
 name = "iloader_tauri"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "futures",
  "idevice",

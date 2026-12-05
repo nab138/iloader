@@ -116,13 +116,7 @@ async fn login(
     };
 
     let anisette_provider = RemoteV3AnisetteProvider::default()?
-        .set_url(&anisette_url)
-        .set_client_info_override(Some(AnisetteClientInfo {
-            client_info:
-                "<Mac15,7> <macOS;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-                    .to_string(),
-            user_agent: "akd/1.0 CFNetwork/811.5.4".to_string(),
-        }));
+        .set_url(&anisette_url);
 
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)

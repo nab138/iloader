@@ -1,0 +1,287 @@
+{
+  "subtitle": "Sideloading-ի ուղեկից",
+  "version": "Տարբերակ",
+  "common": {
+    "confirm": "Հաստատել",
+    "cancel": "Չեղարկել",
+    "dismiss": "Փակել",
+    "refresh": "Թարմացնել",
+    "delete": "Ջնջել",
+    "copy_to_clipboard": "Պատճենել սեղմատախտակին",
+    "more_details": "Ավելի մանրամասն",
+    "no_error": "Սխալ չկա",
+    "copied_success": "Պատճենվեց սեղմատախտակին"
+  },
+  "dropdown": {
+    "custom_value": "Հատուկ արժեք",
+    "custom": "Հատուկ",
+    "use_custom_value": "Օգտագործել հատուկ արժեք",
+    "back_preset_options": "Վերադառնալ նախադրված ընտրանքներին",
+    "select": "Ընտրել"
+  },
+  "app": {
+    "language": "Լեզու",
+    "github": "GitHub",
+    "donate": "Նվիրաբերել",
+    "open_github_failed": "Չհաջողվեց բացել GitHub-ի հղումը",
+    "section_account": "Հաշիվ",
+    "section_placeholder": "Տեղապահ",
+    "section_management": "Կառավարում",
+    "manage_pairing_file": "Կառավարել զուգակցման ֆայլը",
+    "refresh_devices": "Թարմացնել սարքերը",
+    "certificates": "Հավաստագրեր",
+    "app_ids": "App ID-ներ",
+    "devices": "Սարքեր",
+    "active_device": "Ակտիվ՝ {{name}}",
+    "select_device": "Ընտրեք սարք",
+    "installers": "Տեղադրիչներ",
+    "choose_build": "Ընտրեք կառուցվածքը",
+    "sidestore_stable": "SideStore (Կայուն)",
+    "sidestore_nightly": "SideStore (Գիշերային)",
+    "livecontainer_sidestore_stable": "LiveContainer + SideStore (Կայուն)",
+    "livecontainer_sidestore_nightly": "LiveContainer + SideStore (Գիշերային)",
+    "import_ipa": "Ներմուծել IPA",
+    "settings": "Կարգավորումներ",
+    "must_be_logged_in": "Դուք պետք է մուտք գործած լինեք։",
+    "must_select_device": "Դուք պետք է սարք ընտրեք։",
+    "ipa_files": "IPA ֆայլեր",
+    "logo_alt": "iloader-ի լոգո"
+  },
+  "apple_id": {
+    "title": "Apple ID",
+    "logged_in_as": "Մուտք եք գործել որպես",
+    "sign_out": "Դուրս գալ",
+    "signing_out": "Դուրս է գալիս...",
+    "sign_out_failed": "Դուրս գալը ձախողվեց",
+    "signed_out_success": "Հաջողությամբ դուրս եկաք։",
+    "saved_logins": "Պահպանված մուտքեր",
+    "sign_in": "Մուտք գործել",
+    "logging_in": "Մուտք է գործում...",
+    "logged_in_success": "Հաջողությամբ մուտք գործեցիք։",
+    "login_failed": "Մուտքը ձախողվեց",
+    "deleting": "Ջնջվում է...",
+    "deletion_failed": "Ջնջումը ձախողվեց",
+    "deleted_success": "Հաջողությամբ ջնջվեց։",
+    "add_account": "Ավելացնել հաշիվ +",
+    "new_login": "Նոր մուտք",
+    "email_placeholder": "Apple ID էլ. փոստ...",
+    "password_placeholder": "Apple ID գաղտնաբառ...",
+    "save_credentials": "Պահպանել մուտքագրման տվյալները",
+    "enter_email_password": "Խնդրում ենք մուտքագրել թե՛ էլ. փոստը, թե՛ գաղտնաբառը։",
+    "valid_email": "Խնդրում ենք մուտքագրել վավեր էլ. փոստի հասցե։",
+    "login": "Մուտք",
+    "two_factor_title": "Երկգործոն նույնականացում",
+    "two_factor_prompt": "Խնդրում ենք մուտքագրել ձեր սարքին ուղարկված հաստատման կոդը։",
+    "verification_placeholder": "Հաստատման կոդ...",
+    "valid_6digit": "Խնդրում ենք մուտքագրել վավեր 6-անիշ կոդ։",
+    "submit": "Ուղարկել",
+    "max_certs_title": "Հավաստագրերի առավելագույն քանակը լրացել է",
+    "max_certs_desc": "iloader-ը կչեղարկի ձեր առկա հավաստագրերը և կստեղծի նորը։",
+    "hide_certificate_list": "Թաքցնել հավաստագրերի ցանկը",
+    "choose_what_to_revoke": "Ընտրեք, թե ինչը չեղարկել",
+    "continue": "Շարունակել",
+    "no_keyring_available": "Հնարավոր չեղավ պահպանել մուտքագրման տվյալները այս սարքում։"
+  },
+  "device": {
+    "title": "iDevice",
+    "loading_devices": "Սարքերը բեռնվում են...",
+    "no_devices_found": "Սարքեր չեն գտնվել",
+    "found_device": "Գտնված սարք",
+    "found_devices": "Գտնված սարքեր",
+    "unable_load_devices_prefix": "Չհաջողվեց բեռնել սարքերը",
+    "no_devices_found_period": "Սարքեր չեն գտնվել։",
+    "selected": "Ընտրված",
+    "pairing_in_progress_header": "Զուգակցվում է {{device}}-ի հետ...",
+    "pairing_in_progress_hint": "Խնդրում ենք ապակողպել ձեր սարքը և սեղմել «Վստահել», այնուհետև մուտքագրել ձեր անցակոդը, եթե պահանջվի։",
+    "pairing_cancel": "Չեղարկել",
+    "failed_select": "Չհաջողվեց ընտրել սարքը"
+  },
+  "operation": {
+    "failed": "Գործողությունը ձախողվեց։",
+    "completed": "Գործողությունն ավարտվեց",
+    "please_wait": "Խնդրում ենք սպասել...",
+    "copy_error_clipboard": "Պատճենել սխալը սեղմատախտակին"
+  },
+  "operations": {
+    "install_sidestore_title": "SideStore-ի տեղադրում",
+    "install_sidestore_success_title": "SideStore-ը տեղադրվեց։",
+    "install_sidestore_success_message": "Բացեք SideStore-ը և թարմացրեք այն՝ տեղադրումն ավարտելու համար։",
+    "install_sidestore_step_download": "Ներբեռնել SideStore",
+    "install_sidestore_step_install": "Ստորագրել և տեղադրել SideStore",
+    "install_sidestore_step_pairing": "Տեղադրել զուգակցման ֆայլը",
+    "install_livecontainer_title": "LiveContainer+SideStore-ի տեղադրում",
+    "install_livecontainer_success_title": "LiveContainer+SideStore-ը տեղադրվեց։",
+    "install_livecontainer_success_message": "Տեղադրումն ավարտելու համար բացեք LiveContainer-ը, ընտրեք կարգավորումները և սեղմեք «Import Certificate From SideStore»։ Այնուհետև ընտրեք հավելվածները, սեղմեք SideStore-ի պատկերակին և թարմացրեք LiveContainer-ը։",
+    "install_livecontainer_step_download": "Ներբեռնել LiveContainer+SideStore",
+    "install_livecontainer_step_install": "Ստորագրել և տեղադրել LiveContainer+SideStore",
+    "install_livecontainer_step_pairing": "Տեղադրել զուգակցման ֆայլը",
+    "sideload_title": "Հավելվածի տեղադրում",
+    "sideload_step_install": "Ստորագրել և տեղադրել հավելվածը"
+  },
+  "certificates": {
+    "manage": "Կառավարել հավաստագրերը",
+    "loading": "Հավաստագրերը բեռնվում են...",
+    "loaded_success": "Հավաստագրերը հաջողությամբ բեռնվեցին։",
+    "failed_load": "Չհաջողվեց բեռնել հավաստագրերը",
+    "revoking": "Հավաստագիրը չեղարկվում է...",
+    "revoked_success": "Հավաստագիրը հաջողությամբ չեղարկվեց։",
+    "failed_revoke": "Չհաջողվեց չեղարկել հավաստագիրը՝ ",
+    "none_found": "Հավաստագրեր չեն գտնվել։",
+    "name": "Անուն",
+    "serial_number": "Սերիական համար",
+    "machine_name": "Համակարգչի անուն",
+    "machine_id": "Համակարգչի ID",
+    "revoke": "Չեղարկել"
+  },
+  "app_ids": {
+    "manage": "Կառավարել App ID-ները",
+    "loading": "App ID-ները բեռնվում են...",
+    "loaded_success": "App ID-ները հաջողությամբ բեռնվեցին։",
+    "failed_load": "Չհաջողվեց բեռնել App ID-ները",
+    "deleted_success": "App ID-ն հաջողությամբ ջնջվեց։",
+    "failed_delete": "Չհաջողվեց ջնջել App ID-ն",
+    "available": "{{available}}/{{max}} հասանելի ID",
+    "none_found": "App ID-ներ չեն գտնվել։",
+    "name": "Անուն",
+    "expiration": "Ժամկետի ավարտ",
+    "id": "ID",
+    "identifier": "Նույնացուցիչ",
+    "never": "Երբեք"
+  },
+  "pairing": {
+    "manage": "Կառավարել զուգակցման ֆայլը",
+    "loading_apps": "Հավելվածները բեռնվում են...",
+    "apps_loaded_success": "Հավելվածները հաջողությամբ բեռնվեցին։",
+    "failed_load_apps": "Չհաջողվեց բեռնել հավելվածները",
+    "placing_pairing_file": "Զուգակցման ֆայլը տեղադրվում է...",
+    "pairing_file_placed_success": "Զուգակցման ֆայլը հաջողությամբ տեղադրվեց։",
+    "failed_place_pairing": "Չհաջողվեց տեղադրել զուգակցման ֆայլը",
+    "loading_app": "Հավելվածը բեռնվում է...",
+    "no_supported_apps_found": "Աջակցվող հավելվածներ չեն գտնվել։",
+    "name": "Անուն",
+    "bundle_id": "Bundle ID",
+    "place_pairing_file": "Տեղադրել զուգակցման ֆայլը",
+    "place": "Տեղադրել",
+    "advanced_export_title": "Ընդլայնված՝ արտահանել զուգակցման ֆայլը",
+    "advanced_export_message": "Սա խորհուրդ չի տրվում, եթե վստահ չեք, թե ինչ եք անում։ Դրա փոխարեն սեղմեք «Տեղադրել» հավելվածի կողքին՝ այն ավտոմատ փոխանցելու համար։ Վստա՞հ եք, որ դեռ ցանկանում եք արտահանել ձեր զուգակցման ֆայլը։",
+    "exporting_pairing_file": "Զուգակցման ֆայլն արտահանվում է...",
+    "pairing_file_exported_success": "Զուգակցման ֆայլը հաջողությամբ արտահանվեց։",
+    "failed_export_pairing_file": "Չհաջողվեց արտահանել զուգակցման ֆայլը",
+    "export_not_recommended": "Արտահանել (Խորհուրդ չի տրվում)",
+    "refresh_installed_apps": "Վերասկանավորել տեղադրված հավելվածները",
+    "place_all": "Տեղադրել բոլոր հավելվածներում"
+  },
+  "settings": {
+    "anisette_server": "Anisette սերվեր՝",
+    "custom_anisette_placeholder": "Հատուկ Anisette սերվեր",
+    "custom_anisette": "Հատուկ",
+    "use_custom_anisette": "Օգտագործել հատուկ Anisette սերվեր",
+    "back_preset_servers": "Վերադառնալ նախադրված սերվերներին",
+    "reset_anisette_title": "Վերակայել Anisette-ի վիճակը",
+    "reset_anisette_message": "Վստա՞հ եք, որ ցանկանում եք վերակայել Anisette-ի վիճակը։ Կպահանջվի կրկին մուտքագրել ձեր 2FA կոդը։",
+    "resetting_anisette_state": "Anisette-ի վիճակը վերակայվում է...",
+    "anisette_state_reset_success": "Anisette-ի վիճակը հաջողությամբ վերակայվեց",
+    "anisette_state_not_found": "Վերակայելու համար Anisette-ի վիճակ չկա",
+    "failed_reset_anisette_state": "Չհաջողվեց վերակայել Anisette-ի վիճակը",
+    "view_logs": "Դիտել մատյանները",
+    "logs": "Մատյաններ",
+    "log_level": "Մատյանի մակարդակ՝",
+    "no_logs_yet": "Դեռ մատյաններ չկան։",
+    "debug": "Վրիպազերծում (Debug)",
+    "info": "Տեղեկություն (Info)",
+    "warn": "Զգուշացում (Warn)",
+    "error": "Սխալ (Error)",
+    "language_hint": "Կարող եք օգնել թարգմանություններին <translation>այստեղ</translation>։",
+    "delete_stored_rppairing": "Ջնջել պահպանված զուգակցումը",
+    "delete_stored_rppairing_message": "Վստա՞հ եք, որ ցանկանում եք ջնջել այս սարքի համար պահպանված զուգակցման ֆայլը։ Սա կպահանջի կրկին զուգակցել սարքը։",
+    "deleting_stored_rppairing": "Պահպանված զուգակցումը ջնջվում է...",
+    "stored_rppairing_deleted_success": "Պահպանված զուգակցումը հաջողությամբ ջնջվեց։",
+    "failed_delete_stored_rppairing": "Չհաջողվեց ջնջել պահպանված զուգակցումը",
+    "dont_use_keyring": "Չօգտագործել keyring",
+    "dont_use_keyring_message": "Սա iloader-ը դարձնում է պակաս անվտանգ՝ պահպանելով զուգակցման ֆայլերը, Anisette-ի վիճակը և հավաստագրերը սկավառակի վրա։ Միացրեք սա միայն այն դեպքում, եթե լռելյայն keyring պահեստավորումը չի աշխատում և դուք գիտակցում եք ռիսկերը։"
+  },
+  "dialog": {
+    "confirm": "Հաստատել",
+    "cancel": "Չեղարկել"
+  },
+  "error": {
+    "title": "Սխալ է տեղի ունեցել՝ {{msg}}",
+    "unknown": "Անհայտ",
+    "suggestions_heading": "Առաջարկներ",
+    "suggestions": {
+      "underage": [
+        "Ձեր Apple ID-ն կարող է լինել ծրագրավորողի ծառայություններից օգտվելու պահանջվող տարիքից փոքր։"
+      ],
+      "account_locked": [
+        "Մի՛ խուճապահարվեք։ Սա սովորաբար տեղի է ունենում մուտքի բազմաթիվ անհաջող փորձերից հետո, բայց լիովին անվնաս է։",
+        "Այցելեք ((link:https://iforgot.apple.com/))՝ ձեր հաշիվն ապակողպելու համար։"
+      ],
+      "auth": [
+        "Համոզվեք, որ ձեր մուտքագրման տվյալները ճիշտ են և կրկին փորձեք, նույնիսկ եթե դրանք ճիշտ էին։",
+        "Եթե խնդիրը պահպանվի, փորձեք օգտագործել մեկ այլ Apple ID։",
+        "Անվտանգության բանալիով 2FA-ն չի աջակցվում։ Եթե հնարավոր է, օգտագործեք առանց 2FA-ի կամ վստահելի սարքի 2FA-ով Apple ID։"
+      ],
+      "download": [
+        "Ներբեռնեք SideStore-ը ձեռքով ((link:https://github.com/SideStore/SideStore/releases)) հասցեից և օգտագործեք «Ներմուծել IPA» կոճակը՝ այն տեղադրելու համար։"
+      ],
+      "house_arrest": [
+        "[ios::26.3]Համոզվեք, որ ձեր սարքում տեղադրված չէ iOS 26.3-ի ծրագրավորողի beta տարբերակը, քանի որ այն ունի house arrest-ի հետ կապված սխալ"
+      ],
+      "pairing": [
+        "Փորձեք վերամիացնել սարքը և կրկին գործարկել գործողությունը։",
+        "Համոզվեք, որ ձեր սարքում անցակոդ է սահմանված։",
+        "Համոզվեք, որ ձեր սարքը միացված է USB-ով, այլ ոչ թե անլար։"
+      ],
+      "canceled": [],
+      "operation_update": [],
+      "usbmuxd": [
+        "[platform::windows]Համոզվեք, որ տեղադրված ունեք ((link:https://apple.co/ms:iTunes)) և ստուգեք, որ այն կարողանում է հայտնաբերել ձեր սարքը։",
+        "[platform::windows]Հեռացրեք iTunes-ը և Apple Mobile Device Support-ը, այնուհետև տեղադրեք «Apple Devices»-ը Microsoft Store-ից։",
+        "[platform::linux]Համոզվեք, որ usbmuxd-ը տեղադրված է և աշխատում է։"
+      ],
+      "trust": [
+        "Ապակողպեք ձեր սարքը, անցեք գլխավոր էկրան և ընդունեք հայտնված վստահության հարցումները։"
+      ],
+      "device_coms": [
+        "Համոզվեք, որ ձեր սարքը պատշաճ կերպով միացված է ձեր համակարգչին։",
+        "Անջատեք և վերամիացրեք սարքը։ Եթե խնդիրը պահպանվի, փորձեք այլ USB միացք և մալուխ։"
+      ],
+      "not_logged_in": ["Նախ մուտք գործեք ձեր Apple ID։"],
+      "no_device_selected": ["Շարունակելուց առաջ ընտրեք սարք։"],
+      "anisette": [
+        "Համոզվեք, որ ձեր համակարգիչը միացված է ինտերնետին։",
+        "Փոխեք ձեր Anisette սերվերը։ Փորձեք մի քանի տարբեր սերվերներ։",
+        "Համոզվեք, որ դիտարկիչում կարող եք մուտք գործել ((link:{{anisetteServerUrl}}))։"
+      ],
+      "keyring": [
+        "Փորձեք կարգավորումներում միացնել «Չօգտագործել keyring» տարբերակը՝ այս խնդիրը շրջանցելու համար։ Նկատի ունեցեք, որ սա պակաս անվտանգ է։"
+      ],
+      "misc": [
+        "Կրկին փորձեք։ Հավելվածի, ձեր համակարգչի և/կամ ձեր հեռախոսի վերագործարկումը նույնպես կարող է օգնել։"
+      ],
+      "admin": [
+        "Փորձեք գործարկել հավելվածը բարձրացված իրավունքներով (որպես ադմինիստրատոր/root)։"
+      ],
+      "filesystem": [
+        "Համոզվեք, որ iloader-ն ունի ձեր համակարգում ֆայլեր կարդալու և գրելու թույլտվություն։"
+      ],
+      "not_enough_app_ids": [
+        "Դուք բավարար հասանելի App ID-ներ չունեք այս հավելվածը տեղադրելու համար։",
+        "Սպասեք, որ App ID-ների ժամկետը լրանա 7 օր անց (ավելի շուտ հնարավոր չէ ջնջել), այնուհետև կրկին փորձեք։",
+        "SideStore-ից հավելվածներ տեղադրելը երբեմն թույլ է տալիս ավելի քիչ App ID օգտագործել, ուստի փորձեք տեղադրել այնտեղից։"
+      ],
+      "max_apps": [
+        "Անվճար Apple ID-ով միաժամանակ կարող եք ունենալ միայն 3 sideload արված հավելված։",
+        "Ջնջեք այլ sideload արված հավելվածներ՝ սրա համար տեղ ազատելու նպատակով։",
+        "Ժամկետանց հավելվածները դեռևս հաշվվում են 3 հավելվածի սահմանափակման մեջ։"
+      ]
+    },
+    "support_message": "Եթե խնդիրը պահպանվի, սեղմեք «Պատճենել սեղմատախտակին» և պատճենված սխալն ուղարկեք <discord>Discord</discord> կամ <github>GitHub issue</github>՝ աջակցություն ստանալու համար։"
+  },
+  "update": {
+    "new_version_available": "Նոր տարբերակ է հասանելի՝ {{version}}։ Ցանկանո՞ւմ եք թարմացնել։",
+    "updating": "Թարմացվում է...",
+    "downloaded_restarting": "Թարմացումը ներբեռնվեց։ Հավելվածը վերագործարկվում է...",
+    "failed_download": "Չհաջողվեց ներբեռնել թարմացումը՝ {{error}}"
+  }
+}

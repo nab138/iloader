@@ -1,0 +1,287 @@
+{
+  "subtitle": "เครื่องมือช่วยติดตั้งแอปจากแหล่งภายนอก",
+  "version": "เวอร์ชัน",
+  "common": {
+    "confirm": "ยืนยัน",
+    "cancel": "ยกเลิก",
+    "dismiss": "ปิด",
+    "refresh": "รีเฟรช",
+    "delete": "ลบ",
+    "copy_to_clipboard": "คัดลอกไปยังคลิปบอร์ด",
+    "more_details": "รายละเอียดเพิ่มเติม",
+    "no_error": "ไม่มีข้อผิดพลาด",
+    "copied_success": "คัดลอกไปยังคลิปบอร์ดแล้ว"
+  },
+  "dropdown": {
+    "custom_value": "ค่าที่กำหนดเอง",
+    "custom": "กำหนดเอง",
+    "use_custom_value": "ใช้ค่าที่กำหนดเอง",
+    "back_preset_options": "กลับไปยังตัวเลือกที่ตั้งไว้ล่วงหน้า",
+    "select": "เลือก"
+  },
+  "app": {
+    "language": "ภาษา",
+    "github": "GitHub",
+    "donate": "โดเนท",
+    "open_github_failed": "ไม่สามารถเปิดลิงก์ GitHub ได้",
+    "section_account": "บัญชี",
+    "section_placeholder": "Placeholder",
+    "section_management": "จัดการ",
+    "manage_pairing_file": "ไฟล์การจับคู่",
+    "refresh_devices": "รีเฟรชอุปกรณ์",
+    "certificates": "ใบรับรอง",
+    "app_ids": "App ID",
+    "devices": "อุปกรณ์",
+    "active_device": "ใช้งานอยู่: {{name}}",
+    "select_device": "เลือกอุปกรณ์",
+    "installers": "ตัวติดตั้ง",
+    "choose_build": "เลือกบิลด์",
+    "sidestore_stable": "SideStore (เสถียร)",
+    "sidestore_nightly": "SideStore (ไนต์ลี)",
+    "livecontainer_sidestore_stable": "LiveContainer + SideStore (เสถียร)",
+    "livecontainer_sidestore_nightly": "LiveContainer + SideStore (ไนต์ลี)",
+    "import_ipa": "นำเข้าไฟล์ IPA",
+    "settings": "การตั้งค่า",
+    "must_be_logged_in": "คุณต้องลงชื่อเข้าใช้ก่อน!",
+    "must_select_device": "คุณต้องเลือกอุปกรณ์ก่อน!",
+    "ipa_files": "ไฟล์ IPA",
+    "logo_alt": "iloader Logo"
+  },
+  "apple_id": {
+    "title": "บัญชี Apple",
+    "logged_in_as": "ลงชื่อเข้าใช้เป็น",
+    "sign_out": "ลงชื่อออก",
+    "signing_out": "กำลังลงชื่อออก...",
+    "sign_out_failed": "การลงชื่อออกล้มเหลว",
+    "signed_out_success": "ลงชื่อออกเรียบร้อยแล้ว!",
+    "saved_logins": "การลงชื่อเข้าใช้ที่บันทึกไว้",
+    "sign_in": "ลงชื่อเข้าใช้",
+    "logging_in": "กำลังลงชื่อเข้าใช้...",
+    "logged_in_success": "ลงชื่อเข้าใช้เรียบร้อยแล้ว!",
+    "login_failed": "การลงชื่อเข้าใช้ล้มเหลว",
+    "deleting": "กำลังลบ...",
+    "deletion_failed": "การลบล้มเหลว",
+    "deleted_success": "ลบเรียบร้อยแล้ว!",
+    "add_account": "เพิ่มบัญชี +",
+    "new_login": "การลงชื่อเข้าใช้ใหม่",
+    "email_placeholder": "อีเมลบัญชี Apple...",
+    "password_placeholder": "รหัสผ่านบัญชี Apple...",
+    "save_credentials": "บันทึกข้อมูลประจำตัว",
+    "enter_email_password": "โปรดกรอกทั้งอีเมลและรหัสผ่าน",
+    "valid_email": "โปรดระบุที่อยู่อีเมลที่ถูกต้อง",
+    "login": "ลงชื่อเข้าใช้",
+    "two_factor_title": "การยืนยันตัวตนแบบสองปัจจัย",
+    "two_factor_prompt": "โปรดป้อนรหัสยืนยันที่ส่งไปยังอุปกรณ์ของคุณ",
+    "verification_placeholder": "รหัสยืนยัน...",
+    "valid_6digit": "โปรดป้อนรหัส 6 หลักที่ถูกต้อง",
+    "submit": "ส่ง",
+    "max_certs_title": "ถึงจำนวนใบรับรองสูงสุดแล้ว",
+    "max_certs_desc": "iloader จะเพิกถอนใบรับรองที่มีอยู่ของคุณและสร้างใบรับรองใหม่",
+    "hide_certificate_list": "ซ่อนรายการใบรับรอง",
+    "choose_what_to_revoke": "โปรดเลือกรายการที่คุณต้องการเพิกถอน",
+    "continue": "ดำเนินการต่อ",
+    "no_keyring_available": "ไม่สามารถบันทึกข้อมูลประจำตัวบนอุปกรณ์นี้ได้"
+  },
+  "device": {
+    "title": "iDevice",
+    "loading_devices": "กำลังโหลดอุปกรณ์...",
+    "no_devices_found": "ไม่พบอุปกรณ์",
+    "found_device": "พบอุปกรณ์แล้ว",
+    "found_devices": "พบอุปกรณ์แล้ว",
+    "unable_load_devices_prefix": "ไม่สามารถโหลดอุปกรณ์ได้",
+    "no_devices_found_period": "ไม่พบอุปกรณ์",
+    "selected": "เลือกแล้ว",
+    "pairing_in_progress_header": "กำลังจับคู่กับ {{device}}...",
+    "pairing_in_progress_hint": "โปรดปลดล็อกอุปกรณ์ของคุณแล้วแตะ \"เชื่อถือ\" จากนั้นป้อนรหัสผ่านของคุณหากระบบต้องการ",
+    "pairing_cancel": "ยกเลิก",
+    "failed_select": "ไม่สามารถเลือกอุปกรณ์ได้"
+  },
+  "operation": {
+    "failed": "การดำเนินการล้มเหลว",
+    "completed": "การดำเนินการเสร็จสิ้น",
+    "please_wait": "โปรดรอสักครู่...",
+    "copy_error_clipboard": "คัดลอกข้อผิดพลาดไปยังคลิปบอร์ด"
+  },
+  "operations": {
+    "install_sidestore_title": "กำลังติดตั้ง SideStore",
+    "install_sidestore_success_title": "ติดตั้ง SideStore แล้ว!",
+    "install_sidestore_success_message": "เปิด SideStore และรีเฟรชเพื่อดำเนินการติดตั้งให้เสร็จสมบูรณ์!",
+    "install_sidestore_step_download": "ดาวน์โหลด SideStore",
+    "install_sidestore_step_install": "เซ็นและติดตั้ง SideStore",
+    "install_sidestore_step_pairing": "วางไฟล์การจับคู่",
+    "install_livecontainer_title": "กำลังติดตั้ง LiveContainer + SideStore",
+    "install_livecontainer_success_title": "ติดตั้ง LiveContainer + SideStore แล้ว!",
+    "install_livecontainer_success_message": "เพื่อดำเนินการติดตั้งให้เสร็จสมบูรณ์ ให้เปิดแอป LiveContainer แล้วไปที่แท็บ Settings เลือก \"Import Certificate From SideStore\" จากนั้นไปที่แท็บ Apps แตะที่ไอคอน SideStore แล้วรีเฟรชแอป LiveContainer",
+    "install_livecontainer_step_download": "ดาวน์โหลด LiveContainer + SideStore",
+    "install_livecontainer_step_install": "เซ็นและติดตั้ง LiveContainer+SideStore",
+    "install_livecontainer_step_pairing": "วางไฟล์การจับคู่",
+    "sideload_title": "กำลังติดตั้งแอป",
+    "sideload_step_install": "เซ็นและติดตั้งแอป"
+  },
+  "certificates": {
+    "manage": "จัดการใบรับรอง",
+    "loading": "กำลังโหลดใบรับรอง...",
+    "loaded_success": "โหลดใบรับรองเรียบร้อยแล้ว!",
+    "failed_load": "การโหลดใบรับรองล้มเหลว",
+    "revoking": "กำลังเพิกถอนใบรับรอง...",
+    "revoked_success": "เพิกถอนใบรับรองเรียบร้อยแล้ว!",
+    "failed_revoke": "การเพิกถอนใบรับรองล้มเหลว: ",
+    "none_found": "ไม่พบใบรับรอง",
+    "name": "ชื่อ",
+    "serial_number": "หมายเลขซีเรียลใบรับรอง",
+    "machine_name": "ชื่อเครื่อง",
+    "machine_id": "รหัสประจำเครื่อง",
+    "revoke": "เพิกถอน"
+  },
+  "app_ids": {
+    "manage": "App ID",
+    "loading": "กำลังโหลด App ID...",
+    "loaded_success": "โหลด App ID เรียบร้อยแล้ว!",
+    "failed_load": "การโหลด App ID ล้มเหลว",
+    "deleted_success": "ลบ App ID เรียบร้อยแล้ว!",
+    "failed_delete": "การลบ App ID ล้มเหลว",
+    "available": "{{available}}/{{max}} ID ที่ใช้ได้",
+    "none_found": "ไม่พบ App ID",
+    "name": "ชื่อ",
+    "expiration": "วันที่หมดอายุ",
+    "id": "ID",
+    "identifier": "รหัสระบุแอป",
+    "never": "ไม่เลย"
+  },
+  "pairing": {
+    "manage": "จัดการไฟล์การจับคู่",
+    "loading_apps": "กำลังโหลดแอป...",
+    "apps_loaded_success": "โหลดแอปเรียบร้อยแล้ว!",
+    "failed_load_apps": "การโหลดแอปล้มเหลว",
+    "placing_pairing_file": "กำลังวางไฟล์การจับคู่...",
+    "pairing_file_placed_success": "วางไฟล์การจับคู่เรียบร้อยแล้ว!",
+    "failed_place_pairing": "การวางไฟล์การจับคู่ล้มเหลว",
+    "loading_app": "กำลังโหลดแอป...",
+    "no_supported_apps_found": "ไม่พบแอปที่รองรับ",
+    "name": "ชื่อ",
+    "bundle_id": "Bundle ID",
+    "place_pairing_file": "วางไฟล์การจับคู่",
+    "place": "วาง",
+    "advanced_export_title": "ขั้นสูง: ส่งออกไฟล์การจับคู่",
+    "advanced_export_message": "ไม่แนะนำ ยกเว้นคุณรู้ว่ากำลังทำอะไรอยู่ คลิกปุ่ม \"วาง\" ที่อยู่ด้านข้างรายการแอปเพื่อส่งไฟล์ไปยังแอปโดยตรงแทนเพื่อความปลอดภัย คุณแน่ใจหรือไม่ว่ายังคงต้องการส่งออกไฟล์การจับคู่?",
+    "exporting_pairing_file": "กำลังส่งออกไฟล์การจับคู่...",
+    "pairing_file_exported_success": "ส่งออกไฟล์การจับคู่เรียบร้อยแล้ว!",
+    "failed_export_pairing_file": "การส่งออกไฟล์การจับคู่ล้มเหลว",
+    "export_not_recommended": "ส่งออก (ไม่แนะนำ)",
+    "refresh_installed_apps": "รีเฟรชรายการแอปที่ติดตั้งแล้ว",
+    "place_all": "วางทุกแอป"
+  },
+  "settings": {
+    "anisette_server": "เซิร์ฟเวอร์ Anisette:",
+    "custom_anisette_placeholder": "กำหนดค่าเซิร์ฟเวอร์ Anisette เอง",
+    "custom_anisette": "กำหนดเอง",
+    "use_custom_anisette": "ใช้ค่าเซิร์ฟเวอร์ Anisette ที่กำหนดเอง",
+    "back_preset_servers": "กลับไปยังเซิร์ฟเวอร์ที่ตั้งค่าไว้ล่วงหน้า",
+    "reset_anisette_title": "รีเซ็ตสถานะ Anisette",
+    "reset_anisette_message": "คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตสถานะ Anisette? คุณจะต้องป้อนรหัสการยืนยันตัวตนแบบสองปัจจัยอีกครั้งหนึ่ง",
+    "resetting_anisette_state": "กำลังรีเซ็ตสถานะ Anisette...",
+    "anisette_state_reset_success": "รีเซ็ตสถานะ Anisette เรียบร้อยแล้ว!",
+    "anisette_state_not_found": "ไม่มีสถานะของ Anisette ใดๆ ที่จะรีเซ็ต",
+    "failed_reset_anisette_state": "การรีเซ็ตสถานะ Anisette ล้มเหลว",
+    "view_logs": "ดู Logs",
+    "logs": "Logs",
+    "log_level": "ระดับ Log:",
+    "no_logs_yet": "ยังไม่มี Logs ในตอนนี้",
+    "debug": "ดีบั๊ก",
+    "info": "ข้อมูล",
+    "warn": "คำเตือน",
+    "error": "ข้อผิดพลาด",
+    "language_hint": "คุณสามารถช่วยเหลือในการแปลภาษาได้ <translation>ที่นี่</translation>.",
+    "delete_stored_rppairing": "ลบไฟล์การจับคู่ที่จัดเก็บไว้",
+    "delete_stored_rppairing_message": "คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์การจับคู่ที่จัดเก็บไว้ในอุปกรณ์นี้? คุณอาจต้องจับคู่กับแอปใหม่อีกครั้ง",
+    "deleting_stored_rppairing": "กำลังลบไฟล์การจับคู่ที่จัดเก็บไว้...",
+    "stored_rppairing_deleted_success": "ลบไฟล์การจับคู่ที่จัดเก็บไว้เรียบร้อยแล้ว!",
+    "failed_delete_stored_rppairing": "การลบไฟล์การจับคู่ที่จัดเก็บไว้ล้มเหลว",
+    "dont_use_keyring": "ไม่ใช้พวงกุญแจ",
+    "dont_use_keyring_message": "การดำเนินการนี้จะทำให้ iloader มีความปลอดภัยน้อยลง เนื่องจากมีการจัดเก็บไฟล์การจับคู่, สถานะ Anisette และใบรับรองต่างๆ ไว้บนดิสก์ โปรดเปิดใช้งานตัวเลือกนี้ก็ต่อเมื่อการจัดเก็บข้อมูลในพวงกุญแจตามค่าเริ่มต้นไม่สามารถใช้งานได้ และคุณเข้าใจถึงความเสี่ยงที่อาจเกิดขึ้นแล้วเท่านั้น"
+  },
+  "dialog": {
+    "confirm": "ยืนยัน",
+    "cancel": "ยกเลิก"
+  },
+  "error": {
+    "title": "เกิดข้อผิดพลาด: {{msg}}",
+    "unknown": "ไม่ทราบ",
+    "suggestions_heading": "คำแนะนำ",
+    "suggestions": {
+      "underage": [
+        "บัญชี Apple ของคุณอาจมีอายุต่ำกว่าที่กำหนดในการใช้บริการของนักพัฒนา"
+      ],
+      "account_locked": [
+        "ไม่ต้องตกใจ! เหตุการณ์นี้มักเกิดขึ้นหลังจากพยายามลงชื่อเข้าใช้ไม่สำเร็จหลายครั้ง แต่ไม่มีอันตรายใดๆ ทั้งสิ้น",
+        "ไปที่ ((link:https://iforgot.apple.com/)) เพื่อปลดล็อกบัญชีของคุณ"
+      ],
+      "auth": [
+        "ตรวจสอบให้แน่ใจว่าข้อมูลประจำตัวของคุณถูกต้องแล้วลองใหม่อีกครั้ง แม้ว่าข้อมูลดังกล่าวจะถูกต้องอยู่แล้วก็ตาม",
+        "หากปัญหายังคงอยู่ ให้ลองใช้บัญชี Apple อื่น",
+        "ไม่รองรับการยืนยันตัวตนแบบสองปัจจัยด้วย Security Key หากเป็นไปได้ โปรดใช้บัญชี Apple ที่ไม่มีการตั้งค่าการยืนยันตัวตนแบบสองปัจจัย หรือใช้บัญชี Apple ที่ตั้งค่าการยืนยันตัวตนแบบสองปัจจัยผ่านอุปกรณ์ที่เชื่อถือได้แทน"
+      ],
+      "download": [
+        "ดาวน์โหลด SideStore ด้วยตนเองจาก ((link:https://github.com/SideStore/SideStore/releases)) และใช้ปุ่ม \"นำเข้าไฟล์ IPA\" เพื่อติดตั้งแอป"
+      ],
+      "house_arrest": [
+        "[ios::26.3]ตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณไม่ได้อยู่ในรุ่นเบต้าสำหรับนักพัฒนาซอฟต์แวร์ iOS 26.3 เนื่องจากมีข้อบกพร่องเกี่ยวกับบริการ House Arrest"
+      ],
+      "pairing": [
+        "ลองเชื่อมต่ออุปกรณ์ใหม่ แล้วรันคำสั่งอีกครั้ง",
+        "โปรดตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณมีการตั้งรหัสผ่านไว้แล้ว",
+        "โปรดตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณเชื่อมต่อผ่านสาย USB ไม่ใช่การเชื่อมต่อแบบไร้สาย"
+      ],
+      "canceled": [],
+      "operation_update": [],
+      "usbmuxd": [
+        "[platform::windows]โปรดตรวจสอบให้แน่ใจว่าคุณได้ติดตั้ง ((link:https://apple.co/ms:iTunes)) ไว้แล้ว และตรวจสอบว่าโปรแกรมสามารถตรวจพบอุปกรณ์ของคุณได้",
+        "[platform::windows]โปรดถอนการติดตั้ง iTunes และ Apple Mobile Device Support จากนั้นติดตั้ง \"Apple Devices\" จาก Microsoft Store",
+        "[platform::linux]โปรดตรวจสอบให้แน่ใจว่าได้ติดตั้งและเรียกใช้งาน usbmuxd แล้ว"
+      ],
+      "trust": [
+        "ปลดล็อกอุปกรณ์ของคุณ ไปที่หน้าจอหลัก แล้วกดยอมรับข้อความแจ้งเตือนให้เชื่อถืออุปกรณ์หากปรากฏขึ้นมา"
+      ],
+      "device_coms": [
+        "โปรดตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณเชื่อมต่อกับคอมพิวเตอร์อย่างถูกต้องแล้ว",
+        "ถอดอุปกรณ์ออกแล้วเสียบใหม่ หากปัญหายังคงอยู่ ให้ลองเปลี่ยนไปใช้พอร์ต USB หรือสายอื่น"
+      ],
+      "not_logged_in": ["โปรดลงชื่อเข้าใช้บัญชี Apple ของคุณก่อน"],
+      "no_device_selected": ["โปรดเลือกอุปกรณ์ก่อนดำเนินการต่อ"],
+      "anisette": [
+        "โปรดตรวจสอบให้แน่ใจว่าคอมพิวเตอร์ของคุณเชื่อมต่อกับอินเทอร์เน็ตแล้ว",
+        "เปลี่ยนเซิร์ฟเวอร์ Anisette ของคุณ โดยลองใช้เซิร์ฟเวอร์อื่นๆ",
+        "โปรดตรวจสอบให้แน่ใจว่าคุณสามารถเข้าถึง ((link:{{anisetteServerUrl}})) ผ่านเบราว์เซอร์ได้"
+      ],
+      "keyring": [
+        "ลองเปิดใช้งานตัวเลือก \"ไม่ใช้พวงกุญแจ\" ในการตั้งค่าเพื่อแก้ไขปัญหานี้ โปรดทราบว่าวิธีนี้มีความปลอดภัยน้อยกว่า"
+      ],
+      "misc": [
+        "โปรดลองใหม่อีกครั้ง นอกจากนี้การรีสตาร์ตแอป, คอมพิวเตอร์ หรือโทรศัพท์ของคุณอาจช่วยได้เช่นกัน"
+      ],
+      "admin": [
+        "โปรดลองเรียกใช้งานแอปพลิเคชันด้วยสิทธิ์ระดับสูง (as administrator/root)"
+      ],
+      "filesystem": [
+        "โปรดตรวจสอบให้แน่ใจว่า iloader มีสิทธิ์ในการอ่านและเขียนไฟล์บนอุปกรณ์ของคุณ"
+      ],
+      "not_enough_app_ids": [
+        "คุณมี App ID ไม่เพียงพอสำหรับการติดตั้งแอปนี้",
+        "โปรดรอให้ App ID หมดอายุหลังจากผ่านไป 7 วัน (ไม่สามารถลบก่อนหน้านั้นได้) จากนั้นลองใหม่อีกครั้ง",
+        "การติดตั้งแอปผ่าน SideStore บางครั้งช่วยให้คุณใช้ App ID น้อยลงได้ คุณสามารถลองติดตั้งผ่านช่องทางนั้นได้"
+      ],
+      "max_apps": [
+        "คุณสามารถติดตั้งแอปจากภายนอก (Sideload) ได้สูงสุดเพียง 3 แอปในเวลาเดียวกัน หากใช้บัญชี Apple แบบฟรี",
+        "โปรดลบแอปอื่นๆ ที่ติดตั้งจากแหล่งภายนอกออก เพื่อติดตั้งแอปนี้",
+        "แอปที่หมดอายุแล้วยังคงถูกนับรวมอยู่ในขีดจำกัดจำนวนแอป 3 แอป"
+      ]
+    },
+    "support_message": "หากปัญหายังคงอยู่ ให้กด \"คัดลอกไปยังคลิปบอร์ด\" แล้วส่งข้อผิดพลาดที่คัดลอกมานั้นไปยัง <discord>Discord</discord> หรือแจ้งปัญหาผ่าน <github>GitHub issue</github> เพื่อขอรับความช่วยเหลือ"
+  },
+  "update": {
+    "new_version_available": "มีเวอร์ชันใหม่พร้อมให้ใช้งาน: {{version}} คุณต้องการอัปเดตหรือไม่?",
+    "updating": "กำลังอัปเดต...",
+    "downloaded_restarting": "ดาวน์โหลดการอัปเดตแล้ว! กำลังรีสตาร์ทแอป...",
+    "failed_download": "การดาวน์โหลดอัปเดตล้มเหลว: {{error}}"
+  }
+}

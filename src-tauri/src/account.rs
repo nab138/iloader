@@ -138,7 +138,7 @@ pub fn invalidate_account(sideloader_state: State<'_, SideloaderMutex>) {
 
 #[tauri::command]
 pub fn reset_anisette_state() -> Result<bool, AppError> {
-    let state_entry = Entry::new("iloader", "anisette_state").map_err(|e| {
+    let state_entry = Entry::new("iloader", "ani_state").map_err(|e| {
         AppError::KeyringWithMessage(
             "Failed to create keyring entry for anisette".into(),
             e.to_string(),

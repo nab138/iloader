@@ -3,11 +3,12 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
 const languages = [
+  ["hyw_am", "Արեւմտեահայերէն"],
   ["az", "Azərbaycan"],
   ["ca", "Català"],
   ["en", "English"],
   ["el", "Ελληνικά"],
-  ["am", "Հայերեն"],
+  ["hye_am", "Արևելյահայերեն"],
   ["es", "Español"],
   ["it", "Italiano"],
   ["ge", "ქართული"],

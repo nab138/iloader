@@ -34,8 +34,8 @@ const languages = [
   ["kh", "ភាសាខ្មែរ"],
   ["id", "Bahasa Indonesia"],
   ["pt_pt", "Português (Portugal)"],
-  ["pt_br", "Português (Brasileiro)"]
-  ["th", "ภาษาไทย"]
+  ["pt_br", "Português (Brasileiro)"],
+  ["th", "ภาษาไทย"],
 ] as const;
 
 export const sortedLanguages = [...languages].sort((a, b) =>

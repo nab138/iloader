@@ -1,6 +1,9 @@
 use futures::FutureExt;
 use isideload::{
-    anisette::{AnisetteClientInfo, remote_v3::RemoteV3AnisetteProvider},
+    anisette::{
+        AnisetteClientInfo,
+        remote_v3::{ANISETTE_STATE_KEY, RemoteV3AnisetteProvider},
+    },
     auth::apple_account::{AppleAccount, TwoFactorCallbackParams, TwoFactorCallbackResponse},
     dev::{
         app_ids::{AppIdsApi, ListAppIdsResponse},
@@ -137,28 +140,22 @@ pub fn invalidate_account(sideloader_state: State<'_, SideloaderMutex>) {
 }
 
 #[tauri::command]
-pub fn reset_anisette_state() -> Result<bool, AppError> {
-    let state_entry = Entry::new("iloader", "ani_state").map_err(|e| {
-        AppError::KeyringWithMessage(
-            "Failed to create keyring entry for anisette".into(),
-            e.to_string(),
-        )
-    })?;
+pub fn reset_anisette_state(
+    app: AppHandle, // sideloader_state: State<'_, SideloaderMutex>,
+) -> Result<bool, AppError> {
+    // I failed to consider when designing the api like this that it would require you to be signed in...
+    // maybe i should try thinking ahead
+    // let mut sideloader = SideloaderGuard::take(&sideloader_state)?;
+    // let provider_guard = sideloader
+    //     .get_mut()
+    //     .get_dev_session()
+    //     .get_anisette_provider();
+    // let provider = provider_guard.read().await;
+    // let res = provider.reset_anisette_state()?;
 
-    match state_entry.delete_credential() {
-        Ok(_) => {
-            debug!("Anisette state deleted from keyring.");
-            Ok(true)
-        }
-        Err(keyring::Error::NoEntry) => {
-            debug!("No existing anisette state found in keyring, nothing to delete.");
-            Ok(false)
-        }
-        Err(e) => Err(AppError::KeyringWithMessage(
-            "Failed to delete anisette state".into(),
-            e.to_string(),
-        )),
-    }
+    let storage = create_sideloading_storage(&app)?;
+    let res = storage.delete(ANISETTE_STATE_KEY)?;
+    Ok(res)
 }
 
 async fn login(

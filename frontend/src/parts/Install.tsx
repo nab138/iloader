@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { MonitorDown, MonitorUp, Signature } from "lucide-react";
+import { SquareArrowDownEnter } from "lucide-react";
 import {
   exportLiveContainerOperation,
   exportSideStoreOperation,
@@ -29,6 +29,8 @@ import {
 } from "@/lib/OperationContext";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
+import { apps } from "@/lib/apps";
+import { useState } from "react";
 
 export type variant =
   | "stable"
@@ -38,114 +40,77 @@ export type variant =
   | "altstore";
 
 function Install({ wizardMode }: { wizardMode?: boolean }) {
-  const { selectedDevice, loggedInAs, variant, setVariant } = useSideloader();
+  // const { selectedDevice, loggedInAs, variant, setVariant } = useSideloader();
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
 
-  const dropdown = (
-    <Field className="w-full">
-      <FieldLabel>{t("next.install.variant_description")}</FieldLabel>
-      <Select
-        value={variant}
-        onValueChange={(value) => setVariant(value as variant)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Variant" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="stable">{t("app.sidestore_stable")}</SelectItem>
-            <SelectItem value="nightly">
-              {t("app.sidestore_nightly")}
-            </SelectItem>
-            <SelectItem value="lcstable">
-              {t("app.livecontainer_sidestore_stable")}
-            </SelectItem>
-            <SelectItem value="lcnightly">
-              {t("app.livecontainer_sidestore_nightly")}
-            </SelectItem>
-            <SelectItem value="altstore">{t("next.altstore.app")}</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+  const [variantOverrides, setVariantOverrides] = useState<
+    Record<string, variant>
+  >({});
 
-      <FieldDescription>{t("next.install.variant_hint")}</FieldDescription>
-    </Field>
+  const content = (
+    <div
+      className={"grid h-full w-full grid-cols-1 md:grid-cols-2 md:grid-rows-2"}
+    >
+      <section className="p-6 border-b md:border-r">
+        <h3>Available Apps</h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {apps.map((app) => (
+            <Button variant="outline" className="h-auto p-2">
+              {app.iconUrl && (
+                <img
+                  src={app.iconUrl}
+                  className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                />
+              )}
+              <p className="text-base ml-1">{app.name}</p>
+              {app.variants.length > 1 && (
+                <Select
+                  value={variantOverrides[app.name] || app.variants[0].name}
+                  onValueChange={(value) => {
+                    setVariantOverrides((current) => ({
+                      ...current,
+                      [app.name]: value as variant,
+                    }));
+                  }}
+                >
+                  <SelectTrigger className="ml-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {app.variants.map((variant) => (
+                      <SelectItem key={variant.name} value={variant.name}>
+                        {variant.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Button>
+          ))}
+        </div>
+      </section>
+      <section className="p-6 border-b">
+        <h3>Jailbreak</h3>
+      </section>
+      <section className="md:col-span-2">
+        <Button
+          className="w-full h-full flex justify-center align-center flex-col"
+          variant="ghost"
+        >
+          <SquareArrowDownEnter className="size-10" />
+          <p className="text-lg">Or, Import .IPA</p>
+        </Button>
+      </section>
+    </div>
   );
 
-  const buttons = (
-    <>
-      {!loggedInAs && <p>{t("app.must_be_logged_in")}</p>}
-      {!selectedDevice && loggedInAs && <p>{t("app.must_select_device")}</p>}
-      <div className={wizardMode ? "flex gap-2 justify-center" : "flex gap-2"}>
-        <Button
-          disabled={!selectedDevice || !loggedInAs}
-          onClick={() => {
-            if (variant === "altstore") {
-              startOperation(installAltStoreOperation, false, false);
-            } else if (variant === "stable" || variant === "nightly") {
-              startOperation(
-                installSideStoreOperation,
-                false,
-                variant === "nightly",
-              );
-            } else {
-              startOperation(
-                installLiveContainerOperation,
-                true,
-                variant === "lcnightly",
-              );
-            }
-          }}
-        >
-          <MonitorDown />
-          {t("next.guided.step_3_title")}
-        </Button>
-        <Button
-          disabled={!selectedDevice || !loggedInAs}
-          onClick={() => startOperation(sideloadOperation)}
-          variant="outline"
-        >
-          <MonitorUp />
-          {t("app.import_ipa")}
-        </Button>
-        {!wizardMode && (
-          <Button
-            disabled={!loggedInAs}
-            onClick={() => {
-              if (variant === "altstore") {
-                toast.error("Exporting AltStore is not supported yet.");
-                // startOperation(exportAltStoreOperation, false, false);
-              } else if (variant === "stable" || variant === "nightly") {
-                startOperation(
-                  exportSideStoreOperation,
-                  false,
-                  variant === "nightly",
-                );
-              } else {
-                startOperation(
-                  exportLiveContainerOperation,
-                  true,
-                  variant === "lcnightly",
-                );
-              }
-            }}
-            variant="outline"
-          >
-            <Signature />
-            {t("next.install.export_signed")}
-          </Button>
-        )}
-      </div>
-    </>
-  );
   if (wizardMode) {
     return (
-      <div className="flex flex-col items-center">
-        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3">
-          {dropdown}
-          {buttons}
+      <div className="flex flex-col items-center h-full">
+        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3 h-full w-full">
+          {content}
         </div>
       </div>
     );
@@ -156,10 +121,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         <CardTitle className="text-xl">{t("next.install.title")}</CardTitle>
         <CardDescription>{t("next.install.description")}</CardDescription>
       </CardHeader>
-      <CardContent className="h-full">{dropdown}</CardContent>
-      <CardFooter className="flex gap-2 flex-col items-start">
-        {buttons}
-      </CardFooter>
+      <CardContent className="h-full">{content}</CardContent>
     </Card>
   );
 }

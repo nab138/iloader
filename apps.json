@@ -1,0 +1,40 @@
+[
+  {
+    "name": "SideStore",
+    "iconUrl": "https://docs.sidestore.io/img/logo.png",
+    "variants": [
+      {
+        "name": "Stable",
+        "downloadUrl": "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa"
+      },
+      {
+        "name": "Nightly",
+        "downloadUrl": "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa"
+      }
+    ]
+  },
+  {
+    "name": "AltStore",
+    "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/AltStore_logo_%28non-rounded%29.png",
+    "variants": [
+      {
+        "name": "Stable",
+        "altSourceUrl": "https://apps.altstore.io"
+      }
+    ]
+  },
+  {
+    "name": "LiveContainer+SideStore",
+    "iconUrl": "https://livecontainer.github.io/img/logo.png",
+    "variants": [
+      {
+        "name": "Stable",
+        "downloadUrl": "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer+SideStore.ipa"
+      },
+      {
+        "name": "Nightly",
+        "downloadUrl": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer+SideStore.ipa"
+      }
+    ]
+  }
+]

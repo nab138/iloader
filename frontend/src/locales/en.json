@@ -379,13 +379,9 @@
     },
     "operations": {
       "export_title": "Export Signed IPA",
-      "install_sidestore_step_sign": "Sign SideStore",
-      "install_sidestore_step_install": "Install SideStore",
-      "install_livecontainer_step_sign": "Sign LiveContainer+SideStore",
-      "install_livecontainer_step_install": "Install LiveContainer+SideStore",
-      "sideload_step_sign": "Sign App",
-      "sideload_step_install": "Install App",
-      "sideload_step_export": "Export Signed IPA"
+      "sideload_step_download": "Download {{app}}",
+      "sideload_step_sign": "Sign {{app}}",
+      "sideload_step_install": "Install {{app}}"
     },
     "misc": {
       "developed_by": "Developed by nab138",
@@ -412,11 +408,7 @@
     "altstore": {
       "title": "Installing AltStore",
       "success_title": "AltStore Installed!",
-      "success_message": "Open AltStore and select a server in settings to finish setting it up.",
-      "step_download": "Download AltStore",
-      "step_sign": "Sign AltStore",
-      "step_install": "Install AltStore",
-      "app": "AltStore (Classic)"
+      "success_message": "Open AltStore and select a server in settings to finish setting it up."
     },
     "error": {
       "support_message": "Please read and follow ALL advice. If the issue still persists, click \"Get Support\"",

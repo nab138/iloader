@@ -7,7 +7,6 @@ use iloader_core::{
     error::AppError,
 };
 use isideload::{
-    anisette::AnisetteClientInfo,
     anisette::remote_v3::RemoteV3AnisetteProvider,
     auth::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
@@ -115,8 +114,7 @@ async fn login(
         anisette_server
     };
 
-    let anisette_provider = RemoteV3AnisetteProvider::default()?
-        .set_url(&anisette_url);
+    let anisette_provider = RemoteV3AnisetteProvider::default_provider()?.set_url(&anisette_url);
 
     let mut account = AppleAccountBuilder::new(&email)
         .anisette_provider(anisette_provider)

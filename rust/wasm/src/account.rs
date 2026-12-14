@@ -39,7 +39,7 @@ pub async fn login(
     } else {
         anisette_server
     };
-    let anisette_provider = RemoteV3AnisetteProvider::default()?
+    let anisette_provider = RemoteV3AnisetteProvider::default_provider()?
         .set_websocket_proxy(Some("https://worker.nabdev.workers.dev/?url=".into()))?
         .set_storage(storage.clone())
         .set_url(&anisette_url);

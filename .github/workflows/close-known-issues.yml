@@ -23,17 +23,17 @@ jobs:
               {
                 id: "auth-22410",
                 pattern: /\bauth\s+error\s*[:：]?\s*-22410\b/i,
-                message: "Fixed in the latest version. Update iloader and reset anisette state, then try again."
+                message: "Should be fixed in the latest version. Update iloader, then try again."
               },
               {
                 id: "auth-22406",
                 pattern: /\bauth\s+error\s*[:：]?\s*-22406\b/i,
-                message: "Not an iloader issue. Check your password and try again."
+                message: "Likely not an iloader issue. Please double-check that you entered your password correctly and try again."
               },
               {
                 id: "auth-20970",
                 pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
-                message: "Not an iloader issue. Check your email and try again."
+                message: "Likely not an iloader issue. Please double-check that you entered your email correctly and try again."
               }
             ];
 

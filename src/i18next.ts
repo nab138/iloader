@@ -3,11 +3,12 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
 const languages = [
+  ["hyw_am", "Արեւմտեահայերէն"],
   ["az", "Azərbaycan"],
   ["ca", "Català"],
   ["en", "English"],
   ["el", "Ελληνικά"],
-  ["am", "Հայերեն"],
+  ["hye_am", "Արևելյահայերեն"],
   ["es", "Español"],
   ["it", "Italiano"],
   ["ge", "ქართული"],
@@ -33,7 +34,8 @@ const languages = [
   ["kh", "ភាសាខ្មែរ"],
   ["id", "Bahasa Indonesia"],
   ["pt_pt", "Português (Portugal)"],
-  ["pt_br", "Português (Brasileiro)"]
+  ["pt_br", "Português (Brasileiro)"],
+  ["th", "ภาษาไทย"],
 ] as const;
 
 export const sortedLanguages = [...languages].sort((a, b) =>

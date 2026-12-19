@@ -11,7 +11,7 @@ pub struct Operation<'a> {
     emitter: &'a dyn OperationUpdateEmitter,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Debug)]
 pub struct OperationUpdate<'a> {
     update_type: &'a str,
     step_id: &'a str,

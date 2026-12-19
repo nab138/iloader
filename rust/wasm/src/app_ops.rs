@@ -25,7 +25,7 @@ use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
 #[wasm_bindgen]
 pub async fn import_operation() -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("sideload".to_string(), &emitter);
+    let op = Operation::new("import".to_string(), &emitter);
     op.start("sign")?;
     let window = op.fail_if_err(
         "sign",
@@ -97,8 +97,8 @@ pub async fn import_operation() -> Result<(), WasmError> {
 #[wasm_bindgen]
 pub async fn sideload_operation(download_url: String, altsource: bool) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("install_sidestore".to_string(), &emitter);
-    let op_name = "install_sidestore".to_string();
+    let op = Operation::new("sideload".to_string(), &emitter);
+    let op_name = "sideload".to_string();
 
     op.start("download")?;
     let download = if altsource {

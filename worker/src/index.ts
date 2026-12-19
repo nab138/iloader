@@ -6,7 +6,7 @@ export default {
 				status: 204,
 				headers: {
 					'Access-Control-Allow-Origin': '*',
-					'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+					'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
 					'Access-Control-Allow-Headers': '*',
 					'Access-Control-Max-Age': '86400',
 				},
@@ -77,7 +77,7 @@ export default {
 		const response = await fetch(proxyRequest);
 		const corsResponse = new Response(response.body, response);
 		corsResponse.headers.set('Access-Control-Allow-Origin', '*');
-		corsResponse.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+		corsResponse.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
 		corsResponse.headers.set('Access-Control-Allow-Headers', '*');
 		return corsResponse;
 	},

@@ -10,6 +10,9 @@ import initWasm, {
   installed_pairing_apps,
   place_pairing_file,
   logout,
+  sideload_operation,
+  export_operation,
+  import_operation,
 } from "iloader-wasm";
 import type {
   AccountInfo,
@@ -186,15 +189,15 @@ export const wasmClient: iloaderAPI = {
     downloadUrl: string,
     altsource: boolean,
   ): Promise<void> {
-    throw new Error("Function not implemented.");
+    return sideload_operation(downloadUrl, altsource);
   },
   exportOperation: function (
     downloadUrl: string,
     altsource: boolean,
   ): Promise<void> {
-    throw new Error("Function not implemented.");
+    return export_operation(downloadUrl, altsource);
   },
   importOperation: function (): Promise<void> {
-    throw new Error("Function not implemented.");
+    return import_operation();
   },
 };

@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,43 +43,50 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         <h3>Available Apps</h3>
         <div className="mt-2 flex flex-wrap gap-2 w-full">
           {apps.map((app) => (
-            <Button
-              disabled={!selectedDevice || !loggedInAs}
+            <div
               key={app.name}
-              variant="outline"
-              className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
-              onClick={(e) => {
-                const variantName =
-                  variantOverrides[app.name] || app.variants[0].name;
-                const variant = app.variants.find(
-                  (v) => v.name === variantName,
-                );
-                if (!variant) {
-                  toast.error(
-                    `Variant ${variantName} not found for app ${app.name}`,
-                  );
-                  return;
-                }
-                startOperation(
-                  e.shiftKey && e.ctrlKey
-                    ? exportOperation
-                    : app.placePairing
-                      ? sideloadWithPairingOperation
-                      : sideloadNoPairingOperation,
-                  app.name,
-                  variant.downloadUrl ?? variant.altSourceUrl,
-                  variant.altSourceUrl !== undefined,
-                  app.successMessageKey,
-                );
-              }}
+              className={buttonVariants({
+                variant: "outline",
+                className: "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+              })}
             >
-              {app.iconUrl && (
-                <img
-                  src={app.iconUrl}
-                  className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
-                />
-              )}
-              <p className="text-base truncate">{app.name}</p>
+              <Button
+                disabled={!selectedDevice || !loggedInAs}
+                variant="ghost"
+                className="h-auto min-w-0 flex-1 justify-start gap-2 p-0"
+                onClick={(e) => {
+                  const variantName =
+                    variantOverrides[app.name] || app.variants[0].name;
+                  const variant = app.variants.find(
+                    (v) => v.name === variantName,
+                  );
+                  if (!variant) {
+                    toast.error(
+                      `Variant ${variantName} not found for app ${app.name}`,
+                    );
+                    return;
+                  }
+                  startOperation(
+                    e.shiftKey && e.ctrlKey
+                      ? exportOperation
+                      : app.placePairing
+                        ? sideloadWithPairingOperation
+                        : sideloadNoPairingOperation,
+                    app.name,
+                    variant.downloadUrl ?? variant.altSourceUrl,
+                    variant.altSourceUrl !== undefined,
+                    app.successMessageKey,
+                  );
+                }}
+              >
+                {app.iconUrl && (
+                  <img
+                    src={app.iconUrl}
+                    className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                  />
+                )}
+                <p className="text-base truncate">{app.name}</p>
+              </Button>
               {app.variants.length > 1 && (
                 <Select
                   value={variantOverrides[app.name] || app.variants[0].name}
@@ -90,7 +97,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                     }));
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="shrink-0">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -102,7 +109,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                   </SelectContent>
                 </Select>
               )}
-            </Button>
+            </div>
           ))}
         </div>
       </section>
@@ -114,7 +121,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           className="w-full h-full flex justify-center align-center flex-col p-2"
           variant="ghost"
           onClick={() => {
-            startOperation(importOperation);
+            startOperation(importOperation, ".IPA");
           }}
         >
           <SquareArrowDownEnter className="size-10" />

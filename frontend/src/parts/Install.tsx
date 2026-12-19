@@ -50,21 +50,22 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
   >({});
 
   const content = (
-    <div
-      className={"grid h-full w-full grid-cols-1 md:grid-cols-2 md:grid-rows-2"}
-    >
-      <section className="p-6 border-b md:border-r">
+    <div className={"@container flex flex-wrap h-full w-full"}>
+      <section className="p-6 border-b @min-[720px]:border-r overflow-y-auto flex-1 min-w-[max(49%,360px)]">
         <h3>Available Apps</h3>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-2 w-full">
           {apps.map((app) => (
-            <Button variant="outline" className="h-auto p-2">
+            <Button
+              variant="outline"
+              className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+            >
               {app.iconUrl && (
                 <img
                   src={app.iconUrl}
                   className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
                 />
               )}
-              <p className="text-base ml-1">{app.name}</p>
+              <p className="text-base truncate">{app.name}</p>
               {app.variants.length > 1 && (
                 <Select
                   value={variantOverrides[app.name] || app.variants[0].name}
@@ -75,7 +76,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                     }));
                   }}
                 >
-                  <SelectTrigger className="ml-1">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -91,12 +92,12 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
           ))}
         </div>
       </section>
-      <section className="p-6 border-b">
+      <section className="p-6 border-b overflow-y-auto flex-1 min-w-[max(49%,360px)]">
         <h3>Jailbreak</h3>
       </section>
-      <section className="md:col-span-2">
+      <section className="md:col-span-2 flex-2 min-w-[90%] pt-4">
         <Button
-          className="w-full h-full flex justify-center align-center flex-col"
+          className="w-full h-full flex justify-center align-center flex-col p-2"
           variant="ghost"
         >
           <SquareArrowDownEnter className="size-10" />

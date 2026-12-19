@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Dopamine",
+    "iconUrl": "https://docs.sidestore.io/img/logo.png",
+    "variants": [
+      {
+        "name": "Stable",
+        "downloadUrl": "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa"
+      }
+    ]
+  }
+]

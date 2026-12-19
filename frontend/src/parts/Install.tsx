@@ -28,7 +28,8 @@ import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
 
 function Install({ wizardMode }: { wizardMode?: boolean }) {
-  const { selectedDevice, loggedInAs } = useSideloader();
+  const { selectedDevice, loggedInAs, jailbreakInfo, jailbreakApp } =
+    useSideloader();
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
@@ -52,7 +53,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                 })}
               >
                 <Button
-                  disabled={!selectedDevice || !loggedInAs}
+                  // disabled={!selectedDevice || !loggedInAs}
                   variant="ghost"
                   className="h-auto min-w-0 flex-1 justify-start gap-2 p-0"
                   onClick={(e) => {
@@ -114,9 +115,27 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
             ))}
           </div>
         </section>
-        <section className="p-6 border-b @min-[720px]:flex-1 @min-[720px]:border-l">
-          <h3>Jailbreak</h3>
-        </section>
+        {jailbreakInfo && jailbreakApp && (
+          <section className="p-6 border-b @min-[720px]:flex-1 @min-[720px]:border-l">
+            <div>
+              <h3>Reccomended Jailbreak</h3>
+              <div className="mt-2">
+                <Button
+                  variant="outline"
+                  className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                >
+                  {jailbreakInfo.info.icon && (
+                    <img
+                      src={"https://ios.cfw.guide/" + jailbreakInfo.info.icon}
+                      className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                    />
+                  )}
+                  <p className="text-base truncate">{jailbreakInfo.name}</p>
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
       <section className="pt-4 flex-1 flex flex-col">
         <Button

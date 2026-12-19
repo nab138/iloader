@@ -7,6 +7,8 @@ import React, {
 } from "react";
 import type { AccountInfo, DeviceInfo } from "./client";
 import { client } from "@/App";
+import { getDeviceJailbreak, type JailbreakEntry } from "./jailbreak";
+import { jailbreaks, type App } from "./apps";
 
 export const SideloaderContext = createContext<{
   selectedDevice: DeviceInfo | null;
@@ -29,6 +31,8 @@ export const SideloaderContext = createContext<{
   setWirelesslyPairedDevices: React.Dispatch<
     React.SetStateAction<DeviceInfo[]>
   >;
+  jailbreakInfo: JailbreakEntry | null;
+  jailbreakApp: App | null;
 }>({
   selectedDevice: null,
   loggedInAs: null,
@@ -46,6 +50,8 @@ export const SideloaderContext = createContext<{
   setWirelessPairingState: () => {},
   wirelesslyPairedDevices: [],
   setWirelesslyPairedDevices: () => {},
+  jailbreakInfo: null,
+  jailbreakApp: null,
 });
 
 export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -53,7 +59,7 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
   const [loggedInAs, setLoggedInAs] = useState<AccountInfo | null>(null);
-  const [guidedStep, setGuidedStep] = useState<number>(1);
+  const [guidedStep, setGuidedStep] = useState<number>(3);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [isPairing, setIsPairing] = useState<boolean>(false);
   const [wirelessPairingState, setWirelessPairingState] = useState<
@@ -65,6 +71,10 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   const [wirelesslyPairedDevices, setWirelesslyPairedDevices] = useState<
     DeviceInfo[]
   >([]);
+  const [jailbreakInfo, setJailbreakInfo] = useState<JailbreakEntry | null>(
+    null,
+  );
+  const [jailbreakApp, setJailbreakApp] = useState<App | null>(null);
   let unlistenRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -74,12 +84,26 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
       });
     }
 
+    (async () => {
+      const jailbreakInfo = await getDeviceJailbreak("iPhone12,1", "19B74");
+      setJailbreakInfo(jailbreakInfo);
+    })();
+
     return () => {
       if (unlistenRef.current) {
         unlistenRef.current();
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (jailbreakInfo) {
+      const app = jailbreaks.find((app) => app.name === jailbreakInfo?.name);
+      setJailbreakApp(app ?? null);
+    } else {
+      setJailbreakApp(null);
+    }
+  }, [jailbreakInfo, jailbreaks]);
 
   return (
     <SideloaderContext.Provider
@@ -100,6 +124,8 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
         setWirelessPairingState,
         wirelesslyPairedDevices,
         setWirelesslyPairedDevices,
+        jailbreakInfo,
+        jailbreakApp,
       }}
     >
       {children}

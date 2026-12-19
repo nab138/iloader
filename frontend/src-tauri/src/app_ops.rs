@@ -32,7 +32,12 @@ pub async fn sideload_operation(
     let op = Operation::new("sideload".to_string(), &emitter);
     op.start("download")?;
     let download = if altsource {
-        get_altsource_download_url(&download_url).await?
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&download_url)
+                .await
+                .map_err(AppError::from),
+        )?
     } else {
         download_url
     };
@@ -131,7 +136,12 @@ pub async fn export_operation(
     let op = Operation::new("export".to_string(), &emitter);
     op.start("download")?;
     let download = if altsource {
-        get_altsource_download_url(&download_url).await?
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&download_url)
+                .await
+                .map_err(AppError::from),
+        )?
     } else {
         download_url
     };

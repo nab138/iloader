@@ -4,6 +4,7 @@ use iloader_core::{
     operation::Operation,
     sideload::sign_and_install_app,
 };
+use isideload::sideload::application::SpecialApp;
 use std::sync::Mutex;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -81,7 +82,7 @@ pub async fn download_internal<'a>(
 pub async fn install_app_internal<'a>(
     op: &Operation<'a>,
     buffer: Vec<u8>,
-) -> Result<(), WasmError> {
+) -> Result<Option<SpecialApp>, WasmError> {
     let sideloader_mutex = SIDELOADER.get_or_init(|| Mutex::new(None));
     let mut sideloader_lock = op.fail_if_err(
         "sign",
@@ -115,7 +116,7 @@ pub async fn install_app_internal<'a>(
 
     let path = op.fail_if_err("sign", extract_ipa_to_vfs(&buffer, "/"))?;
 
-    sign_and_install_app(
+    Ok(sign_and_install_app(
         op,
         sideloader,
         &device_info,
@@ -125,9 +126,7 @@ pub async fn install_app_internal<'a>(
             yield_to_browser().await;
         },
     )
-    .await?;
-
-    Ok(())
+    .await?)
 }
 
 pub async fn yield_to_browser() {

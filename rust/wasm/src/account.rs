@@ -3,7 +3,6 @@ use iloader_core::{
     error::WasmError,
 };
 use isideload::{
-    anisette::AnisetteClientInfo,
     anisette::remote_v3::RemoteV3AnisetteProvider,
     auth::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},

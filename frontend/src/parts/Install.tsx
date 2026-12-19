@@ -38,94 +38,96 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
   >({});
 
   const content = (
-    <div className={"@container flex flex-wrap h-full w-full"}>
-      <section className="p-6 border-b @min-[720px]:border-r overflow-y-auto flex-1 min-w-[max(49%,360px)]">
-        <h3>Available Apps</h3>
-        <div className="mt-2 flex flex-wrap gap-2 w-full">
-          {apps.map((app) => (
-            <div
-              key={app.name}
-              className={buttonVariants({
-                variant: "outline",
-                className: "h-auto p-2 flex flex-wrap gap-2 max-w-full",
-              })}
-            >
-              <Button
-                disabled={!selectedDevice || !loggedInAs}
-                variant="ghost"
-                className="h-auto min-w-0 flex-1 justify-start gap-2 p-0"
-                onClick={(e) => {
-                  const variantName =
-                    variantOverrides[app.name] || app.variants[0].name;
-                  const variant = app.variants.find(
-                    (v) => v.name === variantName,
-                  );
-                  if (!variant) {
-                    toast.error(
-                      `Variant ${variantName} not found for app ${app.name}`,
-                    );
-                    return;
-                  }
-                  startOperation(
-                    e.shiftKey && e.ctrlKey
-                      ? exportOperation
-                      : app.placePairing
-                        ? sideloadWithPairingOperation
-                        : sideloadNoPairingOperation,
-                    app.name,
-                    variant.downloadUrl ?? variant.altSourceUrl,
-                    variant.altSourceUrl !== undefined,
-                    app.successMessageKey,
-                  );
-                }}
+    <div className="@container flex flex-col min-h-full flex-1 w-full">
+      <div className="flex flex-col @min-[720px]:flex-row">
+        <section className="p-6 border-b @min-[720px]:border-r @min-[720px]:flex-1">
+          <h3>Available Apps</h3>
+          <div className="mt-2 flex flex-wrap gap-2 w-full">
+            {apps.map((app) => (
+              <div
+                key={app.name}
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+                })}
               >
-                {app.iconUrl && (
-                  <img
-                    src={app.iconUrl}
-                    className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
-                  />
-                )}
-                <p className="text-base truncate">{app.name}</p>
-              </Button>
-              {app.variants.length > 1 && (
-                <Select
-                  value={variantOverrides[app.name] || app.variants[0].name}
-                  onValueChange={(value) => {
-                    setVariantOverrides((current) => ({
-                      ...current,
-                      [app.name]: value,
-                    }));
+                <Button
+                  disabled={!selectedDevice || !loggedInAs}
+                  variant="ghost"
+                  className="h-auto min-w-0 flex-1 justify-start gap-2 p-0"
+                  onClick={(e) => {
+                    const variantName =
+                      variantOverrides[app.name] || app.variants[0].name;
+                    const variant = app.variants.find(
+                      (v) => v.name === variantName,
+                    );
+                    if (!variant) {
+                      toast.error(
+                        `Variant ${variantName} not found for app ${app.name}`,
+                      );
+                      return;
+                    }
+                    startOperation(
+                      e.shiftKey && e.ctrlKey
+                        ? exportOperation
+                        : app.placePairing
+                          ? sideloadWithPairingOperation
+                          : sideloadNoPairingOperation,
+                      app.name,
+                      variant.downloadUrl ?? variant.altSourceUrl,
+                      variant.altSourceUrl !== undefined,
+                      app.successMessageKey,
+                    );
                   }}
                 >
-                  <SelectTrigger className="shrink-0">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {app.variants.map((variant) => (
-                      <SelectItem key={variant.name} value={variant.name}>
-                        {variant.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="p-6 border-b overflow-y-auto flex-1 min-w-[max(49%,360px)]">
-        <h3>Jailbreak</h3>
-      </section>
-      <section className="md:col-span-2 flex-2 min-w-[90%] pt-4">
+                  {app.iconUrl && (
+                    <img
+                      src={app.iconUrl}
+                      className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                    />
+                  )}
+                  <p className="text-base truncate">{app.name}</p>
+                </Button>
+                {app.variants.length > 1 && (
+                  <Select
+                    value={variantOverrides[app.name] || app.variants[0].name}
+                    onValueChange={(value) => {
+                      setVariantOverrides((current) => ({
+                        ...current,
+                        [app.name]: value,
+                      }));
+                    }}
+                  >
+                    <SelectTrigger className="shrink-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {app.variants.map((variant) => (
+                        <SelectItem key={variant.name} value={variant.name}>
+                          {variant.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="p-6 border-b @min-[720px]:flex-1">
+          <h3>Jailbreak</h3>
+        </section>
+      </div>
+      <section className="pt-4 flex-1 flex flex-col">
         <Button
-          className="w-full h-full flex justify-center align-center flex-col p-2"
+          className="w-full h-auto flex-1 flex justify-center align-center flex-col p-2"
           variant="ghost"
           onClick={() => {
             startOperation(importOperation, ".IPA");
           }}
         >
-          <SquareArrowDownEnter className="size-10" />
-          <p className="text-lg">Or, Import .IPA</p>
+          <SquareArrowDownEnter className="size-6 lg:size-10" />
+          <p className="text-base lg:text-lg">Or, Import .IPA</p>
         </Button>
       </section>
     </div>
@@ -133,8 +135,8 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
 
   if (wizardMode) {
     return (
-      <div className="flex flex-col items-center h-full">
-        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3 h-full w-full">
+      <div className="flex flex-col items-center h-full min-h-0 w-full overflow-y-auto">
+        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3 min-h-full w-full">
           {content}
         </div>
       </div>

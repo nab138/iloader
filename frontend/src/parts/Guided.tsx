@@ -34,7 +34,7 @@ function Guided() {
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader>
+      <CardHeader className="shrink-0">
         <CardTitle className="text-xl">{t("next.guided.title")}</CardTitle>
         <CardDescription>{t("next.guided.description")}</CardDescription>
         <div className="mt-6 px-2 md:px-5">
@@ -73,14 +73,14 @@ function Guided() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="h-full gap-2 flex flex-col align-start justify-start">
+      <CardContent className="flex-1 min-h-0 overflow-y-auto gap-2 flex flex-col align-start justify-start">
         {guidedStep === 1 && <Devices wizardMode />}
         {guidedStep === 2 && (
           <Account wizardMode progressWizardCallback={() => setGuidedStep(3)} />
         )}
         {guidedStep === 3 && <Install wizardMode />}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="shrink-0">
         <div className="flex gap-2 flex-wrap">
           <Dialog>
             <DialogTrigger asChild>

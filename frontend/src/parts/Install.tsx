@@ -40,7 +40,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
   const content = (
     <div className="@container flex flex-col min-h-full flex-1 w-full">
       <div className="flex flex-col @min-[720px]:flex-row">
-        <section className="p-6 border-b @min-[720px]:border-r @min-[720px]:flex-1">
+        <section className="p-6 border-b @min-[720px]:flex-1">
           <h3>Available Apps</h3>
           <div className="mt-2 flex flex-wrap gap-2 w-full">
             {apps.map((app) => (
@@ -114,7 +114,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
             ))}
           </div>
         </section>
-        <section className="p-6 border-b @min-[720px]:flex-1">
+        <section className="p-6 border-b @min-[720px]:flex-1 @min-[720px]:border-l">
           <h3>Jailbreak</h3>
         </section>
       </div>

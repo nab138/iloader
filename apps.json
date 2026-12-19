@@ -1,6 +1,8 @@
 [
   {
     "name": "SideStore",
+    "placePairing": true,
+    "successMessageKey": "operations.install_sidestore_success_message",
     "iconUrl": "https://docs.sidestore.io/img/logo.png",
     "variants": [
       {
@@ -15,6 +17,7 @@
   },
   {
     "name": "AltStore",
+    "successMessageKey": "next.altstore.success_message",
     "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/AltStore_logo_%28non-rounded%29.png",
     "variants": [
       {
@@ -24,7 +27,9 @@
     ]
   },
   {
-    "name": "LiveContainer+SideStore",
+    "name": "LC+SideStore",
+    "successMessageKey": "operations.install_livecontainer_success_message",
+    "placePairing": true,
     "iconUrl": "https://livecontainer.github.io/img/logo.png",
     "variants": [
       {

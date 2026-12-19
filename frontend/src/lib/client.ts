@@ -64,14 +64,9 @@ export interface iloaderAPI {
 
   listen<T>(event: string, callback: (data: T) => void): Promise<() => void>;
 
-  installSidestoreOperation(
-    nightly: boolean,
-    livecontainer: boolean,
-  ): Promise<void>;
-  exportAppOperation(nightly: boolean, livecontainer: boolean): Promise<void>;
-  installAltstoreOperation(): Promise<void>;
-  exportAltStoreOperation(): Promise<void>;
-  installAppOperation(): Promise<void>;
+  sideloadOperation(downloadUrl: string, altsource: boolean): Promise<void>;
+  exportOperation(downloadUrl: string, altsource: boolean): Promise<void>;
+  importOperation(): Promise<void>;
 
   getCertificates(): Promise<Certificate[]>;
 

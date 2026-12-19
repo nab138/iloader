@@ -3,15 +3,12 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -19,34 +16,25 @@ import {
 import { useTranslation } from "react-i18next";
 import { SquareArrowDownEnter } from "lucide-react";
 import {
-  exportLiveContainerOperation,
-  exportSideStoreOperation,
-  installAltStoreOperation,
-  installLiveContainerOperation,
-  installSideStoreOperation,
-  sideloadOperation,
+  exportOperation,
+  importOperation,
+  sideloadNoPairingOperation,
+  sideloadWithPairingOperation,
   useOperations,
 } from "@/lib/OperationContext";
-import { useSideloader } from "@/lib/SideloaderContext";
-import { toast } from "sonner";
 import { apps } from "@/lib/apps";
 import { useState } from "react";
-
-export type variant =
-  | "stable"
-  | "nightly"
-  | "lcstable"
-  | "lcnightly"
-  | "altstore";
+import { useSideloader } from "@/lib/SideloaderContext";
+import { toast } from "sonner";
 
 function Install({ wizardMode }: { wizardMode?: boolean }) {
-  // const { selectedDevice, loggedInAs, variant, setVariant } = useSideloader();
+  const { selectedDevice, loggedInAs } = useSideloader();
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
 
   const [variantOverrides, setVariantOverrides] = useState<
-    Record<string, variant>
+    Record<string, string>
   >({});
 
   const content = (
@@ -56,8 +44,34 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         <div className="mt-2 flex flex-wrap gap-2 w-full">
           {apps.map((app) => (
             <Button
+              disabled={!selectedDevice || !loggedInAs}
+              key={app.name}
               variant="outline"
               className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+              onClick={(e) => {
+                const variantName =
+                  variantOverrides[app.name] || app.variants[0].name;
+                const variant = app.variants.find(
+                  (v) => v.name === variantName,
+                );
+                if (!variant) {
+                  toast.error(
+                    `Variant ${variantName} not found for app ${app.name}`,
+                  );
+                  return;
+                }
+                startOperation(
+                  e.shiftKey && e.ctrlKey
+                    ? exportOperation
+                    : app.placePairing
+                      ? sideloadWithPairingOperation
+                      : sideloadNoPairingOperation,
+                  app.name,
+                  variant.downloadUrl ?? variant.altSourceUrl,
+                  variant.altSourceUrl !== undefined,
+                  app.successMessageKey,
+                );
+              }}
             >
               {app.iconUrl && (
                 <img
@@ -72,7 +86,7 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                   onValueChange={(value) => {
                     setVariantOverrides((current) => ({
                       ...current,
-                      [app.name]: value as variant,
+                      [app.name]: value,
                     }));
                   }}
                 >
@@ -99,6 +113,9 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
         <Button
           className="w-full h-full flex justify-center align-center flex-col p-2"
           variant="ghost"
+          onClick={() => {
+            startOperation(importOperation);
+          }}
         >
           <SquareArrowDownEnter className="size-10" />
           <p className="text-lg">Or, Import .IPA</p>

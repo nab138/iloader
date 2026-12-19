@@ -3,28 +3,12 @@ use std::path::PathBuf;
 use idevice::{provider::IdeviceProvider, rsd::RsdHandshake, tcp::handle::AdapterHandle};
 use isideload::{
     dev::devices::DevicesApi,
-    sideload::sideloader::Sideloader,
+    sideload::{application::SpecialApp, sideloader::Sideloader},
     util::callbacks::{ExtensionsBehaviorCallback, MaxCertsCallback},
 };
 use tracing::info;
 
 use crate::{device::DeviceInfoWithPairing, error::AppError, operation::Operation};
-
-pub fn get_download_url(live_container: bool, nightly: bool) -> String {
-    let url = if live_container {
-        if nightly {
-            "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer+SideStore.ipa"
-        } else {
-            "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer+SideStore.ipa"
-        }
-    } else if nightly {
-        "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa"
-    } else {
-        "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa"
-    };
-    url.to_string()
-}
-
 pub async fn sign_and_install_app<F, Fut>(
     op: &Operation<'_>,
     sideloader: &mut Sideloader<impl MaxCertsCallback, impl ExtensionsBehaviorCallback>,
@@ -32,12 +16,13 @@ pub async fn sign_and_install_app<F, Fut>(
     device_provider: &impl IdeviceProvider,
     path: PathBuf,
     yield_callback: F,
-) -> Result<(), AppError>
+) -> Result<Option<SpecialApp>, AppError>
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
 {
-    let signed_app_path = sign_internal(op, sideloader, device_info, path, yield_callback).await?;
+    let (signed_app_path, special) =
+        sign_internal(op, sideloader, device_info, path, yield_callback).await?;
 
     op.fail_if_err(
         "install",
@@ -52,7 +37,7 @@ where
 
     op.complete("install")?;
 
-    Ok(())
+    Ok(special)
 }
 
 pub async fn sign_and_install_app_rsd<F, Fut>(
@@ -63,12 +48,13 @@ pub async fn sign_and_install_app_rsd<F, Fut>(
     handshake: &mut RsdHandshake,
     path: PathBuf,
     yield_callback: F,
-) -> Result<(), AppError>
+) -> Result<Option<SpecialApp>, AppError>
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
 {
-    let signed_app_path = sign_internal(op, sideloader, device_info, path, yield_callback).await?;
+    let (signed_app_path, special) =
+        sign_internal(op, sideloader, device_info, path, yield_callback).await?;
 
     op.fail_if_err(
         "install",
@@ -88,7 +74,7 @@ where
 
     op.complete("install")?;
 
-    Ok(())
+    Ok(special)
 }
 
 async fn sign_internal<F, Fut>(
@@ -97,7 +83,7 @@ async fn sign_internal<F, Fut>(
     device_info: &DeviceInfoWithPairing,
     path: PathBuf,
     yield_callback: F,
-) -> Result<PathBuf, AppError>
+) -> Result<(PathBuf, Option<SpecialApp>), AppError>
 where
     F: Fn() -> Fut,
     Fut: Future<Output = ()>,
@@ -117,7 +103,7 @@ where
 
     let _ = op.progress("sign", 0.2);
 
-    let (signed_app_path, _) = op.fail_if_err(
+    let out = op.fail_if_err(
         "sign",
         sideloader
             .sign_app(
@@ -140,7 +126,7 @@ where
 
     info!("Transferring App...");
 
-    Ok(signed_app_path)
+    Ok(out)
 }
 
 pub async fn sign_app<F, Fut, C, E>(

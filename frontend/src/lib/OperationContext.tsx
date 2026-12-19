@@ -7,7 +7,6 @@ import OperationView from "./OperationView";
 export type Operation = {
   id: string;
   titleKey: string;
-  successMessageKey?: string;
   successTitleKey?: string;
   steps: OperationStep[];
 };
@@ -26,6 +25,8 @@ export type OperationState = {
     step_id: string;
     extra_details: AppError;
   }[];
+  appName?: string;
+  successMessageKey?: string;
 };
 
 type OperationInfoUpdate = {
@@ -50,23 +51,23 @@ export type OperationUpdate =
   | OperationProgressUpdate
   | OperationFailedUpdate;
 
-export const installSideStoreOperation: Operation = {
-  id: "install_sidestore",
-  titleKey: "operations.install_sidestore_title",
-  successTitleKey: "operations.install_sidestore_success_title",
-  successMessageKey: "operations.install_sidestore_success_message",
+// TODO: Success message key
+export const sideloadWithPairingOperation: Operation = {
+  id: "sideload",
+  titleKey: "next.operations.sideload_title",
+  successTitleKey: "next.operations.sideload_success_title",
   steps: [
     {
       id: "download",
-      titleKey: "operations.install_sidestore_step_download",
+      titleKey: "next.operations.sideload_step_download",
     },
     {
       id: "sign",
-      titleKey: "next.operations.install_sidestore_step_sign",
+      titleKey: "next.operations.sideload_step_sign",
     },
     {
       id: "install",
-      titleKey: "next.operations.install_sidestore_step_install",
+      titleKey: "next.operations.sideload_step_install",
     },
     {
       id: "pairing",
@@ -76,75 +77,30 @@ export const installSideStoreOperation: Operation = {
   ],
 };
 
-export const installAltStoreOperation: Operation = {
-  id: "install_altstore",
-  titleKey: "next.altstore.title",
-  successTitleKey: "next.altstore.success_title",
-  successMessageKey: "next.altstore.success_message",
-  steps: [
-    {
-      id: "download",
-      titleKey: "next.altstore.step_download",
-    },
-    {
-      id: "sign",
-      titleKey: "next.altstore.step_sign",
-    },
-    {
-      id: "install",
-      titleKey: "next.altstore.step_install",
-    },
-  ],
-};
-
-export const exportAltStoreOperation: Operation = {
-  id: "export_altstore",
-  titleKey: "next.operations.export_title",
-  steps: [
-    {
-      id: "download",
-      titleKey: "next.altstore.step_download",
-    },
-    {
-      id: "sign",
-      titleKey: "next.altstore.step_sign",
-    },
-    {
-      id: "export",
-      titleKey: "next.operations.sideload_step_export",
-    },
-  ],
-};
-
-export const installLiveContainerOperation: Operation = {
-  id: "install_sidestore",
-  titleKey: "operations.install_livecontainer_title",
-  successTitleKey: "operations.install_livecontainer_success_title",
-  successMessageKey: "operations.install_livecontainer_success_message",
-  steps: [
-    {
-      id: "download",
-      titleKey: "operations.install_livecontainer_step_download",
-    },
-    {
-      id: "sign",
-      titleKey: "next.operations.install_livecontainer_step_sign",
-    },
-    {
-      id: "install",
-      titleKey: "next.operations.install_livecontainer_step_install",
-    },
-    {
-      id: "pairing",
-      titleKey: "operations.install_livecontainer_step_pairing",
-      hideProgress: true,
-    },
-  ],
-};
-
-export const sideloadOperation = {
+export const sideloadNoPairingOperation: Operation = {
   id: "sideload",
-  titleKey: "operations.sideload_title",
+  titleKey: "next.operations.sideload_title",
+  successTitleKey: "next.operations.sideload_success_title",
+  steps: [
+    {
+      id: "download",
+      titleKey: "next.operations.sideload_step_download",
+    },
+    {
+      id: "sign",
+      titleKey: "next.operations.sideload_step_sign",
+    },
+    {
+      id: "install",
+      titleKey: "next.operations.sideload_step_install",
+    },
+  ],
+};
+
+export const importOperation: Operation = {
+  id: "import",
+  titleKey: "next.operations.sideload_title",
+  successTitleKey: "next.operations.sideload_success_title",
   steps: [
     {
       id: "sign",
@@ -157,40 +113,22 @@ export const sideloadOperation = {
   ],
 };
 
-export const exportSideStoreOperation = {
+export const exportOperation: Operation = {
   id: "export",
   titleKey: "next.operations.export_title",
   steps: [
     {
       id: "download",
-      titleKey: "operations.install_sidestore_step_download",
+      titleKey: "next.operations.sideload_step_download",
     },
     {
       id: "sign",
-      titleKey: "next.operations.install_sidestore_step_sign",
+      titleKey: "next.operations.sideload_step_sign",
     },
     {
       id: "export",
-      titleKey: "next.operations.sideload_step_export",
-    },
-  ],
-};
-
-export const exportLiveContainerOperation = {
-  id: "export",
-  titleKey: "next.operations.export_title",
-  steps: [
-    {
-      id: "download",
-      titleKey: "operations.install_livecontainer_step_download",
-    },
-    {
-      id: "sign",
-      titleKey: "next.operations.install_livecontainer_step_sign",
-    },
-    {
-      id: "export",
-      titleKey: "next.operations.sideload_step_export",
+      titleKey: "next.operations.step_export",
+      hideProgress: true,
     },
   ],
 };
@@ -199,8 +137,10 @@ export const OperationContext = createContext<{
   state: OperationState | null;
   startOperation: (
     operation: Operation,
-    livecontainer?: boolean,
-    nightly?: boolean,
+    appName?: string,
+    downloadUrl?: string,
+    altsource?: boolean,
+    successMessageKey?: string,
   ) => Promise<void>;
   clearOperation: () => void;
 }>({
@@ -219,14 +159,18 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
   const startOperation = useCallback(
     async (
       operation: Operation,
-      livecontainer?: boolean,
-      nightly?: boolean,
+      appName?: string,
+      downloadUrl?: string,
+      altsource?: boolean,
+      successMessageKey?: string,
     ) => {
       setOperationState({
         current: operation,
         started: [],
         failed: [],
         completed: [],
+        appName,
+        successMessageKey,
       });
       return new Promise<void>(async (resolve, reject) => {
         const unlistenFn = await client.listen<OperationUpdate>(
@@ -273,22 +217,15 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
           },
         );
         try {
-          if (operation.id === "install_sidestore") {
-            await client.installSidestoreOperation(
-              nightly ?? false,
-              livecontainer ?? false,
+          if (operation.id === "sideload") {
+            await client.sideloadOperation(
+              downloadUrl ?? "",
+              altsource ?? false,
             );
-          } else if (operation.id === "sideload") {
-            await client.installAppOperation();
           } else if (operation.id === "export") {
-            await client.exportAppOperation(
-              nightly ?? false,
-              livecontainer ?? false,
-            );
-          } else if (operation.id === "install_altstore") {
-            await client.installAltstoreOperation();
-          } else if (operation.id === "export_altstore") {
-            await client.exportAltStoreOperation();
+            await client.exportOperation(downloadUrl ?? "", altsource ?? false);
+          } else if (operation.id === "import") {
+            await client.importOperation();
           }
           unlistenFn();
           resolve();

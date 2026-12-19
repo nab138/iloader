@@ -1,8 +1,6 @@
 use rootcause::{option_ext::OptionExt, prelude::*};
 use serde::Deserialize;
 
-pub static ALTSTORE_SOURCE_URL: &str = "https://apps.altstore.io";
-
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct AltSource {
@@ -28,7 +26,7 @@ pub struct AltSourceVersion {
     pub download_url: String,
 }
 
-pub async fn get_altstore_url(url: &str) -> Result<String, Report> {
+pub async fn get_altsource_download_url(url: &str) -> Result<String, Report> {
     let source: AltSource = reqwest::get(url)
         .await
         .context("Failed to fetch AltStore AltSource")?

@@ -49,10 +49,7 @@ use tokio_util::sync::CancellationToken;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::{
-    app_ops::{
-        export_sidestore_operation, install_altstore_operation, install_app_operation,
-        install_sidestore_operation,
-    },
+    app_ops::{export_operation, import_operation, sideload_operation},
     device::get_selected_device,
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
     wireless_pairing::{
@@ -333,22 +330,21 @@ pub fn run() {
             get_devices,
             login,
             logged_in_as,
-            install_sidestore_operation,
-            install_app_operation,
+            export_operation,
             select_device,
             get_selected_device,
             get_certificates,
             revoke_certificate,
             installed_pairing_apps,
             cancel_pairing,
-            export_sidestore_operation,
+            import_operation,
             place_pairing_cmd,
             delete_stored_pairing,
             logout,
             connect_new_wireless,
             list_wireless_devices,
             reconnect_wireless_device,
-            install_altstore_operation,
+            sideload_operation,
             delete_account,
             reset_wireless_pairing,
         ])

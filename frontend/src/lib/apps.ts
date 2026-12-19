@@ -1,5 +1,7 @@
 export type App = {
   name: string;
+  placePairing?: boolean;
+  successMessageKey?: string;
   iconUrl?: string;
   variants: Variant[];
 };

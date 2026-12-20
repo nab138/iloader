@@ -21,11 +21,6 @@ jobs:
           script: |
             const rules = [
               {
-                id: "auth-22410",
-                pattern: /\bauth\s+error\s*[:：]?\s*-22410\b/i,
-                message: "Should be fixed in the latest version. Update iloader, then try again."
-              },
-              {
                 id: "auth-22406",
                 pattern: /\bauth\s+error\s*[:：]?\s*-22406\b/i,
                 message: "Likely not an iloader issue. Please double-check that you entered your password correctly and try again."
@@ -34,6 +29,11 @@ jobs:
                 id: "auth-20970",
                 pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
                 message: "Likely not an iloader issue. Please double-check that you entered your email correctly and try again."
+              },
+              {
+                id: "auth-20209",
+                pattern: /\bauth\s+error\s*[:：]?\s*-20209\b/i,
+                message: "Don't panic! This usually occurs after multiple failed login attempts, but it is completely harmless. Visit https://iforgot.apple.com/ to unlock your account."
               }
             ];
 

@@ -41,6 +41,10 @@ const PAIRING_APPS: &[(&str, &str)] = &[
         "ALTPairingFile.mobiledevicepairing;PairingFile_RemoteRP.plist;PairingFile_Lockdown.plist",
     ),
     (
+        "PiperOS IPA",
+        "ALTPairingFile.mobiledevicepairing;PairingFile_RemoteRP.plist;PairingFile_Lockdown.plist",
+    ),
+    (
         "LiveContainer",
         "SideStore/Documents/ALTPairingFile.mobiledevicepairing",
     ),

@@ -9,6 +9,7 @@ import {
   sideloadOperation,
   installSideStoreOperation,
   installLiveContainerOperation,
+  refreshAppOperation,
   Operation,
   OperationState,
   OperationUpdate,
@@ -148,6 +149,18 @@ function App() {
     toast.error(t("app.must_select_device"));
     return false;
   }, [selectedDevice, t]);
+
+  const refreshApp = useCallback(
+    (appIdId: string) => {
+      if (!ensureSelectedDevice()) return;
+      setOpenModal(null);
+      startOperation(refreshAppOperation, { appIdId }).catch((e) => {
+        console.log(e.type);
+        console.error(e.message);
+      });
+    },
+    [ensureSelectedDevice, startOperation],
+  );
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -424,7 +437,7 @@ function App() {
         <Certificates />
       </Modal>
       <Modal isOpen={openModal === "appids"} close={() => setOpenModal(null)}>
-        <AppIds />
+        <AppIds refreshApp={refreshApp} />
       </Modal>
       <Modal isOpen={openModal === "pairing"} close={() => setOpenModal(null)}>
         <Pairing />

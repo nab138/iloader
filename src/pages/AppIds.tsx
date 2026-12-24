@@ -20,7 +20,11 @@ type AppIdsResponse = {
   availableQuantity: number;
 };
 
-export const AppIds = () => {
+export const AppIds = ({
+  refreshApp,
+}: {
+  refreshApp: (appIdId: string) => void;
+}) => {
   const { t } = useTranslation();
   const [appIds, setAppIds] = useState<AppId[]>([]);
   const [maxQuantity, setMaxQuantity] = useState<number | null>(null);
@@ -93,14 +97,10 @@ export const AppIds = () => {
                   <th className="cert-item-part">{t("app_ids.name")}</th>
                   <th className="cert-item-part">{t("app_ids.expiration")}</th>
                   <th className="cert-item-part">{t("app_ids.id")}</th>
-                  <th
-                    className="cert-item-part"
-                    style={{
-                      borderRight: appIdDeletion ? undefined : "none",
-                    }}
-                  >
+                  <th className="cert-item-part">
                     {t("app_ids.identifier")}
                   </th>
+                  <th>{t("app_ids.refresh_app")}</th>
                   {appIdDeletion && <th>{t("common.delete")}</th>}
                 </tr>
               </thead>
@@ -120,13 +120,12 @@ export const AppIds = () => {
                         : t("app_ids.never")}
                     </td>
                     <td className="cert-item-part">{appId.appIdId}</td>
+                    <td className="cert-item-part">{appId.identifier}</td>
                     <td
-                      className="cert-item-part"
-                      style={{
-                        borderRight: appIdDeletion ? undefined : "none",
-                      }}
+                      className="pairing-place"
+                      onClick={() => refreshApp(appId.appIdId)}
                     >
-                      {appId.identifier}
+                      {t("app_ids.refresh_app")}
                     </td>
                     {appIdDeletion && (
                       <td

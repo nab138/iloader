@@ -11,6 +11,7 @@ mod secure_storage;
 mod error;
 mod logging;
 mod operation;
+mod refresh;
 
 use crate::{
     account::{
@@ -24,6 +25,7 @@ use crate::{
         delete_stored_rppairing, export_pairing_cmd, has_stored_rppairing, installed_pairing_apps,
         place_pairing_cmd,
     },
+    refresh::refresh_app_operation,
     secure_storage::{force_disable_keyring, keyring_available},
     sideload::{SideloaderMutex, install_sidestore_operation, sideload_operation},
 };
@@ -111,6 +113,7 @@ pub fn run() {
             delete_account,
             list_devices,
             sideload_operation,
+            refresh_app_operation,
             set_selected_device,
             install_sidestore_operation,
             get_certificates,

@@ -88,3 +88,14 @@ export const sideloadOperation = {
     },
   ],
 };
+
+export const refreshAppOperation: Operation = {
+  id: "refresh_app",
+  titleKey: "operations.refresh_app_title",
+  steps: [
+    {
+      id: "refresh",
+      titleKey: "operations.refresh_app_step_refresh",
+    },
+  ],
+};

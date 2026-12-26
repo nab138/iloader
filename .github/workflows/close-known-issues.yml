@@ -1,4 +1,3 @@
-
 name: Close known issues and moderate comments
 
 on:
@@ -33,7 +32,12 @@ jobs:
               {
                 id: "auth-20970",
                 pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
-                message: "Known issue. Patch coming soon in 2.4.8+"
+                message: "This issue has been fixed in iloader v2.4.8+, please update. If you are on the latest version and still experiencing this error, it is likely not an iloader issue, please make sure your email and password were entered correctly."
+              },
+              {
+                id: "auth-29004",
+                pattern: /\bauth\s+error\s*[:：]?\s*-29004\b/i,
+                message: "This issue has been fixed in iloader v2.4.8+, please update."
               },
               {
                 id: "auth-20209",
@@ -94,7 +98,6 @@ jobs:
               core.info("Closed issue #" + issue.number);
             }
 
-  
   delete-malicious-comments:
     if: github.event_name == 'issue_comment'
     runs-on: ubuntu-latest

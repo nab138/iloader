@@ -2507,7 +2507,7 @@ dependencies = [
 
 [[package]]
 name = "iloader"
-version = "2.4.7"
+version = "2.4.8"
 dependencies = [
  "chrono",
  "futures",
@@ -2618,9 +2618,9 @@ dependencies = [
 
 [[package]]
 name = "isideload"
-version = "1.0.1"
+version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63d1b7b26b07f654d4b7cb5777b6747c6df049dfc58cabcb547d1f9ce57985e0"
+checksum = "2fcbbe9e7027fc94abfc89d6e8d74c10c0fd9e4d77c767fd98102b69ac37e3dd"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",

@@ -17,7 +17,7 @@ nusb.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 rootcause.workspace = true
-isideload = { version = "0.6.4", default-features = false, features = ["wasm", "install"] }# , path = "../../../isideload/isideload" } #, git = "https://github.com/nab138/isideload" }
+isideload = { version = "1.0.2", default-features = false, features = ["wasm", "install"] }# , path = "../../../isideload/isideload" } #, git = "https://github.com/nab138/isideload" }
 isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
 uuid = { version = "1", features = ["v4", "js"] }
 

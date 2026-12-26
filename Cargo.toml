@@ -27,5 +27,5 @@ zip = { version = "8.6.0", default-features = false }
 log = "0.4"
 
 [patch.crates-io]
-apple-codesign-quick = { git = "https://github.com/nab138/apple-crates" }
+apple-codesign-quick = { git = "https://github.com/nab138/apple-crates", branch = "tangled-import" }
 # apple-codesign-quick = { path = "../apple-crates/apple-codesign-quick", package = "apple-codesign-quick" }

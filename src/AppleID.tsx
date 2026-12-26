@@ -31,8 +31,8 @@ export const AppleID = ({
   const [tfaCode, setTfaCode] = useState<string>("");
   const [addAccountOpen, setAddAccountOpen] = useState<boolean>(false);
   const [anisetteServer] = useStore<string>(
-    "anisetteServer3-1",
-    "mac-ani.jkcoxson.com",
+    "anisetteServer3-2",
+    "ani.iloader.app",
   );
   const [certs, setCerts] = useState<Certificate[] | null>(null);
   const [selectedSerials, setSelectedSerials] = useState<string[]>([]);

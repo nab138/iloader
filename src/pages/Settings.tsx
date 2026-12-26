@@ -36,11 +36,11 @@ type SettingsProps = {
 // ];
 // new mac/windows servers
 let anisetteServers = [
-  ["mac-ani.jkcoxson.com", "Jkcoxson"],
   ["ani.iloader.app", "iloader"],
   ["new.ani.sidestore.io", "SideStore (.io)"],
   ["ani3.stikstore.app", "StikStore"],
-  ["ani2.iloader.app", "iloader (secondary)"], // fun fact: this is running on a dell optiplex sitting in my room
+  ["mac-ani.jkcoxson.com", "Jkcoxson (Experimental)"],
+  // ["ani2.iloader.app", "iloader (secondary)"], // fun fact: this is running on a dell optiplex sitting in my room (fun fact pt 2: it is unplugged for winter break!)
   // works ~50% of the time, and doesn't work with SMS 2FA
   // ["ani.jkcoxson.com", "Jkcoxson (Windows)"],
   // ["ani2.stikstore.app", "StikStore (Windows)"],
@@ -55,8 +55,8 @@ export const Settings = ({
 }: SettingsProps) => {
   const { t } = useTranslation();
   const [anisetteServer, setAnisetteServer] = useStore<string>(
-    "anisetteServer3-1",
-    "mac-ani.jkcoxson.com",
+    "anisetteServer3-2",
+    "ani.iloader.app",
   );
 
   const [overrideKeyring, setOverrideKeyring] = useStore<boolean>(

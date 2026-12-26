@@ -134,7 +134,7 @@ Thank you to everyone who has contributed translations! See the [Translating](#t
 - [ShadowWLX](https://github.com/ShadowWLX): Improved French (fr)
 - [fkpcomposer](https://github.com/fkpcomposer): Brazilian Portuguese (pt_br)
 - [474FrediFred](https://github.com/474FrediFred): Swiss German (de_ch)
-- [bovae](https://github.com/bovae) & [b1twalker](https://github.com/b1twalker): Ukranian (uk)
+- [bovae](https://github.com/bovae) & [b1twalker](https://github.com/b1twalker): Ukrainian (uk)
 - [SabaZhvania](https://github.com/SabaZhvania): Georgian (ge)
 - [Masterkey55](https://github.com/Masterkey55): European Portuguese (pt_pt) & Improved Brazilian Portuguese (pt_br)
 - [tortilladepatatas123](https://github.com/tortilladepatatas123): Catalan (ca)

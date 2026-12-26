@@ -1,6 +1,6 @@
 **Please note that iloader is currently undergoing a rewrite, including a UI overhaul, new supported platforms, etc.**
 
-**Contributions remain open for translators and critical bug fixes, but we are not looking to merge new features at this time (unless they are small and provide a siginificant benefit to users)**
+**Contributions remain open for translators and critical bug fixes, but we are not looking to merge new features at this time (unless they are small and provide a significant benefit to users)**
 
 # Introduction
 

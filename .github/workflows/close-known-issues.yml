@@ -1,19 +1,24 @@
-name: Close known issues
+
+name: Close known issues and moderate comments
 
 on:
   issues:
     types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
   workflow_dispatch:
 
 permissions:
   issues: write
+  pull-requests: write
 
 concurrency:
-  group: known-issues-${{ github.event.issue.number || 'backfill' }}
+  group: known-issues-${{ github.event_name }}-${{ github.event.comment.id || github.event.issue.number || 'backfill' }}
   cancel-in-progress: false
 
 jobs:
   close-known-issues:
+    if: github.event_name != 'issue_comment'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v9
@@ -28,7 +33,7 @@ jobs:
               {
                 id: "auth-20970",
                 pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
-                message: "Likely not an iloader issue. Please double-check that you entered your email correctly and try again."
+                message: "Known issue. Patch coming soon in 2.4.8+"
               },
               {
                 id: "auth-20209",
@@ -88,3 +93,45 @@ jobs:
               });
               core.info("Closed issue #" + issue.number);
             }
+
+  
+  delete-malicious-comments:
+    if: github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const { comment, issue } = context.payload;
+            const pattern = /\b(?:iex|invoke-expression)\b/i;
+
+            if (!pattern.test(comment.body ?? "")) return;
+
+            try {
+              await github.rest.issues.deleteComment({
+                ...context.repo,
+                comment_id: comment.id
+              });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.info("Comment already deleted.");
+              return;
+            }
+
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: [
+                `@${comment.user.login}'s comment was automatically deleted because it contained a PowerShell command commonly used to distribute malware.`,
+                "",
+                "This is a precautionary measure to protect our users.",
+                "",
+                "If you were sharing legitimate terminal output or troubleshooting information, please repost your comment with the flagged command redacted.",
+                "",
+                "*This action was performed automatically.*"
+              ].join("\n")
+            });
+
+            core.info(
+              `Deleted suspicious comment ${comment.id} by ${comment.user.login}`
+            );

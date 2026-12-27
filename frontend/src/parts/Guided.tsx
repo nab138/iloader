@@ -111,7 +111,7 @@ function Guided() {
               onClick={() => setGuidedStep((prev) => Math.max(prev - 1, 1))}
               variant="outline"
             >
-              Back
+              {t("next.guided.back")}
             </Button>
           )}
           {guidedStep < 3 && (
@@ -124,9 +124,10 @@ function Guided() {
                 )
               }
             >
-              Next
+              {t("next.guided.next")}
             </Button>
           )}
+          {guidedStep == 3 && <Button>{t("next.guided.step_3_title")}</Button>}
         </div>
       </CardFooter>
     </Card>

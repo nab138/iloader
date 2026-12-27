@@ -68,7 +68,7 @@ export interface iloaderAPI {
 
   sideloadOperation(downloadUrl: string, altsource: boolean): Promise<void>;
   exportOperation(downloadUrl: string, altsource: boolean): Promise<void>;
-  importOperation(): Promise<void>;
+  importOperation(path: string): Promise<void>;
 
   getCertificates(): Promise<Certificate[]>;
 
@@ -83,6 +83,8 @@ export interface iloaderAPI {
   reconnectWirelessDevice(device: DeviceInfo): Promise<DeviceInfo>;
   resetWirelessPairing(): Promise<void>;
   deleteAccount(email: string): Promise<void>;
+
+  selectIpa(): Promise<[string, string] | null>;
 }
 
 let clientInstance: iloaderAPI | null = null;

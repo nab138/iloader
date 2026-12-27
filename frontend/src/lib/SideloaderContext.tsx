@@ -112,7 +112,6 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
         selectedDevice.model,
         selectedDevice.build,
       );
-      console.log("Jailbreak Found:", jailbreakInfo);
       setJailbreakInfo(jailbreakInfo);
     })();
   }, [selectedDevice]);

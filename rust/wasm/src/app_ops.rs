@@ -20,10 +20,10 @@ use std::sync::Mutex;
 use tracing::info;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
+use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Response, Url};
 
 #[wasm_bindgen]
-pub async fn import_operation() -> Result<(), WasmError> {
+pub async fn import_operation(url: String) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
     let op = Operation::new("import".to_string(), &emitter);
     op.start("sign")?;
@@ -31,59 +31,27 @@ pub async fn import_operation() -> Result<(), WasmError> {
         "sign",
         web_sys::window().ok_or_else(|| AppError::Misc("No window object".into())),
     )?;
-    let document = op.fail_if_err(
+    let resp_value = op.fail_if_err(
         "sign",
-        window
-            .document()
-            .ok_or_else(|| AppError::Misc("No document object".into())),
-    )?;
-    let input = op.fail_if_err(
-        "sign",
-        document
-            .create_element("input")
-            .map_err(|e| AppError::Misc(format!("Failed to create input element: {e:?}"))),
-    )?;
-    let file = op.fail_if_err(
-        "sign",
-        input
-            .dyn_into::<web_sys::HtmlInputElement>()
-            .map_err(|e| AppError::Misc(format!("Failed to cast to HtmlInputElement: {e:?}"))),
-    )?;
-
-    file.set_type("file");
-    file.set_accept(".ipa,application/zip");
-
-    let promise = js_sys::Promise::new(&mut |resolve, _reject| {
-        let closure = Closure::once_into_js(move |_: web_sys::Event| {
-            let _ = resolve.call0(&JsValue::NULL);
-        });
-        file.set_onchange(Some(closure.unchecked_ref()));
-    });
-
-    file.click();
-
-    op.fail_if_err(
-        "sign",
-        JsFuture::from(promise)
+        JsFuture::from(window.fetch_with_str(&url))
             .await
-            .map_err(|e| AppError::Misc(format!("Failed to wait for file selection: {e:?}"))),
+            .map_err(|e| AppError::Misc(format!("Failed to fetch file: {e:?}"))),
     )?;
-
-    let file_list = op.fail_if_err(
+    let resp: Response = op.fail_if_err(
         "sign",
-        file.files()
-            .ok_or_else(|| AppError::Misc("No files selected".into())),
+        resp_value
+            .dyn_into()
+            .map_err(|e| AppError::Misc(format!("Could not cast file to response: {e:?}"))),
     )?;
-    let first_file = op.fail_if_err(
+    let buf_promise = op.fail_if_err(
         "sign",
-        file_list
-            .get(0)
-            .ok_or_else(|| AppError::Misc("No file selected".into())),
+        resp.array_buffer()
+            .map_err(|e| AppError::Misc(format!("Failed to get array buffer: {e:?}"))),
     )?;
 
     let array_buffer = op.fail_if_err(
         "sign",
-        JsFuture::from(first_file.array_buffer())
+        JsFuture::from(buf_promise)
             .await
             .map_err(|e| AppError::Misc(format!("Failed to read file as array buffer: {e:?}"))),
     )?;

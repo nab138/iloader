@@ -200,4 +200,20 @@ export const wasmClient: iloaderAPI = {
   importOperation: function (): Promise<void> {
     return import_operation();
   },
+  selectIpa: function (): Promise<[string, string] | null> {
+    let input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".ipa,application/zip";
+    input.multiple = false;
+    return new Promise((resolve) => {
+      input.onchange = () => {
+        if (input.files && input.files.length > 0) {
+          resolve([input.files[0].name, URL.createObjectURL(input.files[0])]);
+        } else {
+          resolve(null);
+        }
+      };
+      input.click();
+    });
+  },
 };

@@ -15,6 +15,7 @@ await client.init();
 function App() {
   const { platform } = usePlatform();
   const [advancedMode] = useStore<boolean>("advanced", false);
+
   return (
     <div className="flex flex-col h-screen">
       <Header />

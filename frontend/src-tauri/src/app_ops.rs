@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use idevice::{
     IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
 };
@@ -205,34 +207,22 @@ pub async fn export_operation(
 
 #[tauri::command]
 pub async fn import_operation(
-    app: AppHandle,
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: State<'_, DeviceMutex>,
     wireless_device_state: State<'_, WirelessDeviceMutex>,
+    path: String,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("import".to_string(), &emitter);
     op.start("sign")?;
-    let ipa = app
-        .dialog()
-        .file()
-        .add_filter("IPA Files", &["ipa"])
-        .blocking_pick_file();
-    let Some(ipa) = ipa else {
-        return op.fail("sign", AppError::Misc("No file selected".into()));
-    };
 
     install_app_internal(
         sideloader_state,
         &device_state,
         &wireless_device_state,
         &op,
-        op.fail_if_err(
-            "sign",
-            ipa.into_path()
-                .map_err(|e| AppError::Misc(format!("Failed to get selected path: {e}"))),
-        )?,
+        PathBuf::from(path),
     )
     .await?;
     Ok(())

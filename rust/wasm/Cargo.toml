@@ -64,5 +64,8 @@ features = [
     "console",
     "CustomEvent",
     "CustomEventInit",
-    "CssStyleDeclaration"
+    "CssStyleDeclaration",
+    "Response",
+    "ReadableStream",
+    "ReadableStreamDefaultReader",
 ]

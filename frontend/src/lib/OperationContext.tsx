@@ -225,7 +225,7 @@ export const OperationProvider: React.FC<{ children: React.ReactNode }> = ({
           } else if (operation.id === "export") {
             await client.exportOperation(downloadUrl ?? "", altsource ?? false);
           } else if (operation.id === "import") {
-            await client.importOperation();
+            await client.importOperation(downloadUrl ?? "");
           }
           unlistenFn();
           resolve();

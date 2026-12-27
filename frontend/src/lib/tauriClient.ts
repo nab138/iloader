@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
 import type { Certificate } from "@/parts/settings/Certificates";
 import type { PairingAppInfo } from "@/parts/settings/Pairing";
+import { open } from "@tauri-apps/plugin-dialog";
 
 export const tauriClient: iloaderAPI = {
   async init() {},
@@ -105,8 +106,8 @@ export const tauriClient: iloaderAPI = {
   sideloadOperation: function (downloadUrl, altsource): Promise<void> {
     return invoke("sideload_operation", { downloadUrl, altsource });
   },
-  importOperation: function (): Promise<void> {
-    return invoke("import_operation");
+  importOperation: function (path: string): Promise<void> {
+    return invoke("import_operation", { path });
   },
 
   exportOperation: function (downloadUrl, altsource): Promise<void> {
@@ -158,5 +159,19 @@ export const tauriClient: iloaderAPI = {
   },
   deleteAccount: function (email: string): Promise<void> {
     return invoke("delete_account", { email });
+  },
+  selectIpa: async function (): Promise<[string, string] | null> {
+    const file = await open({
+      multiple: false,
+      directory: false,
+      filters: [
+        {
+          name: "IPA Files",
+          extensions: ["ipa"],
+        },
+      ],
+    });
+    let name = (file?.split("/").pop() ?? "").split("\\").pop() ?? "";
+    return file ? [name, file] : null;
   },
 };

@@ -368,7 +368,8 @@
       "title": "Install",
       "description": "Install apps on your device",
       "variant_description": "Choose what to install",
-      "variant_hint": "Stable versions are reccommended for all users."
+      "variant_hint": "Stable versions are reccommended for all users.",
+      "drag_drop_hint": "Drop .IPA here"
     },
     "operations": {
       "export_title": "Export Signed IPA",
@@ -391,7 +392,9 @@
       "description": "iloader will guide you through sideloading in 3 easy steps.",
       "step_1_title": "Select Device",
       "step_2_title": "Log In",
-      "step_3_title": "Install App"
+      "step_3_title": "Install App",
+      "back": "Back",
+      "next": "Next"
     },
     "pairing_in_progress_unknown": "Pairing with your device...",
     "error_description": "Please read and try ALL suggestions before contacting support.",

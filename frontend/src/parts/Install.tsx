@@ -1,8 +1,9 @@
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { ExternalLinkIcon, SquareArrowDownEnter } from "lucide-react";
+import { SquareArrowDownEnter } from "lucide-react";
 import {
   exportOperation,
   importOperation,
@@ -23,14 +24,84 @@ import {
   useOperations,
 } from "@/lib/OperationContext";
 import { apps, type App } from "@/lib/apps";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
 import { client } from "@/App";
+import type { JailbreakApp } from "@/lib/jailbreak";
+import { cn } from "@/lib/utils";
+
+const selectedStyling =
+  " border-1 border-primary/60 bg-primary/10 hover:bg-primary/15 active:bg-primary/20 dark:bg-primary/10 dark:hover:bg-primary/15 dark:active:bg-primary/20";
+const selectedCardStyling =
+  "border-1 border-primary/80 bg-primary/15 hover:bg-primary/20 active:bg-primary/25 dark:border-primary/80 dark:bg-primary/15 dark:hover:bg-primary/20 dark:active:bg-primary/25";
 
 function Install({ wizardMode }: { wizardMode?: boolean }) {
   const { selectedDevice, loggedInAs, jailbreakInfo, jailbreakApp } =
     useSideloader();
+
+  const installArea = useRef<HTMLDivElement>(null);
+  const [hoveringFile, setHoveringFile] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) {
+      return;
+    }
+
+    // import { getCurrentWebview } from "@tauri-apps/api/webview";
+    const getCurrentWebview = import("@tauri-apps/api/webview").then(
+      (mod) => mod.getCurrentWebview,
+    );
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+
+    void getCurrentWebview
+      .then((getCurrentWebview) =>
+        getCurrentWebview().onDragDropEvent((event) => {
+          if (event.payload.type === "over") return;
+          if (event.payload.type === "leave") {
+            setHoveringFile(null);
+            return;
+          }
+          if (event.payload.paths.length === 0) return;
+          if (!event.payload.paths[0].endsWith(".ipa")) return;
+          if (event.payload.type === "enter") {
+            setHoveringFile(event.payload.paths[0]);
+          } else if (event.payload.type === "drop") {
+            // See if the file was dropped on the install area, and if so, start the import operation
+            if (installArea.current) {
+              const rect = installArea.current.getBoundingClientRect();
+              const x = event.payload.position.x;
+              const y = event.payload.position.y;
+              if (
+                x >= rect.left &&
+                x <= rect.right &&
+                y >= rect.top &&
+                y <= rect.bottom
+              ) {
+                setHoveringFile(null);
+                toast.info("Starting import operation for dropped .IPA file");
+              }
+            }
+            setHoveringFile(null);
+          } else {
+            setHoveringFile(null);
+          }
+        }),
+      )
+      .then((stopListening) => {
+        if (disposed) {
+          stopListening();
+        } else {
+          unlisten = stopListening;
+        }
+      });
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
@@ -50,6 +121,77 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
     );
   }, [selectedDevice, apps]);
 
+  const [selectedApp, setSelectedApp] = useState<App | null>(null);
+  const [selectedJailbreakApp, setSelectedJailbreakApp] =
+    useState<JailbreakApp | null>(null);
+  const [importedApp, setImportedApp] = useState<[string, string] | null>(null);
+
+  const install = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (!selectedApp && !importedApp && !selectedJailbreakApp) {
+        toast.error("No app selected");
+        return;
+      }
+      if (!selectedDevice) {
+        toast.error("No device selected");
+        return;
+      }
+      if (!loggedInAs) {
+        toast.error("Not logged in");
+        return;
+      }
+      if (selectedApp) {
+        const variantName =
+          variantOverrides[selectedApp.name] || selectedApp.variants[0].name;
+        const variant = selectedApp.variants.find(
+          (v) => v.name === variantName,
+        );
+        if (!variant) {
+          toast.error(
+            `Variant ${variantName} not found for app ${selectedApp.name}`,
+          );
+          return;
+        }
+        startOperation(
+          e.shiftKey && e.ctrlKey
+            ? exportOperation
+            : selectedApp.placePairing
+              ? sideloadWithPairingOperation
+              : sideloadNoPairingOperation,
+          selectedApp.name,
+          variant.downloadUrl ?? variant.altSourceUrl,
+          variant.altSourceUrl !== undefined,
+          selectedApp.successMessageKey,
+        );
+        return;
+      }
+      if (selectedJailbreakApp) {
+        startOperation(
+          e.shiftKey && e.ctrlKey
+            ? exportOperation
+            : sideloadNoPairingOperation,
+          selectedJailbreakApp.name,
+          selectedJailbreakApp.downloadUrl,
+          false,
+        );
+        return;
+      }
+      if (importedApp) {
+        startOperation(importOperation, importedApp[0], importedApp[1]);
+        return;
+      }
+    },
+    [
+      selectedApp,
+      variantOverrides,
+      selectedDevice,
+      loggedInAs,
+      importedApp,
+      jailbreakApp,
+      startOperation,
+    ],
+  );
+
   const content = (
     <div className="@container flex flex-col min-h-full flex-1 grow w-full">
       <div className="flex flex-col @min-[720px]:flex-row">
@@ -60,38 +202,18 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
               {appsToShow.map((app) => (
                 <div
                   key={app.name}
-                  className={buttonVariants({
-                    variant: "outline",
-                    className: "h-auto p-2 flex flex-wrap gap-2 max-w-full",
-                  })}
+                  className={cn(
+                    "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto p-2 flex-wrap gap-2 max-w-full",
+                    selectedApp === app && selectedCardStyling,
+                  )}
                 >
                   <Button
-                    disabled={!selectedDevice || !loggedInAs}
                     variant="ghost"
-                    className="h-auto min-w-0 flex-1 justify-start gap-2 p-0"
-                    onClick={(e) => {
-                      const variantName =
-                        variantOverrides[app.name] || app.variants[0].name;
-                      const variant = app.variants.find(
-                        (v) => v.name === variantName,
-                      );
-                      if (!variant) {
-                        toast.error(
-                          `Variant ${variantName} not found for app ${app.name}`,
-                        );
-                        return;
-                      }
-                      startOperation(
-                        e.shiftKey && e.ctrlKey
-                          ? exportOperation
-                          : app.placePairing
-                            ? sideloadWithPairingOperation
-                            : sideloadNoPairingOperation,
-                        app.name,
-                        variant.downloadUrl ?? variant.altSourceUrl,
-                        variant.altSourceUrl !== undefined,
-                        app.successMessageKey,
-                      );
+                    className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent dark:active:bg-transparent"
+                    onClick={() => {
+                      setSelectedApp(app);
+                      setImportedApp(null);
+                      setSelectedJailbreakApp(null);
                     }}
                   >
                     {app.iconUrl && (
@@ -156,19 +278,17 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
                   <h3 className="font-bold text-md">Recommended</h3>
                   <div className="my-2 flex gap-2 items-start">
                     <Button
-                      disabled={!selectedDevice || !loggedInAs}
-                      variant="outline"
-                      onClick={(e) => {
-                        startOperation(
-                          e.shiftKey && e.ctrlKey
-                            ? exportOperation
-                            : sideloadNoPairingOperation,
-                          jailbreakApp.name,
-                          jailbreakApp.downloadUrl,
-                          false,
-                        );
+                      variant={"outline"}
+                      onClick={() => {
+                        setSelectedApp(null);
+                        setImportedApp(null);
+                        setSelectedJailbreakApp(jailbreakApp);
                       }}
-                      className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                      className={cn(
+                        "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+                        selectedJailbreakApp === jailbreakApp &&
+                          selectedCardStyling,
+                      )}
                     >
                       {jailbreakInfo.info.icon ||
                         (jailbreakApp?.iconOverride && (
@@ -219,36 +339,72 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
       </div>
       <section className="pt-4 flex-1 flex flex-col">
         <Button
-          disabled={!selectedDevice || !loggedInAs}
-          className="w-full h-auto flex-1 flex justify-center align-center flex-col p-2"
+          className={
+            "w-full  flex-1 flex justify-center align-center flex-col p-3" +
+            (importedApp ? selectedStyling : "")
+          }
           variant="ghost"
           onClick={() => {
-            startOperation(importOperation, ".IPA");
+            client.selectIpa().then((result) => {
+              if (result) {
+                setImportedApp(result);
+                setSelectedApp(null);
+                setSelectedJailbreakApp(null);
+              }
+            });
           }}
         >
           <SquareArrowDownEnter className="size-6 lg:size-10" />
-          <p className="text-base lg:text-lg">Or, Import .IPA</p>
+          <p className="text-base lg:text-lg">
+            {importedApp ? "Imported " + importedApp[0] : "Or, Import .IPA"}
+          </p>
         </Button>
       </section>
     </div>
   );
 
+  const hoveringComponent = hoveringFile ? (
+    <div
+      ref={installArea}
+      className="absolute top-0 left-0 w-full h-full bg-black/60 z-10 flex items-center justify-center p-3 rounded-lg"
+    >
+      <div className="rounded-lg border-dashed border-4 border-white/70 w-full h-full flex items-center justify-center">
+        <p className="text-white text-lg">{t("next.install.drag_drop_hint")}</p>
+      </div>
+    </div>
+  ) : null;
+
   if (wizardMode) {
     return (
-      <div className="flex flex-col items-center h-full min-h-0 w-full overflow-y-auto">
+      <div className="flex flex-col items-center h-full min-h-0 w-full overflow-y-auto relative">
+        {hoveringComponent}
         <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3 min-h-full w-full">
           {content}
         </div>
       </div>
     );
   }
+
   return (
-    <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))]">
+    <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))] relative">
+      {hoveringComponent}
       <CardHeader>
         <CardTitle className="text-xl">{t("next.install.title")}</CardTitle>
         <CardDescription>{t("next.install.description")}</CardDescription>
       </CardHeader>
       <CardContent className="h-full">{content}</CardContent>
+      <CardFooter className="flex flex-2 flex-wrap">
+        <Button
+          disabled={
+            !(selectedApp || selectedJailbreakApp || importedApp) ||
+            !selectedDevice ||
+            !loggedInAs
+          }
+          onClick={install}
+        >
+          Install
+        </Button>
+      </CardFooter>
     </Card>
   );
 }

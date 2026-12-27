@@ -36,7 +36,7 @@ use tauri::{Emitter, Manager, State};
 use tauri_plugin_store::StoreExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, info, warn};
+use tracing::{debug, error, info, warn};
 
 use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
 
@@ -60,6 +60,7 @@ struct StoredDevice {
     peer_device: PeerDevice,
     pairing_file: Vec<u8>,
     version: String,
+    build: String,
 }
 
 #[tauri::command]
@@ -85,6 +86,8 @@ pub async fn list_wireless_devices(app: tauri::AppHandle) -> Result<Vec<DeviceIn
             udid: stored.peer_device.remotepairing_udid,
             connection_type: ConnectionType::WirelesslyPaired,
             version: stored.version,
+            build: stored.build,
+            model: stored.peer_device.model,
         })
         .collect();
     Ok(device_infos)
@@ -139,7 +142,7 @@ pub async fn reconnect_wireless_device(
     //     .get_value(Some("ProductVersion"), None)
     //     .await
     //     .map_err(|e| {
-    //         eprintln!(
+    //         error!(
     //             "Failed to fetch ProductVersion for {}: {e:?}",
     //             stored_device.peer_device.remotepairing_udid
     //         );
@@ -225,11 +228,30 @@ pub async fn connect_new_wireless(
         .await
         .map_err(|e| AppError::WirelessPairing(e.to_string()))?;
 
+    let model_value = lockdown
+        .get_value(Some("ProductType"), None)
+        .await
+        .map_err(|e| {
+            error!(
+                "Failed to fetch ProductType for {}: {e:?}",
+                peer_device.remotepairing_udid
+            );
+            AppError::DeviceComsWithMessage("Failed to fetch ProductType".into(), e.to_string())
+        })?;
+
+    let model = model_value.as_string().ok_or_else(|| {
+        error!(
+            "Model for {} was not a string",
+            peer_device.remotepairing_udid
+        );
+        AppError::DeviceComs("Model was not a string".into())
+    })?;
+
     let version_value = lockdown
         .get_value(Some("ProductVersion"), None)
         .await
         .map_err(|e| {
-            eprintln!(
+            error!(
                 "Failed to fetch ProductVersion for {}: {e:?}",
                 peer_device.remotepairing_udid
             );
@@ -237,11 +259,30 @@ pub async fn connect_new_wireless(
         })?;
 
     let version = version_value.as_string().ok_or_else(|| {
-        eprintln!(
+        error!(
             "ProductVersion for {} was not a string",
             peer_device.remotepairing_udid
         );
         AppError::DeviceComs("Product version was not a string".into())
+    })?;
+
+    let build_value = lockdown
+        .get_value(Some("BuildVersion"), None)
+        .await
+        .map_err(|e| {
+            error!(
+                "Failed to fetch BuildVersion for {}: {e:?}",
+                peer_device.remotepairing_udid
+            );
+            AppError::DeviceComsWithMessage("Failed to fetch BuildVersion".into(), e.to_string())
+        })?;
+
+    let build = build_value.as_string().ok_or_else(|| {
+        error!(
+            "BuildVersion for {} was not a string",
+            peer_device.remotepairing_udid
+        );
+        AppError::DeviceComs("Build version was not a string".into())
     })?;
 
     let mut stored_devices: Vec<Value> = store
@@ -262,6 +303,7 @@ pub async fn connect_new_wireless(
         serde_json::to_value(StoredDevice {
             peer_device: peer_device.clone(),
             pairing_file: pairing.to_bytes(),
+            build: build.to_string(),
             version: version.to_string(),
         })
         .map_err(|e| AppError::Misc(e.to_string()))?,
@@ -274,6 +316,8 @@ pub async fn connect_new_wireless(
         udid: peer_device.remotepairing_udid,
         connection_type: ConnectionType::WirelesslyPaired,
         version: version.to_string(),
+        build: build.to_string(),
+        model: model.to_string(),
     };
 
     let device_info_with_pairing = DeviceInfoWithPairing {

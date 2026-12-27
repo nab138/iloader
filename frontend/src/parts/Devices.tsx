@@ -227,8 +227,13 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             }
             onClick={async () => {
               if ("__TAURI_INTERNALS__" in window) {
-                selectDevice(device);
-                checkDevice();
+                if (isSelected) {
+                  await client.selectDevice(null);
+                  checkDevice();
+                } else {
+                  selectDevice(device);
+                  checkDevice();
+                }
               }
             }}
           >
@@ -241,7 +246,9 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             </div>
 
             <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
-              <div>{device.version}</div>
+              <div>
+                {device.version} ({device.build})
+              </div>
               <div>{device.connection_type}</div>
             </div>
           </Button>
@@ -301,7 +308,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             setWirelessPairingState(null);
           }}
         >
-          Cancel
+          {t("common.cancel")}
         </Button>
       </DialogContent>
     </Dialog>
@@ -310,21 +317,14 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
   let wirelessDialog = (
     <Dialog
       onOpenChange={(open) => {
-        if (
-          !open &&
-          (wirelessPairingState === "deciding" ||
-            wirelessPairingState === "reconnecting")
-        ) {
+        if (!open && wirelessPairingState === "deciding") {
           setWirelessPairingState(null);
         }
       }}
       open={wirelessPairingState !== null}
     >
       <DialogContent
-        showCloseButton={
-          wirelessPairingState === "deciding" ||
-          wirelessPairingState === "reconnecting"
-        }
+        showCloseButton={wirelessPairingState === "deciding"}
         className="!max-w-fit md:!max-w-[550px]"
       >
         <DialogHeader>
@@ -334,9 +334,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
               ? t("next.wireless_pairing.instructions")
               : wirelessPairingState === "deciding"
                 ? t("next.wireless_pairing.description")
-                : wirelessPairingState === "reconnecting"
-                  ? t("next.wireless_pairing.reconnect_instructions")
-                  : t("next.wireless_pairing.pin")}
+                : t("next.wireless_pairing.pin")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center items-center text-2xl font-bold gap-2 flex-wrap">
@@ -345,7 +343,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
               <p className="text-lg">{t("next.wireless_pairing.waiting")}</p>
               <RefreshCw className="animate-spin" />
             </>
-          ) : wirelessPairingState === "reconnecting" ? (
+          ) : wirelessPairingState === "deciding" ? (
             <>
               {wirelesslyPairedDevices.map((device) => (
                 <Button
@@ -407,8 +405,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           )}
         </div>
         <DialogFooter>
-          {(wirelessPairingState === "deciding" ||
-            wirelessPairingState === "reconnecting") && (
+          {wirelessPairingState === "deciding" && (
             <Button
               variant="destructive"
               onClick={async () => {
@@ -418,7 +415,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
               {t("common.cancel")}
             </Button>
           )}
-          {wirelessPairingState === "deciding" && (
+          {/* {wirelessPairingState === "deciding" && (
             <Button
               variant="outline"
               onClick={async () => {
@@ -427,7 +424,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             >
               {t("next.wireless_pairing.reconnect")}
             </Button>
-          )}
+          )} */}
 
           {wirelessPairingState === "deciding" && (
             <Button onClick={intiateWirelessPairing}>
@@ -435,7 +432,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             </Button>
           )}
 
-          {wirelessPairingState === "reconnecting" && (
+          {wirelessPairingState === "deciding" && (
             <Button
               variant="outline"
               onClick={async () => {
@@ -457,8 +454,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
           )}
 
           {(wirelessPairingState === "advertising" ||
-            (wirelessPairingState !== "reconnecting" &&
-              wirelessPairingState !== "deciding")) && (
+            wirelessPairingState !== "deciding") && (
             <Button
               variant="destructive"
               onClick={async () => {
@@ -468,7 +464,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                 setWirelessPairingState(null);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
           )}
         </DialogFooter>

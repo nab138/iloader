@@ -7,160 +7,430 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { MonitorDown, MonitorUp, Signature } from "lucide-react";
+import { SquareArrowDownEnter } from "lucide-react";
 import {
-  exportLiveContainerOperation,
-  exportSideStoreOperation,
-  installAltStoreOperation,
-  installLiveContainerOperation,
-  installSideStoreOperation,
-  sideloadOperation,
+  exportOperation,
+  importOperation,
+  sideloadNoPairingOperation,
+  sideloadWithPairingOperation,
   useOperations,
 } from "@/lib/OperationContext";
+import { apps, type App } from "@/lib/apps";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
+import { client } from "@/App";
+import type { JailbreakApp } from "@/lib/jailbreak";
+import { cn } from "@/lib/utils";
 
-export type variant =
-  | "stable"
-  | "nightly"
-  | "lcstable"
-  | "lcnightly"
-  | "altstore";
+const selectedStyling =
+  " border-1 border-primary/60 bg-primary/10 hover:bg-primary/15 active:bg-primary/20 dark:bg-primary/10 dark:hover:bg-primary/15 dark:active:bg-primary/20";
+const selectedCardStyling =
+  "border-1 border-primary/80 bg-primary/15 hover:bg-primary/20 active:bg-primary/25 dark:border-primary/80 dark:bg-primary/15 dark:hover:bg-primary/20 dark:active:bg-primary/25";
 
-function Install({ wizardMode }: { wizardMode?: boolean }) {
-  const { selectedDevice, loggedInAs, variant, setVariant } = useSideloader();
+function Install({
+  wizardMode,
+  onInstallHandlerChange,
+}: {
+  wizardMode?: boolean;
+  onInstallHandlerChange?: (
+    handler: React.MouseEventHandler<HTMLButtonElement> | null,
+  ) => void;
+}) {
+  const { selectedDevice, loggedInAs, jailbreakInfo, jailbreakApp } =
+    useSideloader();
+
+  const installArea = useRef<HTMLDivElement>(null);
+  const [hoveringFile, setHoveringFile] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) {
+      return;
+    }
+
+    const getCurrentWebview = import("@tauri-apps/api/webview").then(
+      (mod) => mod.getCurrentWebview,
+    );
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+
+    void getCurrentWebview
+      .then((getCurrentWebview) =>
+        getCurrentWebview().onDragDropEvent((event) => {
+          if (event.payload.type === "over") return;
+          if (event.payload.type === "leave") {
+            setHoveringFile(null);
+            return;
+          }
+          if (event.payload.paths.length === 0) return;
+          if (!event.payload.paths[0].endsWith(".ipa")) return;
+          if (event.payload.type === "enter") {
+            setHoveringFile(event.payload.paths[0]);
+          } else if (event.payload.type === "drop") {
+            // See if the file was dropped on the install area, and if so, start the import operation
+            if (installArea.current) {
+              const rect = installArea.current.getBoundingClientRect();
+              const x = event.payload.position.x;
+              const y = event.payload.position.y;
+              if (
+                x >= rect.left &&
+                x <= rect.right &&
+                y >= rect.top &&
+                y <= rect.bottom
+              ) {
+                setHoveringFile(null);
+                let name = event.payload.paths[0]
+                  .split("/")
+                  .pop()
+                  ?.split("\\")
+                  .pop();
+                setImportedApp([name ?? "Unknown", event.payload.paths[0]]);
+              }
+            }
+            setHoveringFile(null);
+          } else {
+            setHoveringFile(null);
+          }
+        }),
+      )
+      .then((stopListening) => {
+        if (disposed) {
+          stopListening();
+        } else {
+          unlisten = stopListening;
+        }
+      });
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
 
   const { t } = useTranslation();
   const { startOperation } = useOperations();
 
-  const dropdown = (
-    <Field className="w-full">
-      <FieldLabel>{t("next.install.variant_description")}</FieldLabel>
-      <Select
-        value={variant}
-        onValueChange={(value) => setVariant(value as variant)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Variant" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="stable">{t("app.sidestore_stable")}</SelectItem>
-            <SelectItem value="nightly">
-              {t("app.sidestore_nightly")}
-            </SelectItem>
-            <SelectItem value="lcstable">
-              {t("app.livecontainer_sidestore_stable")}
-            </SelectItem>
-            <SelectItem value="lcnightly">
-              {t("app.livecontainer_sidestore_nightly")}
-            </SelectItem>
-            <SelectItem value="altstore">{t("next.altstore.app")}</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+  const [variantOverrides, setVariantOverrides] = useState<
+    Record<string, string>
+  >({});
 
-      <FieldDescription>{t("next.install.variant_hint")}</FieldDescription>
-    </Field>
+  const [appsToShow, setAppsToShow] = useState(apps);
+  useEffect(() => {
+    setAppsToShow(
+      apps.filter(
+        (app) =>
+          !selectedDevice ||
+          !isIosVersionBelow("14.1.1", app.minVersion ?? "0.0"),
+      ),
+    );
+  }, [selectedDevice, apps]);
+
+  const [selectedApp, setSelectedApp] = useState<App | null>(null);
+  const [selectedJailbreakApp, setSelectedJailbreakApp] =
+    useState<JailbreakApp | null>(null);
+  const [importedApp, setImportedApp] = useState<[string, string] | null>(null);
+
+  const install = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (!selectedApp && !importedApp && !selectedJailbreakApp) {
+        toast.error("No app selected");
+        return;
+      }
+      if (!selectedDevice) {
+        toast.error("No device selected");
+        return;
+      }
+      if (!loggedInAs) {
+        toast.error("Not logged in");
+        return;
+      }
+      if (selectedApp) {
+        const variantName =
+          variantOverrides[selectedApp.name] || selectedApp.variants[0].name;
+        const variant = selectedApp.variants.find(
+          (v) => v.name === variantName,
+        );
+        if (!variant) {
+          toast.error(
+            `Variant ${variantName} not found for app ${selectedApp.name}`,
+          );
+          return;
+        }
+        startOperation(
+          e.shiftKey && e.ctrlKey
+            ? exportOperation
+            : selectedApp.placePairing
+              ? sideloadWithPairingOperation
+              : sideloadNoPairingOperation,
+          selectedApp.name,
+          variant.downloadUrl ?? variant.altSourceUrl,
+          variant.altSourceUrl !== undefined,
+          selectedApp.successMessageKey,
+        );
+        return;
+      }
+      if (selectedJailbreakApp) {
+        startOperation(
+          e.shiftKey && e.ctrlKey
+            ? exportOperation
+            : sideloadNoPairingOperation,
+          selectedJailbreakApp.name,
+          selectedJailbreakApp.downloadUrl,
+          false,
+        );
+        return;
+      }
+      if (importedApp) {
+        startOperation(importOperation, importedApp[0], importedApp[1]);
+        return;
+      }
+    },
+    [
+      selectedApp,
+      variantOverrides,
+      selectedDevice,
+      loggedInAs,
+      importedApp,
+      selectedJailbreakApp,
+      startOperation,
+    ],
   );
 
-  const buttons = (
-    <>
-      {!loggedInAs && <p>{t("app.must_be_logged_in")}</p>}
-      {!selectedDevice && loggedInAs && <p>{t("app.must_select_device")}</p>}
-      <div className={wizardMode ? "flex gap-2 justify-center" : "flex gap-2"}>
-        <Button
-          disabled={!selectedDevice || !loggedInAs}
-          onClick={() => {
-            if (variant === "altstore") {
-              startOperation(installAltStoreOperation, false, false);
-            } else if (variant === "stable" || variant === "nightly") {
-              startOperation(
-                installSideStoreOperation,
-                false,
-                variant === "nightly",
-              );
-            } else {
-              startOperation(
-                installLiveContainerOperation,
-                true,
-                variant === "lcnightly",
-              );
+  useEffect(() => {
+    onInstallHandlerChange?.(install);
+    return () => onInstallHandlerChange?.(null);
+  }, [install, onInstallHandlerChange]);
+
+  const content = (
+    <div className="@container flex flex-col min-h-full flex-1 grow w-full">
+      <div className="flex flex-col @min-[720px]:flex-row">
+        {appsToShow.length > 0 && (
+          <section className="p-6 border-b @min-[720px]:flex-1">
+            <h3 className="font-bold text-2xl mb-">Available Apps</h3>
+            <div className="mt-2 flex flex-wrap gap-2 w-full">
+              {appsToShow.map((app) => (
+                <div
+                  key={app.name}
+                  className={cn(
+                    "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto p-2 flex-wrap gap-2 max-w-full",
+                    selectedApp === app && selectedCardStyling,
+                  )}
+                >
+                  <Button
+                    variant="ghost"
+                    className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent dark:active:bg-transparent"
+                    onClick={() => {
+                      setSelectedApp(app);
+                      setImportedApp(null);
+                      setSelectedJailbreakApp(null);
+                    }}
+                  >
+                    {app.iconUrl && (
+                      <img
+                        src={app.iconUrl}
+                        className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                      />
+                    )}
+                    <p className="text-base truncate">{app.name}</p>
+                  </Button>
+                  {app.variants.length > 1 && (
+                    <Select
+                      value={variantOverrides[app.name] || app.variants[0].name}
+                      onValueChange={(value) => {
+                        setVariantOverrides((current) => ({
+                          ...current,
+                          [app.name]: value,
+                        }));
+                      }}
+                    >
+                      <SelectTrigger className="shrink-0">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {app.variants.map((variant) => (
+                          <SelectItem key={variant.name} value={variant.name}>
+                            {variant.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {jailbreakInfo && (
+          <section
+            className={
+              "p-6 border-b @min-[720px]:flex-1" +
+              (appsToShow.length === 0 ? "" : " @min-[720px]:border-l")
             }
-          }}
-        >
-          <MonitorDown />
-          {t("next.guided.step_3_title")}
-        </Button>
-        <Button
-          disabled={!selectedDevice || !loggedInAs}
-          onClick={() => startOperation(sideloadOperation)}
-          variant="outline"
-        >
-          <MonitorUp />
-          {t("app.import_ipa")}
-        </Button>
-        {!wizardMode && (
-          <Button
-            disabled={!loggedInAs}
-            onClick={() => {
-              if (variant === "altstore") {
-                toast.error("Exporting AltStore is not supported yet.");
-                // startOperation(exportAltStoreOperation, false, false);
-              } else if (variant === "stable" || variant === "nightly") {
-                startOperation(
-                  exportSideStoreOperation,
-                  false,
-                  variant === "nightly",
-                );
-              } else {
-                startOperation(
-                  exportLiveContainerOperation,
-                  true,
-                  variant === "lcnightly",
-                );
-              }
-            }}
-            variant="outline"
           >
-            <Signature />
-            {t("next.install.export_signed")}
-          </Button>
+            <h2 className="text-2xl font-bold mb-2">Install Jailbreak</h2>
+            <p className="mb-2">
+              A sideloadable jailbreak is compatible with your device. Visit the{" "}
+              <a
+                onClick={(e) => {
+                  e.preventDefault();
+                  client.openUrl("https://ios.cfw.guide");
+                }}
+                className="text-blue-500 hover:underline"
+              >
+                iOS CFW Guide
+              </a>{" "}
+              for more information.
+            </p>
+            <div className="flex flex-wrap gap-2 w-full">
+              {jailbreakApp && (
+                <div>
+                  <h3 className="font-bold text-md">Recommended</h3>
+                  <div className="my-2 flex gap-2 items-start">
+                    <Button
+                      variant={"outline"}
+                      onClick={() => {
+                        setSelectedApp(null);
+                        setImportedApp(null);
+                        setSelectedJailbreakApp(jailbreakApp);
+                      }}
+                      className={cn(
+                        "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+                        selectedJailbreakApp === jailbreakApp &&
+                          selectedCardStyling,
+                      )}
+                    >
+                      {jailbreakInfo.info.icon ||
+                        (jailbreakApp?.iconOverride && (
+                          <img
+                            src={
+                              jailbreakInfo.info.icon
+                                ? "https://ios.cfw.guide/" +
+                                  jailbreakInfo.info.icon
+                                : jailbreakApp?.iconOverride
+                            }
+                            className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                          />
+                        ))}
+                      <p className="text-base truncate">{jailbreakInfo.name}</p>
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {/* {jailbreakInfo.info.guide && (
+                <div>
+                  <h3 className="font-bold text-md">Guides</h3>
+                  <div className="mt-2 flex gap-2 items-start flex-wrap">
+                    {jailbreakInfo.info.guide.map((g) => (
+                      <Button
+                        key={g.url}
+                        variant="outline"
+                        className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                        onClick={() => {
+                          console.log(jailbreakInfo.info.guide);
+                          client.openUrl("https://ios.cfw.guide" + g.url);
+                        }}
+                      >
+                        <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
+                          <p className="truncate">{g.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {g.text}
+                          </p>
+                        </div>
+                        <ExternalLinkIcon className="size-5" />
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )} */}
+            </div>
+          </section>
         )}
       </div>
-    </>
+      <section className="pt-4 flex-1 flex flex-col">
+        <Button
+          className={
+            "w-full  flex-1 flex justify-center align-center flex-col p-3" +
+            (importedApp ? selectedStyling : "")
+          }
+          variant="ghost"
+          onClick={() => {
+            client.selectIpa().then((result) => {
+              if (result) {
+                setImportedApp(result);
+                setSelectedApp(null);
+                setSelectedJailbreakApp(null);
+              }
+            });
+          }}
+        >
+          <SquareArrowDownEnter className="size-6 lg:size-10" />
+          <p className="text-base lg:text-lg">
+            {importedApp ? "Imported " + importedApp[0] : "Or, Import .IPA"}
+          </p>
+        </Button>
+      </section>
+    </div>
   );
+
+  const hoveringComponent = hoveringFile ? (
+    <div
+      ref={installArea}
+      className="absolute top-0 left-0 w-full h-full bg-black/60 z-10 flex items-center justify-center p-3 rounded-lg"
+    >
+      <div className="rounded-lg border-dashed border-4 border-white/70 w-full h-full flex items-center justify-center">
+        <p className="text-white text-lg">{t("next.install.drag_drop_hint")}</p>
+      </div>
+    </div>
+  ) : null;
+
   if (wizardMode) {
     return (
-      <div className="flex flex-col items-center">
-        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3">
-          {dropdown}
-          {buttons}
+      <div className="flex flex-col items-center h-full min-h-0 w-full overflow-y-auto relative">
+        {hoveringComponent}
+        <div className="min-w-[min(100%,max(400px,35%))] flex flex-col gap-3 min-h-full w-full">
+          {content}
         </div>
       </div>
     );
   }
+
   return (
-    <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))]">
+    <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))] relative">
+      {hoveringComponent}
       <CardHeader>
         <CardTitle className="text-xl">{t("next.install.title")}</CardTitle>
         <CardDescription>{t("next.install.description")}</CardDescription>
       </CardHeader>
-      <CardContent className="h-full">{dropdown}</CardContent>
-      <CardFooter className="flex gap-2 flex-col items-start">
-        {buttons}
+      <CardContent className="h-full">{content}</CardContent>
+      <CardFooter className="flex flex-2 flex-wrap">
+        <Button
+          disabled={
+            !(selectedApp || selectedJailbreakApp || importedApp) ||
+            !selectedDevice ||
+            !loggedInAs
+          }
+          onClick={install}
+        >
+          Install
+        </Button>
       </CardFooter>
     </Card>
   );
 }
 export default Install;
+
+function isIosVersionBelow(version: string, target: string): boolean {
+  const [major, minor] = version.split(".").map(Number);
+  const [target_major, target_minor] = target.split(".").map(Number);
+  return (
+    major < target_major || (major === target_major && minor < target_minor)
+  );
+}

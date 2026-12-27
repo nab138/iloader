@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { emit, listen } from "@tauri-apps/api/event";
 import type { Certificate } from "@/parts/settings/Certificates";
 import type { PairingAppInfo } from "@/parts/settings/Pairing";
+import { open } from "@tauri-apps/plugin-dialog";
 
 export const tauriClient: iloaderAPI = {
   async init() {},
@@ -102,23 +103,17 @@ export const tauriClient: iloaderAPI = {
     });
   },
 
-  installSidestoreOperation: function (
-    nightly: boolean,
-    liveContainer: boolean,
-  ): Promise<void> {
-    return invoke("install_sidestore_operation", { nightly, liveContainer });
+  sideloadOperation: function (downloadUrl, altsource): Promise<void> {
+    return invoke("sideload_operation", { downloadUrl, altsource });
   },
-  installAppOperation: function (): Promise<void> {
-    return invoke("install_app_operation");
+  importOperation: function (path: string): Promise<void> {
+    return invoke("import_operation", { path });
   },
 
-  exportAppOperation: function (
-    nightly: boolean,
-    liveContainer: boolean,
-  ): Promise<void> {
-    return invoke("export_sidestore_operation", { nightly, liveContainer });
+  exportOperation: function (downloadUrl, altsource): Promise<void> {
+    return invoke("export_operation", { downloadUrl, altsource });
   },
-  selectDevice: function (device: DeviceInfo): Promise<void> {
+  selectDevice: function (device: DeviceInfo | null): Promise<void> {
     return invoke("select_device", { device });
   },
   get_selected_device: function (): Promise<DeviceInfo | null> {
@@ -159,16 +154,24 @@ export const tauriClient: iloaderAPI = {
   ): Promise<DeviceInfo> {
     return invoke<DeviceInfo>("reconnect_wireless_device", { deviceInfo });
   },
-  installAltstoreOperation: function (): Promise<void> {
-    return invoke("install_altstore_operation");
-  },
-  exportAltStoreOperation: function (): Promise<void> {
-    return invoke("export_altstore_operation");
-  },
   resetWirelessPairing: function (): Promise<void> {
     return invoke("reset_wireless_pairing");
   },
   deleteAccount: function (email: string): Promise<void> {
     return invoke("delete_account", { email });
+  },
+  selectIpa: async function (): Promise<[string, string] | null> {
+    const file = await open({
+      multiple: false,
+      directory: false,
+      filters: [
+        {
+          name: "IPA Files",
+          extensions: ["ipa"],
+        },
+      ],
+    });
+    let name = (file?.split("/").pop() ?? "").split("\\").pop() ?? "";
+    return file ? [name, file] : null;
   },
 };

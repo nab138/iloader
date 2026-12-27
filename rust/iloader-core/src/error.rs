@@ -120,6 +120,9 @@ impl From<Report> for AppError {
             }
 
             let cause_str = cause.to_string();
+            if cause_str.contains("Wireless pairing cancelled") {
+                return AppError::Canceled("Wireless Pairing".into());
+            }
             if cause_str.contains("Not enough available app IDs") {
                 return AppError::NotEnoughAppIds(report_str);
             }

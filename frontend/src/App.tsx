@@ -15,6 +15,7 @@ await client.init();
 function App() {
   const { platform } = usePlatform();
   const [advancedMode] = useStore<boolean>("advanced", false);
+
   return (
     <div className="flex flex-col h-screen">
       <Header />
@@ -58,8 +59,8 @@ function App() {
           </main>
         </>
       ) : (
-        <div className="flex flex-col h-full items-center justify-center">
-          <main className="p-2 sm:p-3 md:p-6 max-w-5xl max-h-180 h-full w-full ">
+        <div className="flex flex-col flex-1 min-h-0 items-center justify-center">
+          <main className="p-2 sm:p-3 md:p-6 max-w-5xl max-h-180 h-full w-full min-h-0">
             <Guided />
           </main>
         </div>

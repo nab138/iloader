@@ -8,205 +8,178 @@ use idevice::{
     IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
 };
 use iloader_core::{
-    altsource::{ALTSTORE_SOURCE_URL, get_altstore_url},
+    altsource::get_altsource_download_url,
     error::{AppError, WasmError},
     operation::Operation,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::{get_download_url, sign_app},
+    sideload::sign_app,
 };
+use isideload::sideload::application::SpecialApp;
 use js_sys::{Array, Uint8Array};
 use std::sync::Mutex;
 use tracing::info;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
+use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Response, Url};
 
 #[wasm_bindgen]
-pub async fn install_app_operation() -> Result<(), WasmError> {
+pub async fn import_operation(url: String) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("sideload".to_string(), &emitter);
+    let op = Operation::new("import".to_string(), &emitter);
     op.start("sign")?;
     let window = op.fail_if_err(
         "sign",
         web_sys::window().ok_or_else(|| AppError::Misc("No window object".into())),
     )?;
-    let document = op.fail_if_err(
+    let resp_value = op.fail_if_err(
         "sign",
-        window
-            .document()
-            .ok_or_else(|| AppError::Misc("No document object".into())),
-    )?;
-    let input = op.fail_if_err(
-        "sign",
-        document
-            .create_element("input")
-            .map_err(|e| AppError::Misc(format!("Failed to create input element: {e:?}"))),
-    )?;
-    let file = op.fail_if_err(
-        "sign",
-        input
-            .dyn_into::<web_sys::HtmlInputElement>()
-            .map_err(|e| AppError::Misc(format!("Failed to cast to HtmlInputElement: {e:?}"))),
-    )?;
-
-    file.set_type("file");
-    file.set_accept(".ipa,application/zip");
-
-    let promise = js_sys::Promise::new(&mut |resolve, _reject| {
-        let closure = Closure::once_into_js(move |_: web_sys::Event| {
-            let _ = resolve.call0(&JsValue::NULL);
-        });
-        file.set_onchange(Some(closure.unchecked_ref()));
-    });
-
-    file.click();
-
-    op.fail_if_err(
-        "sign",
-        JsFuture::from(promise)
+        JsFuture::from(window.fetch_with_str(&url))
             .await
-            .map_err(|e| AppError::Misc(format!("Failed to wait for file selection: {e:?}"))),
+            .map_err(|e| AppError::Misc(format!("Failed to fetch file: {e:?}"))),
     )?;
-
-    let file_list = op.fail_if_err(
+    let resp: Response = op.fail_if_err(
         "sign",
-        file.files()
-            .ok_or_else(|| AppError::Misc("No files selected".into())),
+        resp_value
+            .dyn_into()
+            .map_err(|e| AppError::Misc(format!("Could not cast file to response: {e:?}"))),
     )?;
-    let first_file = op.fail_if_err(
+    let buf_promise = op.fail_if_err(
         "sign",
-        file_list
-            .get(0)
-            .ok_or_else(|| AppError::Misc("No file selected".into())),
+        resp.array_buffer()
+            .map_err(|e| AppError::Misc(format!("Failed to get array buffer: {e:?}"))),
     )?;
 
     let array_buffer = op.fail_if_err(
         "sign",
-        JsFuture::from(first_file.array_buffer())
+        JsFuture::from(buf_promise)
             .await
             .map_err(|e| AppError::Misc(format!("Failed to read file as array buffer: {e:?}"))),
     )?;
     let uint8_array = js_sys::Uint8Array::new(&array_buffer);
     let mut buffer = vec![0; uint8_array.length() as usize];
     uint8_array.copy_to(&mut buffer);
-    install_app_internal(&op, buffer).await
+    install_app_internal(&op, buffer).await?;
+    Ok(())
 }
 
 #[wasm_bindgen]
-pub async fn install_sidestore_operation(
-    nightly: bool,
-    live_container: bool,
-) -> Result<(), WasmError> {
+pub async fn sideload_operation(download_url: String, altsource: bool) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("install_sidestore".to_string(), &emitter);
-    let op_name = "install_sidestore".to_string();
+    let op = Operation::new("sideload".to_string(), &emitter);
+    let op_name = "sideload".to_string();
 
     op.start("download")?;
-    let bytes = download_internal(&op, op_name, &get_download_url(live_container, nightly)).await?;
+    let download = if altsource {
+        let proxied_url = format!(
+            "https://worker.nabdev.workers.dev/?url={}",
+            urlencoding::encode(&download_url)
+        );
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&proxied_url)
+                .await
+                .map_err(AppError::from),
+        )?
+    } else {
+        download_url
+    };
+    let bytes = download_internal(&op, op_name, &download).await?;
 
     op.move_on("download", "sign")?;
 
-    install_app_internal(&op, bytes.to_vec()).await?;
+    let special = install_app_internal(&op, bytes.to_vec()).await?;
 
-    op.start("pairing")?;
+    if let Some(special) = special
+        && (special == SpecialApp::SideStore || special == SpecialApp::SideStoreLc)
+    {
+        op.start("pairing")?;
 
-    let device_provider_mutex = IDEVICE.get_or_init(|| Mutex::new(None));
-    let device_provider_lock = op.fail_if_err(
-        "pairing",
-        device_provider_mutex
-            .lock()
-            .map_err(|e| AppError::Misc(format!("Failed to lock idevice mutex: {e:?}"))),
-    )?;
-    let (provider, device_info) = op.fail_if_err(
-        "pairing",
-        device_provider_lock
-            .as_ref()
-            .ok_or_else(|| AppError::Misc("No device provider available".into())),
-    )?;
+        let device_provider_mutex = IDEVICE.get_or_init(|| Mutex::new(None));
+        let device_provider_lock = op.fail_if_err(
+            "pairing",
+            device_provider_mutex
+                .lock()
+                .map_err(|e| AppError::Misc(format!("Failed to lock idevice mutex: {e:?}"))),
+        )?;
+        let (provider, device_info) = op.fail_if_err(
+            "pairing",
+            device_provider_lock
+                .as_ref()
+                .ok_or_else(|| AppError::Misc("No device provider available".into())),
+        )?;
 
-    let house_arrest = HouseArrestClient::connect(provider).await.map_err(|e| {
-        AppError::DeviceComsWithMessage(
-            "Failed to connect to house arrest client".into(),
-            e.to_string(),
-        )
-    })?;
-
-    let mut installation_proxy = InstallationProxyClient::connect(provider)
-        .await
-        .map_err(|e| {
+        let house_arrest = HouseArrestClient::connect(provider).await.map_err(|e| {
             AppError::DeviceComsWithMessage(
                 "Failed to connect to house arrest client".into(),
                 e.to_string(),
             )
         })?;
 
-    let sidestore_info: Option<iloader_core::place_pairing::PairingAppInfo> = op.fail_if_err(
-        "pairing",
-        get_sidestore_info(&mut installation_proxy, live_container).await,
-    )?;
+        let mut installation_proxy =
+            InstallationProxyClient::connect(provider)
+                .await
+                .map_err(|e| {
+                    AppError::DeviceComsWithMessage(
+                        "Failed to connect to installation proxy".into(),
+                        e.to_string(),
+                    )
+                })?;
 
-    if let Some(info) = sidestore_info {
-        op.fail_if_err(
+        let sidestore_info: Option<iloader_core::place_pairing::PairingAppInfo> = op.fail_if_err(
             "pairing",
-            place_file(
-                &device_info.pairing,
-                house_arrest,
-                info.bundle_id,
-                info.path,
-            )
-            .await,
+            get_sidestore_info(&mut installation_proxy, special == SpecialApp::SideStoreLc).await,
         )?;
-    } else {
-        op.fail(
-            "pairing",
-            AppError::HouseArrest(
-                "SideStore's not found".into(),
-                "The device did not report SideStore's bundle ID as installed".into(),
-            )
-            .into(),
-        )?;
+
+        if let Some(info) = sidestore_info {
+            op.fail_if_err(
+                "pairing",
+                place_file(
+                    &device_info.pairing,
+                    house_arrest,
+                    info.bundle_id,
+                    info.path,
+                )
+                .await,
+            )?;
+        } else {
+            op.fail(
+                "pairing",
+                AppError::HouseArrest(
+                    "SideStore's not found".into(),
+                    "The device did not report SideStore's bundle ID as installed".into(),
+                )
+                .into(),
+            )?;
+        }
+
+        op.complete("pairing")?;
     }
 
-    op.complete("pairing")?;
-
     Ok(())
 }
 
 #[wasm_bindgen]
-pub async fn install_altstore_operation() -> Result<(), WasmError> {
-    let emitter = WasmOperationUpdateEmitter {};
-    let op = Operation::new("install_altstore".to_string(), &emitter);
-    let op_name = "install_altstore".to_string();
-
-    op.start("download")?;
-    let proxied_url = format!(
-        "https://worker.nabdev.workers.dev/?url={}",
-        urlencoding::encode(&ALTSTORE_SOURCE_URL)
-    );
-    let altstore_url = op.fail_if_err(
-        "download",
-        get_altstore_url(&proxied_url).await.map_err(AppError::from),
-    )?;
-    let bytes = download_internal(&op, op_name, &altstore_url).await?;
-
-    op.move_on("download", "sign")?;
-
-    install_app_internal(&op, bytes.to_vec()).await?;
-
-    Ok(())
-}
-
-#[wasm_bindgen]
-pub async fn export_sidestore_operation(
-    nightly: bool,
-    live_container: bool,
-) -> Result<(), WasmError> {
+pub async fn export_operation(download_url: String, altsource: bool) -> Result<(), WasmError> {
     let emitter = WasmOperationUpdateEmitter {};
     let op = Operation::new("export".to_string(), &emitter);
     let op_name = "export".to_string();
 
     op.start("download")?;
-    let bytes = download_internal(&op, op_name, &get_download_url(live_container, nightly)).await?;
+    let download = if altsource {
+        let proxied_url = format!(
+            "https://worker.nabdev.workers.dev/?url={}",
+            urlencoding::encode(&download_url)
+        );
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&proxied_url)
+                .await
+                .map_err(AppError::from),
+        )?
+    } else {
+        download_url
+    };
+    let bytes = download_internal(&op, op_name, &download).await?;
 
     op.move_on("download", "sign")?;
 
@@ -290,19 +263,7 @@ pub async fn export_sidestore_operation(
     )?;
 
     anchor.set_href(&url);
-    anchor.set_download(if live_container {
-        if nightly {
-            "SideStore+LC-nightly-signed.ipa"
-        } else {
-            "SideStore+LC-signed.ipa"
-        }
-    } else {
-        if nightly {
-            "SideStore-nightly-signed.ipa"
-        } else {
-            "SideStore-signed.ipa"
-        }
-    });
+    anchor.set_download("Signed.ipa");
 
     op.fail_if_err(
         "export",

@@ -26,15 +26,25 @@ import { Cog } from "lucide-react";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
 import { SettingsFields } from "./Settings";
+import { useCallback, useRef } from "react";
 
 function Guided() {
   const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
     useSideloader();
   const { t } = useTranslation();
+  const installHandler = useRef<React.MouseEventHandler<HTMLButtonElement> | null>(
+    null,
+  );
+  const registerInstallHandler = useCallback(
+    (handler: React.MouseEventHandler<HTMLButtonElement> | null) => {
+      installHandler.current = handler;
+    },
+    [],
+  );
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader>
+      <CardHeader className="shrink-0">
         <CardTitle className="text-xl">{t("next.guided.title")}</CardTitle>
         <CardDescription>{t("next.guided.description")}</CardDescription>
         <div className="mt-6 px-2 md:px-5">
@@ -73,14 +83,19 @@ function Guided() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="h-full gap-2 flex flex-col align-start justify-start">
+      <CardContent className="flex-1 min-h-0 overflow-y-auto gap-2 flex flex-col align-start justify-start">
         {guidedStep === 1 && <Devices wizardMode />}
         {guidedStep === 2 && (
           <Account wizardMode progressWizardCallback={() => setGuidedStep(3)} />
         )}
-        {guidedStep === 3 && <Install wizardMode />}
+        {guidedStep === 3 && (
+          <Install
+            wizardMode
+            onInstallHandlerChange={registerInstallHandler}
+          />
+        )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="shrink-0">
         <div className="flex gap-2 flex-wrap">
           <Dialog>
             <DialogTrigger asChild>
@@ -111,7 +126,7 @@ function Guided() {
               onClick={() => setGuidedStep((prev) => Math.max(prev - 1, 1))}
               variant="outline"
             >
-              Back
+              {t("next.guided.back")}
             </Button>
           )}
           {guidedStep < 3 && (
@@ -124,7 +139,12 @@ function Guided() {
                 )
               }
             >
-              Next
+              {t("next.guided.next")}
+            </Button>
+          )}
+          {guidedStep === 3 && (
+            <Button onClick={(event) => installHandler.current?.(event)}>
+              {t("next.guided.step_3_title")}
             </Button>
           )}
         </div>

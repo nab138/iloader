@@ -6,6 +6,8 @@ export type DeviceInfo = {
   name: string;
   connection_type: ConnectionType;
   version: string;
+  build: string;
+  model: string;
 };
 
 export enum ConnectionType {
@@ -48,7 +50,7 @@ export interface iloaderAPI {
   init(): Promise<void>;
   openUrl(url: string): Promise<void>;
   getDevices(): Promise<DeviceInfo[]>;
-  selectDevice(deviceInfo: DeviceInfo): Promise<void>;
+  selectDevice(deviceInfo: DeviceInfo | null): Promise<void>;
   login(
     email: string,
     password: string | null,
@@ -64,14 +66,9 @@ export interface iloaderAPI {
 
   listen<T>(event: string, callback: (data: T) => void): Promise<() => void>;
 
-  installSidestoreOperation(
-    nightly: boolean,
-    livecontainer: boolean,
-  ): Promise<void>;
-  exportAppOperation(nightly: boolean, livecontainer: boolean): Promise<void>;
-  installAltstoreOperation(): Promise<void>;
-  exportAltStoreOperation(): Promise<void>;
-  installAppOperation(): Promise<void>;
+  sideloadOperation(downloadUrl: string, altsource: boolean): Promise<void>;
+  exportOperation(downloadUrl: string, altsource: boolean): Promise<void>;
+  importOperation(path: string): Promise<void>;
 
   getCertificates(): Promise<Certificate[]>;
 
@@ -86,6 +83,8 @@ export interface iloaderAPI {
   reconnectWirelessDevice(device: DeviceInfo): Promise<DeviceInfo>;
   resetWirelessPairing(): Promise<void>;
   deleteAccount(email: string): Promise<void>;
+
+  selectIpa(): Promise<[string, string] | null>;
 }
 
 let clientInstance: iloaderAPI | null = null;

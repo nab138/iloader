@@ -8,6 +8,8 @@ pub struct DeviceInfo {
     pub name: String,
     pub connection_type: ConnectionType,
     pub version: String,
+    pub build: String,
+    pub model: String,
 }
 
 #[derive(Deserialize, Serialize, Clone)]

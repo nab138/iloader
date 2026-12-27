@@ -1,13 +1,16 @@
+use std::path::PathBuf;
+
 use idevice::{
     IdeviceService, house_arrest::HouseArrestClient, installation_proxy::InstallationProxyClient,
 };
 use iloader_core::{
-    altsource::{ALTSTORE_SOURCE_URL, get_altstore_url},
+    altsource::get_altsource_download_url,
     error::AppError,
     operation::Operation,
     place_pairing::{get_sidestore_info, place_file},
-    sideload::{get_download_url, sign_app},
+    sideload::sign_app,
 };
+use isideload::sideload::application::SpecialApp;
 use tauri::{AppHandle, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
@@ -19,20 +22,30 @@ use crate::{
 };
 
 #[tauri::command]
-pub async fn install_sidestore_operation(
+pub async fn sideload_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: State<'_, DeviceMutex>,
     wireless_device_state: State<'_, WirelessDeviceMutex>,
-    nightly: bool,
-    live_container: bool,
+    download_url: String,
+    altsource: bool,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
-    let op = Operation::new("install_sidestore".to_string(), &emitter);
+    let op = Operation::new("sideload".to_string(), &emitter);
     op.start("download")?;
-    let temp_file_path = download_ipa(&op, &get_download_url(live_container, nightly)).await?;
+    let download = if altsource {
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&download_url)
+                .await
+                .map_err(AppError::from),
+        )?
+    } else {
+        download_url
+    };
+    let temp_file_path = download_ipa(&op, &download).await?;
     op.move_on("download", "sign")?;
-    install_app_internal(
+    let special = install_app_internal(
         sideloader_state,
         &device_state,
         &wireless_device_state,
@@ -40,116 +53,101 @@ pub async fn install_sidestore_operation(
         temp_file_path,
     )
     .await?;
-    op.start("pairing")?;
+    if let Some(special) = special
+        && (special == SpecialApp::SideStore || special == SpecialApp::SideStoreLc)
+    {
+        op.start("pairing")?;
 
-    let device_lock = device_state.lock().await;
+        let device_lock = device_state.lock().await;
 
-    let device = op.fail_if_err(
-        "pairing",
-        device_lock
-            .as_ref()
-            .ok_or_else(|| AppError::Misc("No device provider available".into())),
-    )?;
+        let device = op.fail_if_err(
+            "pairing",
+            device_lock
+                .as_ref()
+                .ok_or_else(|| AppError::Misc("No device provider available".into())),
+        )?;
 
-    let mut proxy = op.fail_if_err(
-        "pairing",
-        if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
-            handshake.connect::<InstallationProxyClient>(adapter).await
-        } else {
-            let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
-
-            InstallationProxyClient::connect(&provider).await
-        }
-        .map_err(|e| {
-            AppError::DeviceComsWithMessage(
-                "Failed to connect to installation proxy".into(),
-                e.to_string(),
-            )
-        }),
-    )?;
-
-    let sidestore_info = op.fail_if_err(
-        "pairing",
-        get_sidestore_info(&mut proxy, live_container).await,
-    )?;
-
-    if let Some(info) = sidestore_info {
-        let house_arrest = op.fail_if_err(
+        let mut proxy = op.fail_if_err(
             "pairing",
             if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
-                handshake.connect::<HouseArrestClient>(adapter).await
+                handshake.connect::<InstallationProxyClient>(adapter).await
             } else {
                 let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
 
-                HouseArrestClient::connect(&provider).await
+                InstallationProxyClient::connect(&provider).await
             }
             .map_err(|e| {
                 AppError::DeviceComsWithMessage(
-                    "Failed to connect to house arrest".into(),
+                    "Failed to connect to installation proxy".into(),
                     e.to_string(),
                 )
             }),
         )?;
-        op.fail_if_err(
+
+        let sidestore_info = op.fail_if_err(
             "pairing",
-            place_file(&device.pairing, house_arrest, info.bundle_id, info.path).await,
+            get_sidestore_info(&mut proxy, special == SpecialApp::SideStoreLc).await,
         )?;
-    } else {
-        return op.fail(
-            "pairing",
-            AppError::HouseArrest(
-                "SideStore's not found".into(),
-                "The device did not report SideStore's bundle ID as installed".into(),
-            ),
-        );
+
+        if let Some(info) = sidestore_info {
+            let house_arrest = op.fail_if_err(
+                "pairing",
+                if let Some((adapter, handshake)) = wireless_device_state.lock().await.as_mut() {
+                    handshake.connect::<HouseArrestClient>(adapter).await
+                } else {
+                    let provider = op.fail_if_err("pairing", get_provider(&device.info).await)?;
+
+                    HouseArrestClient::connect(&provider).await
+                }
+                .map_err(|e| {
+                    AppError::DeviceComsWithMessage(
+                        "Failed to connect to house arrest".into(),
+                        e.to_string(),
+                    )
+                }),
+            )?;
+            op.fail_if_err(
+                "pairing",
+                place_file(&device.pairing, house_arrest, info.bundle_id, info.path).await,
+            )?;
+        } else {
+            return op.fail(
+                "pairing",
+                AppError::HouseArrest(
+                    "SideStore's not found".into(),
+                    "The device did not report SideStore's bundle ID as installed".into(),
+                ),
+            );
+        }
+
+        op.complete("pairing")?;
     }
 
-    op.complete("pairing")?;
-
     Ok(())
 }
 
 #[tauri::command]
-pub async fn install_altstore_operation(
+pub async fn export_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
-    device_state: State<'_, DeviceMutex>,
-    wireless_device_state: State<'_, WirelessDeviceMutex>,
-) -> Result<(), AppError> {
-    let emitter = TauriOperationUpdateEmitter::new(&window);
-    let op = Operation::new("install_altstore".to_string(), &emitter);
-    op.start("download")?;
-    let altstore_url = op.fail_if_err(
-        "download",
-        get_altstore_url(ALTSTORE_SOURCE_URL)
-            .await
-            .map_err(AppError::from),
-    )?;
-    let temp_file_path = download_ipa(&op, &altstore_url).await?;
-    op.move_on("download", "sign")?;
-    install_app_internal(
-        sideloader_state,
-        &device_state,
-        &wireless_device_state,
-        &op,
-        temp_file_path,
-    )
-    .await?;
-
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn export_sidestore_operation(
-    window: Window,
-    sideloader_state: State<'_, SideloaderMutex>,
-    nightly: bool,
-    live_container: bool,
     app: AppHandle,
+    download_url: String,
+    altsource: bool,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
     let op = Operation::new("export".to_string(), &emitter);
-    let temp_file_path = download_ipa(&op, &get_download_url(live_container, nightly)).await?;
+    op.start("download")?;
+    let download = if altsource {
+        op.fail_if_err(
+            "download",
+            get_altsource_download_url(&download_url)
+                .await
+                .map_err(AppError::from),
+        )?
+    } else {
+        download_url
+    };
+    let temp_file_path = download_ipa(&op, &download).await?;
     op.move_on("download", "sign")?;
     let mut sideloader_lock = sideloader_state.lock().await;
 
@@ -183,19 +181,24 @@ pub async fn export_sidestore_operation(
         crate::zip::zip_dir(&payload_parent).map_err(|e| AppError::from(e)),
     )?;
 
-    let path = app
-        .dialog()
-        .file()
-        .add_filter("iOS App Store Package (.ipa)", &["ipa"])
-        .blocking_save_file()
-        .ok_or(AppError::Misc("No file selected".into()))?;
+    let path = op.fail_if_err(
+        "export",
+        app.dialog()
+            .file()
+            .add_filter("iOS App Store Package (.ipa)", &["ipa"])
+            .blocking_save_file()
+            .ok_or(AppError::Misc("No file selected".into())),
+    )?;
 
-    std::fs::write(
-        path.as_path()
-            .ok_or(AppError::Misc("Invalid file selected".into()))?,
-        bytes,
-    )
-    .map_err(|e| AppError::Misc(format!("Failed to write IPA file: {e}")))?;
+    op.fail_if_err(
+        "export",
+        std::fs::write(
+            path.as_path()
+                .ok_or(AppError::Misc("Invalid file selected".into()))?,
+            bytes,
+        )
+        .map_err(|e| AppError::Misc(format!("Failed to write IPA file: {e}"))),
+    )?;
 
     op.complete("export")?;
 
@@ -203,35 +206,23 @@ pub async fn export_sidestore_operation(
 }
 
 #[tauri::command]
-pub async fn install_app_operation(
-    app: AppHandle,
+pub async fn import_operation(
     window: Window,
     sideloader_state: State<'_, SideloaderMutex>,
     device_state: State<'_, DeviceMutex>,
     wireless_device_state: State<'_, WirelessDeviceMutex>,
+    path: String,
 ) -> Result<(), AppError> {
     let emitter = TauriOperationUpdateEmitter::new(&window);
-    let op = Operation::new("sideload".to_string(), &emitter);
+    let op = Operation::new("import".to_string(), &emitter);
     op.start("sign")?;
-    let ipa = app
-        .dialog()
-        .file()
-        .add_filter("IPA Files", &["ipa"])
-        .blocking_pick_file();
-    let Some(ipa) = ipa else {
-        return op.fail("sign", AppError::Misc("No file selected".into()));
-    };
 
     install_app_internal(
         sideloader_state,
         &device_state,
         &wireless_device_state,
         &op,
-        op.fail_if_err(
-            "sign",
-            ipa.into_path()
-                .map_err(|e| AppError::Misc(format!("Failed to get selected path: {e}"))),
-        )?,
+        PathBuf::from(path),
     )
     .await?;
     Ok(())

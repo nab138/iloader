@@ -59,7 +59,7 @@ function Settings() {
   const { t } = useTranslation();
 
   return (
-    <Card className="grow flex flex-col min-w-[min(100%,max(400px,35%))]">
+    <Card className=" flex flex-col min-w-[min(100%,max(400px,35%))]">
       <CardHeader>
         <CardTitle className="text-xl">{t("next.settings.title")}</CardTitle>
         <CardDescription>{t("next.settings.description")}</CardDescription>

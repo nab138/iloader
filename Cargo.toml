@@ -10,7 +10,7 @@ members = [
 serde = { version = "1" }
 tokio = { version = "1" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy"]}
-idevice = { version = "0.1.68", default-features = false }
+idevice = { version = "=0.1.68", default-features = false }
 # netmuxd = { git = "https://github.com/jkcoxson/netmuxd/", version = "0.3.2", branch = "usb", features = ["wasm"] }
 netmuxd = { git = "https://github.com/nab138/netmuxd", version = "0.4.2", features = ["wasm"] }
 nusb = { git = "https://github.com/jkcoxson/nusb", default-features = false, features = [
@@ -27,5 +27,5 @@ zip = { version = "8.6.0", default-features = false }
 log = "0.4"
 
 [patch.crates-io]
-apple-codesign-quick = { git = "https://github.com/nab138/apple-crates" }
+apple-codesign-quick = { git = "https://github.com/nab138/apple-crates", branch = "tangled-import" }
 # apple-codesign-quick = { path = "../apple-crates/apple-codesign-quick", package = "apple-codesign-quick" }

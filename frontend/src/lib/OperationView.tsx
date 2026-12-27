@@ -93,8 +93,8 @@ function OperationView() {
         <DialogHeader>
           <DialogTitle className="text-xl">
             {done && !opFailed && operation.successTitleKey
-              ? t(operation.successTitleKey)
-              : t(operation.titleKey)}
+              ? t(operation.successTitleKey, { app: state.appName })
+              : t(operation.titleKey, { app: state.appName })}
           </DialogTitle>
           <DialogDescription className="text-base">
             {done
@@ -141,7 +141,7 @@ function OperationView() {
                       <CircleMinus className="text-muted-foreground" />
                     )}
                   </div>
-                  <div>{t(step.titleKey)}</div>
+                  <div>{t(step.titleKey, { app: state.appName })}</div>
                 </div>
                 {started && !completed && !failed && !step.hideProgress && (
                   <Progress value={progress * 100} className="bg-card" />
@@ -182,8 +182,8 @@ function OperationView() {
         </div>
         {done && (
           <div className="flex gap-2 flex-col">
-            {!opFailed && operation.successMessageKey && (
-              <p>{t(operation.successMessageKey)}</p>
+            {!opFailed && state.successMessageKey && (
+              <p>{t(state.successMessageKey)}</p>
             )}
             {opFailed && (
               <div>
@@ -238,34 +238,38 @@ function OperationView() {
         )}
         {done && (
           <DialogFooter>
-            <Button
-              variant={"outline"}
-              className="w-fit"
-              onClick={() =>
-                copyError(
-                  state.failed[0]?.extra_details,
-                  platform,
-                  anisetteServer,
-                  t,
-                )
-              }
-            >
-              {t("common.copy_to_clipboard")}
-            </Button>
-            {specialErrorType === null && (
-              <Button
-                variant={"outline"}
-                onClick={() => {
-                  showSupportDialog(
-                    state.failed[0]?.extra_details ?? {
-                      type: "misc",
-                      message: "",
-                    },
-                  );
-                }}
-              >
-                {t("next.error.get_support")}
-              </Button>
+            {opFailed && (
+              <>
+                <Button
+                  variant={"outline"}
+                  className="w-fit"
+                  onClick={() =>
+                    copyError(
+                      state.failed[0]?.extra_details,
+                      platform,
+                      anisetteServer,
+                      t,
+                    )
+                  }
+                >
+                  {t("common.copy_to_clipboard")}
+                </Button>
+                {specialErrorType === null && (
+                  <Button
+                    variant={"outline"}
+                    onClick={() => {
+                      showSupportDialog(
+                        state.failed[0]?.extra_details ?? {
+                          type: "misc",
+                          message: "",
+                        },
+                      );
+                    }}
+                  >
+                    {t("next.error.get_support")}
+                  </Button>
+                )}
+              </>
             )}
             <Button onClick={clearOperation}>{t("common.dismiss")}</Button>
           </DialogFooter>

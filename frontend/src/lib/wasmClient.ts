@@ -2,8 +2,6 @@ import initWasm, {
   get_devices,
   login,
   logged_in_as,
-  install_app_operation,
-  install_sidestore_operation,
   get_selected_device,
   get_certificates,
   revoke_certificate,
@@ -11,9 +9,10 @@ import initWasm, {
   delete_stored_pairing,
   installed_pairing_apps,
   place_pairing_file,
-  export_sidestore_operation,
-  install_altstore_operation,
   logout,
+  sideload_operation,
+  export_operation,
+  import_operation,
 } from "iloader-wasm";
 import type {
   AccountInfo,
@@ -79,16 +78,8 @@ export const wasmClient: iloaderAPI = {
       );
     });
   },
-  installAppOperation: function (): Promise<void> {
-    return install_app_operation();
-  },
-  installSidestoreOperation: function (
-    nightly: boolean,
-    livecontainer: boolean,
-  ): Promise<void> {
-    return install_sidestore_operation(nightly, livecontainer);
-  },
-  selectDevice: function (_: DeviceInfo): Promise<void> {
+
+  selectDevice: function (_: DeviceInfo | null): Promise<void> {
     return Promise.resolve();
   },
   get_selected_device: async function (): Promise<DeviceInfo | null> {
@@ -159,12 +150,7 @@ export const wasmClient: iloaderAPI = {
       }
     });
   },
-  exportAppOperation: function (
-    nightly: boolean,
-    livecontainer: boolean,
-  ): Promise<void> {
-    return export_sidestore_operation(nightly, livecontainer);
-  },
+
   logout: function (): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
@@ -195,13 +181,39 @@ export const wasmClient: iloaderAPI = {
       "Wireless pairing is not supported in the web version of iloader.",
     );
   },
-  installAltstoreOperation: function (): Promise<void> {
-    return install_altstore_operation();
-  },
-  exportAltStoreOperation: function (): Promise<void> {
-    throw new Error("Function not implemented.");
-  },
+
   deleteAccount: function (_: string): Promise<void> {
     throw new Error("Saving credentials is not supported on web");
+  },
+  sideloadOperation: function (
+    downloadUrl: string,
+    altsource: boolean,
+  ): Promise<void> {
+    return sideload_operation(downloadUrl, altsource);
+  },
+  exportOperation: function (
+    downloadUrl: string,
+    altsource: boolean,
+  ): Promise<void> {
+    return export_operation(downloadUrl, altsource);
+  },
+  importOperation: function (path: string): Promise<void> {
+    return import_operation(path);
+  },
+  selectIpa: function (): Promise<[string, string] | null> {
+    let input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".ipa,application/zip";
+    input.multiple = false;
+    return new Promise((resolve) => {
+      input.onchange = () => {
+        if (input.files && input.files.length > 0) {
+          resolve([input.files[0].name, URL.createObjectURL(input.files[0])]);
+        } else {
+          resolve(null);
+        }
+      };
+      input.click();
+    });
   },
 };

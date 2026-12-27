@@ -43,4 +43,22 @@ impl SideloadingStorage for LocalStorage {
             .context("Failed to retrieve item from local storage")?;
         Ok(res)
     }
+
+    fn delete(&self, key: &str) -> Result<bool, Report> {
+        let exists = self
+            .storage
+            .get_item(key)
+            .map_err(|e| {
+                AppError::LocalStorage(e.as_string().unwrap_or("Unknown JS Error".to_string()))
+            })
+            .context("Failed to check if item exists in local storage")?
+            .is_some();
+        self.storage
+            .remove_item(key)
+            .map_err(|e| {
+                AppError::LocalStorage(e.as_string().unwrap_or("Unknown JS Error".to_string()))
+            })
+            .context("Failed to remove item from local storage")?;
+        Ok(exists)
+    }
 }

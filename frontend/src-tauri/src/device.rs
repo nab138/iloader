@@ -10,7 +10,7 @@ use iloader_core::{
     pairing::pairing_file,
 };
 use tauri::State;
-use tracing::warn;
+use tracing::{error, warn};
 
 use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
 
@@ -70,7 +70,7 @@ pub async fn get_devices(
 
                 let mut lockdown_client =
                     LockdownClient::connect(&provider).await.map_err(|e| {
-                        eprintln!("Unable to connect to lockdown for {}: {e:?}", d.udid);
+                        error!("Unable to connect to lockdown for {}: {e:?}", d.udid);
                         AppError::DeviceComsWithMessage(
                             "Unable to connect to lockdown".into(),
                             e.to_string(),
@@ -81,7 +81,7 @@ pub async fn get_devices(
                     .get_value(Some("DeviceName"), None)
                     .await
                     .map_err(|e| {
-                    eprintln!("Failed to fetch DeviceName for {}: {e:?}", d.udid);
+                    error!("Failed to fetch DeviceName for {}: {e:?}", d.udid);
                     AppError::DeviceComsWithMessage(
                         "Failed to fetch DeviceName".into(),
                         e.to_string(),
@@ -89,15 +89,31 @@ pub async fn get_devices(
                 })?;
 
                 let device_name = device_name_value.as_string().ok_or_else(|| {
-                    eprintln!("DeviceName for {} was not a string", d.udid);
+                    error!("DeviceName for {} was not a string", d.udid);
                     AppError::DeviceComs("DeviceName was not a string".into())
+                })?;
+
+                let model_value = lockdown_client
+                    .get_value(Some("ProductType"), None)
+                    .await
+                    .map_err(|e| {
+                        error!("Failed to fetch ProductType for {}: {e:?}", d.udid);
+                        AppError::DeviceComsWithMessage(
+                            "Failed to fetch ProductType".into(),
+                            e.to_string(),
+                        )
+                    })?;
+
+                let model = model_value.as_string().ok_or_else(|| {
+                    error!("Model for {} was not a string", d.udid);
+                    AppError::DeviceComs("Model was not a string".into())
                 })?;
 
                 let version_value = lockdown_client
                     .get_value(Some("ProductVersion"), None)
                     .await
                     .map_err(|e| {
-                        eprintln!("Failed to fetch ProductVersion for {}: {e:?}", d.udid);
+                        error!("Failed to fetch ProductVersion for {}: {e:?}", d.udid);
                         AppError::DeviceComsWithMessage(
                             "Failed to fetch ProductVersion".into(),
                             e.to_string(),
@@ -105,8 +121,24 @@ pub async fn get_devices(
                     })?;
 
                 let version = version_value.as_string().ok_or_else(|| {
-                    eprintln!("ProductVersion for {} was not a string", d.udid);
+                    error!("ProductVersion for {} was not a string", d.udid);
                     AppError::DeviceComs("Product version was not a string".into())
+                })?;
+
+                let build_value = lockdown_client
+                    .get_value(Some("BuildVersion"), None)
+                    .await
+                    .map_err(|e| {
+                        error!("Failed to fetch BuildVersion for {}: {e:?}", d.udid);
+                        AppError::DeviceComsWithMessage(
+                            "Failed to fetch BuildVersion".into(),
+                            e.to_string(),
+                        )
+                    })?;
+
+                let build = build_value.as_string().ok_or_else(|| {
+                    error!("BuildVersion for {} was not a string", d.udid);
+                    AppError::DeviceComs("Build version was not a string".into())
                 })?;
 
                 Ok::<DeviceInfo, AppError>(DeviceInfo {
@@ -114,6 +146,8 @@ pub async fn get_devices(
                     udid: d.udid.clone(),
                     connection_type,
                     version: version.to_string(),
+                    build: build.to_string(),
+                    model: model.to_string(),
                 })
             }
         })

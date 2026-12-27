@@ -92,16 +92,10 @@
     "please_wait": "Please wait..."
   },
   "operations": {
-    "install_sidestore_title": "Installing SideStore",
-    "install_sidestore_success_title": "SideStore Installed!",
     "install_sidestore_success_message": "Open SideStore and refresh it to complete the installation.",
-    "install_sidestore_step_download": "Download SideStore",
     "install_sidestore_step_pairing": "Place Pairing File",
     "install_livecontainer_title": "Installing LiveContainer+SideStore",
-    "install_livecontainer_success_title": "LiveContainer+SideStore Installed!",
     "install_livecontainer_success_message": "To complete the installation, open LiveContainer, choose settings, and click \"Import Certificate From SideStore.\" Then, choose apps, click the sidestore icon, and refresh LiveContainer.",
-    "install_livecontainer_step_download": "Download LiveContainer+SideStore",
-    "install_livecontainer_step_pairing": "Place Pairing File",
     "sideload_title": "Installing App"
   },
   "certificates": {
@@ -351,7 +345,6 @@
       "failed_reset": "Failed to reset wireless pairing",
       "success_reset": "Wireless pairing reset!",
       "resetting": "Resetting wireless pairing...",
-      "reconnect_instructions": "Select a previously paired device to reconnect. It must be on the same Wi-Fi network as your computer.",
       "unable_load_devices": "Unable to load previously paired wireless devices",
       "failed": "Failed to pair wirelessly with device",
       "reconnecting": "Connecting to device...",
@@ -375,17 +368,16 @@
       "description": "Install apps on your device",
       "variant_description": "Choose what to install",
       "variant_hint": "Stable versions are reccommended for all users.",
-      "export_signed": "Export Signed IPA"
+      "drag_drop_hint": "Drop .IPA here"
     },
     "operations": {
       "export_title": "Export Signed IPA",
-      "install_sidestore_step_sign": "Sign SideStore",
-      "install_sidestore_step_install": "Install SideStore",
-      "install_livecontainer_step_sign": "Sign LiveContainer+SideStore",
-      "install_livecontainer_step_install": "Install LiveContainer+SideStore",
-      "sideload_step_sign": "Sign App",
-      "sideload_step_install": "Install App",
-      "sideload_step_export": "Export Signed IPA"
+      "step_export": "Export",
+      "sideload_step_download": "Download {{app}}",
+      "sideload_step_sign": "Sign {{app}}",
+      "sideload_step_install": "Install {{app}}",
+      "sideload_title": "Installing {{app}}",
+      "sideload_success_title": "{{app}} Installed!"
     },
     "misc": {
       "developed_by": "Developed by nab138",
@@ -399,7 +391,9 @@
       "description": "iloader will guide you through sideloading in 3 easy steps.",
       "step_1_title": "Select Device",
       "step_2_title": "Log In",
-      "step_3_title": "Install App"
+      "step_3_title": "Install App",
+      "back": "Back",
+      "next": "Next"
     },
     "pairing_in_progress_unknown": "Pairing with your device...",
     "error_description": "Please read and try ALL suggestions before contacting support.",
@@ -412,11 +406,7 @@
     "altstore": {
       "title": "Installing AltStore",
       "success_title": "AltStore Installed!",
-      "success_message": "Open AltStore and select a server in settings to finish setting it up.",
-      "step_download": "Download AltStore",
-      "step_sign": "Sign AltStore",
-      "step_install": "Install AltStore",
-      "app": "AltStore (Classic)"
+      "success_message": "Open AltStore and select a server in settings to finish setting it up."
     },
     "error": {
       "support_message": "Please read and follow ALL advice. If the issue still persists, click \"Get Support\"",

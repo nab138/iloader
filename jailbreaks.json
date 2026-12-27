@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Dopamine",
+    "downloadUrl": "https://github.com/opa334/Dopamine/releases/latest/download/Dopamine.ipa"
+  },
+  {
+    "name": "Amethyst",
+    "iconOverride": "https://raw.githubusercontent.com/staturnzz/amethyst/refs/heads/main/logo.png",
+    "downloadUrl": "https://github.com/staturnzz/amethyst/releases/latest/download/Amethyst.ipa"
+  }
+]

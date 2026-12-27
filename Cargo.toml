@@ -10,7 +10,7 @@ members = [
 serde = { version = "1" }
 tokio = { version = "1" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2", "charset", "system-proxy"]}
-idevice = { version = "0.1.68", default-features = false }
+idevice = { version = "=0.1.68", default-features = false }
 # netmuxd = { git = "https://github.com/jkcoxson/netmuxd/", version = "0.3.2", branch = "usb", features = ["wasm"] }
 netmuxd = { git = "https://github.com/nab138/netmuxd", version = "0.4.2", features = ["wasm"] }
 nusb = { git = "https://github.com/jkcoxson/nusb", default-features = false, features = [

@@ -4,6 +4,7 @@ export type App = {
   successMessageKey?: string;
   iconUrl?: string;
   variants: Variant[];
+  minVersion?: string;
 };
 
 export type Variant =
@@ -21,7 +22,3 @@ export type Variant =
 import appData from "../../../apps.json";
 
 export const apps: App[] = appData;
-
-import jailbreakAppData from "../../../jailbreaks.json";
-
-export const jailbreaks: App[] = jailbreakAppData;

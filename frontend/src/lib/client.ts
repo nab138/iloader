@@ -6,6 +6,8 @@ export type DeviceInfo = {
   name: string;
   connection_type: ConnectionType;
   version: string;
+  build: string;
+  model: string;
 };
 
 export enum ConnectionType {
@@ -48,7 +50,7 @@ export interface iloaderAPI {
   init(): Promise<void>;
   openUrl(url: string): Promise<void>;
   getDevices(): Promise<DeviceInfo[]>;
-  selectDevice(deviceInfo: DeviceInfo): Promise<void>;
+  selectDevice(deviceInfo: DeviceInfo | null): Promise<void>;
   login(
     email: string,
     password: string | null,

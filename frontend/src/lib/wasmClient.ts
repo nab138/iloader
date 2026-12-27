@@ -79,7 +79,7 @@ export const wasmClient: iloaderAPI = {
     });
   },
 
-  selectDevice: function (_: DeviceInfo): Promise<void> {
+  selectDevice: function (_: DeviceInfo | null): Promise<void> {
     return Promise.resolve();
   },
   get_selected_device: async function (): Promise<DeviceInfo | null> {

@@ -227,8 +227,13 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             }
             onClick={async () => {
               if ("__TAURI_INTERNALS__" in window) {
-                selectDevice(device);
-                checkDevice();
+                if (isSelected) {
+                  await client.selectDevice(null);
+                  checkDevice();
+                } else {
+                  selectDevice(device);
+                  checkDevice();
+                }
               }
             }}
           >
@@ -241,7 +246,9 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             </div>
 
             <div className="ml-auto flex flex-col items-end text-sm font-normal text-muted-foreground">
-              <div>{device.version}</div>
+              <div>
+                {device.version} ({device.build})
+              </div>
               <div>{device.connection_type}</div>
             </div>
           </Button>
@@ -301,7 +308,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
             setWirelessPairingState(null);
           }}
         >
-          Cancel
+          {t("common.cancel")}
         </Button>
       </DialogContent>
     </Dialog>
@@ -468,7 +475,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                 setWirelessPairingState(null);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
           )}
         </DialogFooter>

@@ -1,12 +1,11 @@
 [
   {
     "name": "Dopamine",
-    "iconUrl": "https://docs.sidestore.io/img/logo.png",
-    "variants": [
-      {
-        "name": "Stable",
-        "downloadUrl": "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa"
-      }
-    ]
+    "downloadUrl": "https://github.com/opa334/Dopamine/releases/latest/download/Dopamine.ipa"
+  },
+  {
+    "name": "Amethyst",
+    "iconOverride": "https://raw.githubusercontent.com/staturnzz/amethyst/refs/heads/main/logo.png",
+    "downloadUrl": "https://github.com/staturnzz/amethyst/releases/latest/download/Amethyst.ipa"
   }
 ]

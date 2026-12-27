@@ -57,9 +57,20 @@ export async function getDeviceJailbreak(
     return null;
   }
   let response = JSON.parse(text) as AppleDbCompatResponse;
+  console.log(response[0]);
   let entry = response.find((entry) => entry.priority === 0);
   if (!entry) {
     entry = response[0];
   }
   return entry;
 }
+
+import jailbreakAppData from "../../../jailbreaks.json";
+
+export type JailbreakApp = {
+  name: string;
+  iconOverride?: string;
+  downloadUrl: string;
+};
+
+export const jailbreaks: JailbreakApp[] = jailbreakAppData;

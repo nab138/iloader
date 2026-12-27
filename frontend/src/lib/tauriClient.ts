@@ -112,7 +112,7 @@ export const tauriClient: iloaderAPI = {
   exportOperation: function (downloadUrl, altsource): Promise<void> {
     return invoke("export_operation", { downloadUrl, altsource });
   },
-  selectDevice: function (device: DeviceInfo): Promise<void> {
+  selectDevice: function (device: DeviceInfo | null): Promise<void> {
     return invoke("select_device", { device });
   },
   get_selected_device: function (): Promise<DeviceInfo | null> {

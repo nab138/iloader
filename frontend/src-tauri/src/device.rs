@@ -155,13 +155,12 @@ pub async fn get_devices(
 
     let device_infos = futures::future::join_all(device_info_futures).await;
 
-    if let Some(selected_device_info) = &*device_state.lock().await {
-        if !devs
-            .iter()
-            .any(|d| d.udid == selected_device_info.info.udid)
-        {
-            *device_state.lock().await = None;
-        }
+    let mut selected_device = device_state.lock().await;
+    if selected_device
+        .as_ref()
+        .is_some_and(|selected| !devs.iter().any(|d| d.udid == selected.info.udid))
+    {
+        *selected_device = None;
     }
     Ok(device_infos)
 }
@@ -176,6 +175,8 @@ pub async fn select_device(
     if device.is_none() {
         let mut device_state = device_state.lock().await;
         *device_state = None;
+        let mut guard = wireless_device_state.lock().await;
+        *guard = None;
         return Ok(());
     }
     let device = device.unwrap();

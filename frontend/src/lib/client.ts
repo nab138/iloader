@@ -11,11 +11,11 @@ export type DeviceInfo = {
 };
 
 export enum ConnectionType {
-  USB = 0,
-  Network = 1,
-  WebUSB = 2,
-  Unknown = 3,
-  WirelesslyPaired = 4,
+  USB = "USB",
+  Network = "Network",
+  WebUSB = "WebUSB",
+  Unknown = "Unknown",
+  WirelesslyPaired = "WirelesslyPaired",
 }
 
 export type AccountInfo = {

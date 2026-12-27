@@ -230,9 +230,14 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                 if (isSelected) {
                   await client.selectDevice(null);
                   checkDevice();
+                  if (
+                    device.connection_type == ConnectionType.WirelesslyPaired
+                  ) {
+                    refreshDevices();
+                  }
                 } else {
                   selectDevice(device);
-                  checkDevice();
+                  // checkDevice();
                 }
               }
             }}
@@ -367,7 +372,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
                           setDevices((prev) => [
                             ...prev.filter(
                               (dev) =>
-                                dev.connection_type ===
+                                dev.connection_type !==
                                   ConnectionType.WirelesslyPaired &&
                                 dev.udid !== d.udid,
                             ),

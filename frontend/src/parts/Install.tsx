@@ -36,7 +36,15 @@ const selectedStyling =
 const selectedCardStyling =
   "border-1 border-primary/80 bg-primary/15 hover:bg-primary/20 active:bg-primary/25 dark:border-primary/80 dark:bg-primary/15 dark:hover:bg-primary/20 dark:active:bg-primary/25";
 
-function Install({ wizardMode }: { wizardMode?: boolean }) {
+function Install({
+  wizardMode,
+  onInstallHandlerChange,
+}: {
+  wizardMode?: boolean;
+  onInstallHandlerChange?: (
+    handler: React.MouseEventHandler<HTMLButtonElement> | null,
+  ) => void;
+}) {
   const { selectedDevice, loggedInAs, jailbreakInfo, jailbreakApp } =
     useSideloader();
 
@@ -187,10 +195,15 @@ function Install({ wizardMode }: { wizardMode?: boolean }) {
       selectedDevice,
       loggedInAs,
       importedApp,
-      jailbreakApp,
+      selectedJailbreakApp,
       startOperation,
     ],
   );
+
+  useEffect(() => {
+    onInstallHandlerChange?.(install);
+    return () => onInstallHandlerChange?.(null);
+  }, [install, onInstallHandlerChange]);
 
   const content = (
     <div className="@container flex flex-col min-h-full flex-1 grow w-full">

@@ -26,11 +26,21 @@ import { Cog } from "lucide-react";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
 import { SettingsFields } from "./Settings";
+import { useCallback, useRef } from "react";
 
 function Guided() {
   const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
     useSideloader();
   const { t } = useTranslation();
+  const installHandler = useRef<React.MouseEventHandler<HTMLButtonElement> | null>(
+    null,
+  );
+  const registerInstallHandler = useCallback(
+    (handler: React.MouseEventHandler<HTMLButtonElement> | null) => {
+      installHandler.current = handler;
+    },
+    [],
+  );
 
   return (
     <Card className="h-full flex flex-col">
@@ -78,7 +88,12 @@ function Guided() {
         {guidedStep === 2 && (
           <Account wizardMode progressWizardCallback={() => setGuidedStep(3)} />
         )}
-        {guidedStep === 3 && <Install wizardMode />}
+        {guidedStep === 3 && (
+          <Install
+            wizardMode
+            onInstallHandlerChange={registerInstallHandler}
+          />
+        )}
       </CardContent>
       <CardFooter className="shrink-0">
         <div className="flex gap-2 flex-wrap">
@@ -127,7 +142,11 @@ function Guided() {
               {t("next.guided.next")}
             </Button>
           )}
-          {guidedStep == 3 && <Button>{t("next.guided.step_3_title")}</Button>}
+          {guidedStep === 3 && (
+            <Button onClick={(event) => installHandler.current?.(event)}>
+              {t("next.guided.step_3_title")}
+            </Button>
+          )}
         </div>
       </CardFooter>
     </Card>

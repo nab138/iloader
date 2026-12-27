@@ -197,8 +197,8 @@ export const wasmClient: iloaderAPI = {
   ): Promise<void> {
     return export_operation(downloadUrl, altsource);
   },
-  importOperation: function (): Promise<void> {
-    return import_operation();
+  importOperation: function (path: string): Promise<void> {
+    return import_operation(path);
   },
   selectIpa: function (): Promise<[string, string] | null> {
     let input = document.createElement("input");

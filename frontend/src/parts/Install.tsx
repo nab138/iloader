@@ -56,7 +56,6 @@ function Install({
       return;
     }
 
-    // import { getCurrentWebview } from "@tauri-apps/api/webview";
     const getCurrentWebview = import("@tauri-apps/api/webview").then(
       (mod) => mod.getCurrentWebview,
     );
@@ -88,7 +87,12 @@ function Install({
                 y <= rect.bottom
               ) {
                 setHoveringFile(null);
-                toast.info("Starting import operation for dropped .IPA file");
+                let name = event.payload.paths[0]
+                  .split("/")
+                  .pop()
+                  ?.split("\\")
+                  .pop();
+                setImportedApp([name ?? "Unknown", event.payload.paths[0]]);
               }
             }
             setHoveringFile(null);

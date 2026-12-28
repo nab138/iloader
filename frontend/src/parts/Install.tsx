@@ -29,7 +29,7 @@ import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
 import { client } from "@/App";
 import type { JailbreakApp } from "@/lib/jailbreak";
-import { cn } from "@/lib/utils";
+import { cn, isIosVersionBelow } from "@/lib/utils";
 
 const selectedStyling =
   " border-1 border-primary/60 bg-primary/10 hover:bg-primary/15 active:bg-primary/20 dark:bg-primary/10 dark:hover:bg-primary/15 dark:active:bg-primary/20";
@@ -129,7 +129,7 @@ function Install({
       apps.filter(
         (app) =>
           !selectedDevice ||
-          !isIosVersionBelow("14.1.1", app.minVersion ?? "0.0"),
+          !isIosVersionBelow(selectedDevice.version, app.minVersion ?? "0.0"),
       ),
     );
   }, [selectedDevice, apps]);
@@ -435,11 +435,3 @@ function Install({
   );
 }
 export default Install;
-
-function isIosVersionBelow(version: string, target: string): boolean {
-  const [major, minor] = version.split(".").map(Number);
-  const [target_major, target_minor] = target.split(".").map(Number);
-  return (
-    major < target_major || (major === target_major && minor < target_minor)
-  );
-}

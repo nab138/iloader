@@ -65,26 +65,28 @@ function App() {
           </main>
         </div>
       )}
-      <footer className="mt-auto">
-        <div className="p-4 text-center text-sm text-muted-foreground flex justify-between">
-          <p>
-            &copy; {new Date().getFullYear()} iloader™. All rights reserved.
-            Official site:{" "}
-            <a
-              className="underline"
-              href="https://iloader.app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              https://iloader.app
-            </a>
-          </p>
-          <p>
-            iloader™ name, logo, and branding are the property of the project
-            maintainers. Unauthorized use or impersonation is prohibited.
-          </p>
-        </div>
-      </footer>
+      {!("__TAURI_INTERNALS__" in window) && (
+        <footer className="mt-auto">
+          <div className="p-4 text-center text-sm text-muted-foreground flex justify-between">
+            <p>
+              &copy; {new Date().getFullYear()} iloader™. All rights reserved.
+              Official site:{" "}
+              <a
+                className="underline"
+                href="https://iloader.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://iloader.app
+              </a>
+            </p>
+            <p>
+              iloader™ name, logo, and branding are the property of the project
+              maintainers. Unauthorized use or impersonation is prohibited.
+            </p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

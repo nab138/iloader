@@ -75,7 +75,6 @@ function Install({
           if (event.payload.type === "enter") {
             setHoveringFile(event.payload.paths[0]);
           } else if (event.payload.type === "drop") {
-            // See if the file was dropped on the install area, and if so, start the import operation
             if (installArea.current) {
               const rect = installArea.current.getBoundingClientRect();
               const x = event.payload.position.x;
@@ -93,6 +92,8 @@ function Install({
                   ?.split("\\")
                   .pop();
                 setImportedApp([name ?? "Unknown", event.payload.paths[0]]);
+                setSelectedApp(null);
+                setSelectedJailbreakApp(null);
               }
             }
             setHoveringFile(null);
@@ -228,7 +229,11 @@ function Install({
                     variant="ghost"
                     className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent dark:active:bg-transparent"
                     onClick={() => {
-                      setSelectedApp(app);
+                      if (selectedApp === app) {
+                        setSelectedApp(null);
+                      } else {
+                        setSelectedApp(app);
+                      }
                       setImportedApp(null);
                       setSelectedJailbreakApp(null);
                     }}
@@ -297,9 +302,13 @@ function Install({
                     <Button
                       variant={"outline"}
                       onClick={() => {
+                        if (selectedJailbreakApp === jailbreakApp) {
+                          setSelectedJailbreakApp(null);
+                        } else {
+                          setSelectedJailbreakApp(jailbreakApp);
+                        }
                         setSelectedApp(null);
                         setImportedApp(null);
-                        setSelectedJailbreakApp(jailbreakApp);
                       }}
                       className={cn(
                         "h-auto p-2 flex flex-wrap gap-2 max-w-full",

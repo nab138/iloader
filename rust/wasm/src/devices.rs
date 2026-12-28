@@ -176,16 +176,14 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
 }
 
 #[wasm_bindgen]
-pub fn get_selected_device() -> Result<Option<DeviceInfo>, WasmError> {
+pub fn get_selected_device() -> Result<JsValue, WasmError> {
     let mutex = IDEVICE.get_or_init(|| Mutex::new(None));
     let device_guard = mutex
         .lock()
         .map_err(|e| AppError::Misc(format!("Failed to acquire mutex: {e:?}")))?;
 
-    let device_info = device_guard.as_ref().map(|(_, info)| info.clone());
+    let device_info = device_guard.as_ref().map(|(_, info)| info.info.clone());
 
-    match device_info {
-        Some(info) => Ok(Some(info.info)),
-        None => Ok(None),
-    }
+    Ok(serde_wasm_bindgen::to_value(&device_info)
+        .map_err(|e| AppError::Misc(format!("serde to JsValue: {e:?}")))?)
 }

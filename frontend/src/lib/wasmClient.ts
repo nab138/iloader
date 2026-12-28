@@ -84,7 +84,7 @@ export const wasmClient: iloaderAPI = {
   },
   get_selected_device: async function (): Promise<DeviceInfo | null> {
     let device = await get_selected_device();
-    if (device === undefined) {
+    if (device === undefined || device === null) {
       return null;
     }
     return device;

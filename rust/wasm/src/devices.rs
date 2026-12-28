@@ -10,9 +10,11 @@ use web_sys::console;
 
 use crate::{CANCEL_TOKEN, IDEVICE, local_storage::LocalStorage, webusb::get_webusb_provider};
 
+pub static LABEL: &str = "iloader-web";
+
 #[wasm_bindgen]
 pub async fn get_devices() -> Result<JsValue, WasmError> {
-    let provider_res = get_webusb_provider("iloader-web").await;
+    let provider_res = get_webusb_provider(LABEL).await;
 
     if let Err(e) = &provider_res {
         if let AppError::WebUSB(msg) = e {

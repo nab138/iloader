@@ -16,27 +16,29 @@ use web_sys::{UsbDeviceFilter, UsbDeviceRequestOptions, console};
 use crate::local_storage::LocalStorage;
 
 thread_local! {
-    static MUX: RefCell<Option<UsbMuxHandle>> = const { RefCell::new(None) };
+    static MUX: RefCell<Option<(UsbMuxHandle, String)>> = const { RefCell::new(None) };
 }
 
 fn get_mux() -> Result<UsbMuxHandle, String> {
-    MUX.with(|m| m.borrow().clone())
-        .ok_or_else(|| "Select a device first".to_string())
+    Ok(MUX
+        .with(|m| m.borrow().clone())
+        .ok_or_else(|| "Select a device first".to_string())?
+        .0)
 }
 
 pub async fn get_webusb_provider(label: &str) -> Result<UsbMuxProvider, AppError> {
-    connect_iphone().await.map_err(AppError::WebUSB)?;
+    let serial = connect_iphone().await.map_err(AppError::WebUSB)?;
 
     let handle = get_mux().map_err(AppError::WebUSB)?;
-    let pairing = get_pairing_or_pair(&handle, label).await?;
+    let pairing = get_pairing_or_pair(&handle, serial, label).await?;
 
     Ok(UsbMuxProvider::new(handle, pairing, label.to_string()))
 }
 
-async fn connect_iphone() -> Result<(), String> {
+async fn connect_iphone() -> Result<String, String> {
     if MUX.with(|m| m.borrow().is_some()) {
         info!("Mux already open. Reload the page to reconnect.");
-        return Ok(());
+        return Ok(MUX.with(|m| m.borrow().as_ref().unwrap().1.clone()));
     }
 
     let usb = web_sys::window()
@@ -86,11 +88,11 @@ async fn connect_iphone() -> Result<(), String> {
 
     info!("Spawning usbmuxd-v2 mux task…");
     let (exit_tx, _exit_rx) = tokio::sync::oneshot::channel();
-    let handle = netmuxd::usb::mux::spawn(1, serial, opened.reader, opened.writer, exit_tx);
+    let handle = netmuxd::usb::mux::spawn(1, serial.clone(), opened.reader, opened.writer, exit_tx);
 
-    MUX.with(|m| *m.borrow_mut() = Some(handle));
+    MUX.with(|m| *m.borrow_mut() = Some((handle, serial.clone())));
     info!("Mux task ready.");
-    Ok(())
+    Ok(serial)
 }
 
 async fn open_lockdown(handle: &UsbMuxHandle, label: &str) -> Result<LockdownClient, IdeviceError> {
@@ -103,9 +105,13 @@ async fn open_lockdown(handle: &UsbMuxHandle, label: &str) -> Result<LockdownCli
     Ok(LockdownClient::new(idevice))
 }
 
-async fn get_pairing_or_pair(handle: &UsbMuxHandle, label: &str) -> Result<PairingFile, AppError> {
+async fn get_pairing_or_pair(
+    handle: &UsbMuxHandle,
+    serial: String,
+    label: &str,
+) -> Result<PairingFile, AppError> {
     let local_storage = LocalStorage::new()?;
-    let pairing_key = format!("pairing-{}", label);
+    let pairing_key = format!("pairing-{}-{}", serial, label);
     if let Some(pairing_bytes) = local_storage.retrieve_data(&pairing_key)? {
         info!("Found existing pairing in local storage. Using it…");
         let pairing = PairingFile::from_bytes(&pairing_bytes);

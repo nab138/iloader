@@ -50,6 +50,10 @@
   "apple_id": {
     "title": "Apple ID",
     "logged_in_as": "Logged in as",
+    "team": "Developer Team",
+    "choose_team": "Choose a developer team",
+    "personal_team": "Personal Team",
+    "team_failed": "Could not select the developer team",
     "sign_out": "Sign Out",
     "signing_out": "Signing Out...",
     "sign_out_failed": "Sign out failed",

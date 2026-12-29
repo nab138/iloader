@@ -14,8 +14,9 @@ mod operation;
 
 use crate::{
     account::{
-        delete_account, delete_app_id, get_certificates, invalidate_account, list_app_ids,
-        logged_in_as, login_new, login_stored, reset_anisette_state, revoke_certificate,
+        AccountState, delete_account, delete_app_id, get_certificates, invalidate_account,
+        list_app_ids, logged_in_as, login_new, login_stored, reset_anisette_state,
+        revoke_certificate, select_team,
     },
     device::{
         DeviceInfoMutex, PairingCancelToken, cancel_pairing, list_devices, set_selected_device,
@@ -25,7 +26,7 @@ use crate::{
         place_pairing_cmd,
     },
     secure_storage::{force_disable_keyring, keyring_available},
-    sideload::{SideloaderMutex, install_sidestore_operation, sideload_operation},
+    sideload::{install_sidestore_operation, sideload_operation},
 };
 use tauri::Manager;
 use tracing_subscriber::{Layer, Registry, fmt, layer::SubscriberExt, util::SubscriberInitExt};
@@ -99,7 +100,7 @@ pub fn run() {
             }));
 
             app.manage(DeviceInfoMutex::new(None));
-            app.manage(SideloaderMutex::new(None));
+            app.manage(AccountState::default());
             app.manage(PairingCancelToken::new(None));
             Ok(())
         })
@@ -107,6 +108,7 @@ pub fn run() {
             login_new,
             invalidate_account,
             logged_in_as,
+            select_team,
             login_stored,
             delete_account,
             list_devices,

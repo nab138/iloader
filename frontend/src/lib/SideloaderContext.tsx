@@ -5,14 +5,23 @@ import React, {
   useRef,
   useState,
 } from "react";
-import type { AccountInfo, DeviceInfo } from "./client";
+import { ConnectionType, type AccountInfo, type DeviceInfo } from "./client";
 import { client } from "@/App";
 import {
-  getDeviceJailbreak,
+  getJailbreakDownloadUrl,
+  getTrollStoreMatch,
   jailbreaks,
+  trollstore,
+  type DeviceMatchContext,
   type JailbreakApp,
-  type JailbreakEntry,
+  type TrollStoreMatch,
 } from "./jailbreak";
+import {
+  getDeviceInfo,
+  getDeviceJailbreak,
+  getIosInfo,
+  type JailbreakEntry,
+} from "./appledb";
 
 export const SideloaderContext = createContext<{
   selectedDevice: DeviceInfo | null;
@@ -36,9 +45,11 @@ export const SideloaderContext = createContext<{
     React.SetStateAction<DeviceInfo[]>
   >;
   jailbreakInfo: JailbreakEntry | null;
-  jailbreakApp: JailbreakApp | null;
+  jailbreakApp: [JailbreakApp, string] | null;
   jailbreakMenuOpen: boolean;
   setJailbreakMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  deviceMatchContext: DeviceMatchContext | null;
+  trollstoreMatch: TrollStoreMatch | null;
 }>({
   selectedDevice: null,
   loggedInAs: null,
@@ -60,14 +71,23 @@ export const SideloaderContext = createContext<{
   jailbreakApp: null,
   jailbreakMenuOpen: false,
   setJailbreakMenuOpen: () => {},
+  deviceMatchContext: null,
+  trollstoreMatch: null,
 });
 
 export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>({
+    udid: "00000000-0000-0000-0000-000000000002",
+    name: "Test iPhone 13 Pro (16.3)",
+    connection_type: ConnectionType.USB,
+    version: "16.3",
+    build: "20D47",
+    model: "iPhone14,2",
+  });
   const [loggedInAs, setLoggedInAs] = useState<AccountInfo | null>(null);
-  const [guidedStep, setGuidedStep] = useState<number>(1);
+  const [guidedStep, setGuidedStep] = useState<number>(3);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [isPairing, setIsPairing] = useState<boolean>(false);
   const [wirelessPairingState, setWirelessPairingState] = useState<
@@ -82,8 +102,14 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   const [jailbreakInfo, setJailbreakInfo] = useState<JailbreakEntry | null>(
     null,
   );
-  const [jailbreakApp, setJailbreakApp] = useState<JailbreakApp | null>(null);
+  const [jailbreakApp, setJailbreakApp] = useState<
+    [JailbreakApp, string] | null
+  >(null);
   const [jailbreakMenuOpen, setJailbreakMenuOpen] = useState<boolean>(false);
+  const [deviceMatchContext, setDeviceMatchContext] =
+    useState<DeviceMatchContext | null>(null);
+  const [trollstoreMatch, setTrollstoreMatch] =
+    useState<TrollStoreMatch | null>(null);
   let unlistenRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -107,11 +133,30 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     (async () => {
-      // const jailbreakInfo = await getDeviceJailbreak("iPhone12,1", "19B74");
-      const jailbreakInfo = await getDeviceJailbreak(
+      const jailbreakInfoPromise = getDeviceJailbreak(
         selectedDevice.model,
         selectedDevice.build,
       );
+      const deviceInfoPromise = getDeviceInfo(selectedDevice.model);
+
+      const [jailbreakInfo, deviceInfo] = await Promise.all([
+        jailbreakInfoPromise,
+        deviceInfoPromise,
+      ]);
+      const versionInfo = await getIosInfo(
+        selectedDevice.build,
+        selectedDevice.version,
+        deviceInfo?.type ?? "iPhone",
+      );
+      if (deviceInfo && versionInfo) {
+        setDeviceMatchContext({
+          version: selectedDevice.version,
+          build: selectedDevice.build,
+          productType: selectedDevice.model,
+          device: deviceInfo,
+          isBeta: versionInfo.beta ?? false,
+        });
+      }
       setJailbreakInfo(jailbreakInfo);
     })();
   }, [selectedDevice]);
@@ -119,17 +164,41 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (jailbreakInfo) {
       const app = jailbreaks.find((app) => app.name === jailbreakInfo?.name);
-      setJailbreakApp(app ?? null);
+      if (app && deviceMatchContext) {
+        let downloadUrl = getJailbreakDownloadUrl(app, deviceMatchContext);
+        if (downloadUrl) {
+          setJailbreakApp([app, downloadUrl]);
+        } else {
+          setJailbreakApp(null);
+        }
+      } else {
+        setJailbreakApp(null);
+      }
     } else {
       setJailbreakApp(null);
     }
-  }, [jailbreakInfo, jailbreaks]);
+  }, [jailbreakInfo, jailbreaks, deviceMatchContext]);
+
+  useEffect(() => {
+    if (deviceMatchContext) {
+      const match = getTrollStoreMatch(trollstore, deviceMatchContext);
+      if (match) {
+        setTrollstoreMatch(match);
+      } else {
+        setTrollstoreMatch(null);
+      }
+    } else {
+      setTrollstoreMatch(null);
+    }
+  }, [trollstore, deviceMatchContext]);
+
+  const [dummy, setDummy] = useState<DeviceInfo | null>(null);
 
   return (
     <SideloaderContext.Provider
       value={{
         selectedDevice,
-        setSelectedDevice,
+        setSelectedDevice: setDummy,
         loggedInAs,
         setLoggedInAs,
         guidedStep,
@@ -148,6 +217,8 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
         jailbreakApp,
         jailbreakMenuOpen,
         setJailbreakMenuOpen,
+        deviceMatchContext,
+        trollstoreMatch,
       }}
     >
       {children}

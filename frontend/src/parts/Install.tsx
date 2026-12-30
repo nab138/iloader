@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { SquareArrowDownEnter } from "lucide-react";
+import { ExternalLinkIcon, SquareArrowDownEnter } from "lucide-react";
 import {
   exportOperation,
   importOperation,
@@ -28,7 +28,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSideloader } from "@/lib/SideloaderContext";
 import { toast } from "sonner";
 import { client } from "@/App";
-import type { JailbreakApp } from "@/lib/jailbreak";
+import { type JailbreakApp } from "@/lib/jailbreak";
 import { cn, isIosVersionBelow } from "@/lib/utils";
 
 const selectedStyling =
@@ -45,8 +45,13 @@ function Install({
     handler: React.MouseEventHandler<HTMLButtonElement> | null,
   ) => void;
 }) {
-  const { selectedDevice, loggedInAs, jailbreakInfo, jailbreakApp } =
-    useSideloader();
+  const {
+    selectedDevice,
+    loggedInAs,
+    jailbreakInfo,
+    jailbreakApp,
+    trollstoreMatch,
+  } = useSideloader();
 
   const installArea = useRef<HTMLDivElement>(null);
   const [hoveringFile, setHoveringFile] = useState<string | null>(null);
@@ -135,8 +140,9 @@ function Install({
   }, [selectedDevice, apps]);
 
   const [selectedApp, setSelectedApp] = useState<App | null>(null);
-  const [selectedJailbreakApp, setSelectedJailbreakApp] =
-    useState<JailbreakApp | null>(null);
+  const [selectedJailbreakApp, setSelectedJailbreakApp] = useState<
+    [JailbreakApp, string] | null
+  >(null);
   const [importedApp, setImportedApp] = useState<[string, string] | null>(null);
 
   const install = useCallback(
@@ -183,8 +189,8 @@ function Install({
           e.shiftKey && e.ctrlKey
             ? exportOperation
             : sideloadNoPairingOperation,
-          selectedJailbreakApp.name,
-          selectedJailbreakApp.downloadUrl,
+          selectedJailbreakApp[0].name,
+          selectedJailbreakApp[1],
           false,
         );
         return;
@@ -205,6 +211,37 @@ function Install({
     ],
   );
 
+  const [targetGuide, setTargetGuide] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (jailbreakApp) {
+      if (trollstoreMatch) {
+        setTargetGuide(
+          jailbreakApp[0].guides.trollstore ??
+            jailbreakApp[0].guides.sideload ??
+            null,
+        );
+      } else {
+        setTargetGuide(jailbreakApp[0].guides.sideload ?? null);
+      }
+    } else {
+      setTargetGuide(null);
+    }
+  }, [trollstoreMatch, jailbreakApp]);
+
+  const [showNonTrollstoreApps, setShowNonTrollstoreApps] = useState(true);
+  const [trollstoreSelected, setTrollstoreSelected] = useState(true);
+
+  useEffect(() => {
+    if (trollstoreMatch) {
+      setShowNonTrollstoreApps(false);
+      setTrollstoreSelected(true);
+    } else {
+      setShowNonTrollstoreApps(true);
+      setTrollstoreSelected(false);
+    }
+  }, [trollstoreMatch]);
+
   useEffect(() => {
     onInstallHandlerChange?.(install);
     return () => onInstallHandlerChange?.(null);
@@ -213,154 +250,232 @@ function Install({
   const content = (
     <div className="@container flex flex-col min-h-full flex-1 grow w-full">
       <div className="flex flex-col @min-[720px]:flex-row">
-        {appsToShow.length > 0 && (
-          <section className="p-6 border-b @min-[720px]:flex-1">
-            <h3 className="font-bold text-2xl mb-">Available Apps</h3>
-            <div className="mt-2 flex flex-wrap gap-2 w-full">
-              {appsToShow.map((app) => (
-                <div
-                  key={app.name}
-                  className={cn(
-                    "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto p-2 flex-wrap gap-2 max-w-full",
-                    selectedApp === app && selectedCardStyling,
-                  )}
-                >
-                  <Button
-                    variant="ghost"
-                    className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent dark:active:bg-transparent"
-                    onClick={() => {
-                      if (selectedApp === app) {
-                        setSelectedApp(null);
-                      } else {
-                        setSelectedApp(app);
-                      }
-                      setImportedApp(null);
-                      setSelectedJailbreakApp(null);
-                    }}
-                  >
-                    {app.iconUrl && (
-                      <img
-                        src={app.iconUrl}
-                        className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
-                      />
-                    )}
-                    <p className="text-base truncate">{app.name}</p>
-                  </Button>
-                  {app.variants.length > 1 && (
-                    <Select
-                      value={variantOverrides[app.name] || app.variants[0].name}
-                      onValueChange={(value) => {
-                        setVariantOverrides((current) => ({
-                          ...current,
-                          [app.name]: value,
-                        }));
-                      }}
-                    >
-                      <SelectTrigger className="shrink-0">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {app.variants.map((variant) => (
-                          <SelectItem key={variant.name} value={variant.name}>
-                            {variant.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-        {jailbreakInfo && (
-          <section
-            className={
-              "p-6 border-b @min-[720px]:flex-1" +
-              (appsToShow.length === 0 ? "" : " @min-[720px]:border-l")
-            }
-          >
-            <h2 className="text-2xl font-bold mb-2">Install Jailbreak</h2>
-            <p className="mb-2">
-              A sideloadable jailbreak is compatible with your device. Visit the{" "}
-              <a
-                onClick={(e) => {
-                  e.preventDefault();
-                  client.openUrl("https://ios.cfw.guide");
+        {trollstoreMatch && (
+          <div className="p-6 border-b flex flex-col justify-center items-center relative">
+            <h2 className="text-3xl font-bold mb-2">TrollStore</h2>
+            <p className="mb-2">TrollStore is compatible with your device.</p>
+            <div className="flex flex-wrap gap-2 items-center w-full justify-center">
+              <Button
+                variant={"outline"}
+                onClick={() => {
+                  setTrollstoreSelected((old) => !old);
                 }}
-                className="text-blue-500 hover:underline"
+                className={cn(
+                  "h-auto p-3 flex flex-wrap gap-2 max-w-full",
+                  trollstoreSelected && selectedCardStyling,
+                )}
               >
-                iOS CFW Guide
-              </a>{" "}
-              for more information.
-            </p>
-            <div className="flex flex-wrap gap-2 w-full">
-              {jailbreakApp && (
-                <div>
-                  <h3 className="font-bold text-md">Recommended</h3>
-                  <div className="my-2 flex gap-2 items-start">
-                    <Button
-                      variant={"outline"}
-                      onClick={() => {
-                        if (selectedJailbreakApp === jailbreakApp) {
-                          setSelectedJailbreakApp(null);
-                        } else {
-                          setSelectedJailbreakApp(jailbreakApp);
-                        }
-                        setSelectedApp(null);
-                        setImportedApp(null);
-                      }}
+                <img
+                  src={
+                    "https://theapplewiki.com/images/applewiki/b/b9/TrollStore.png"
+                  }
+                  className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                />
+                <p className="text-lg truncate">
+                  {trollstoreMatch?.entry.name || "TrollStore"}
+                </p>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-auto p-3 flex flex-wrap gap-2 max-w-full"
+                onClick={() => {
+                  client.openUrl(
+                    "https://ios.cfw.guide" + trollstoreMatch.entry.guide,
+                  );
+                }}
+              >
+                <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
+                  <p className="truncate text-base">Installation Guide</p>
+                </div>
+                <ExternalLinkIcon className="size-5" />
+              </Button>
+            </div>
+            <Button
+              variant="ghost"
+              className="underline absolute bottom-0 left-0"
+              onClick={() => {
+                setShowNonTrollstoreApps((old) => !old);
+              }}
+            >
+              {showNonTrollstoreApps ? "Hide" : "Show"} Other apps
+            </Button>
+          </div>
+        )}
+        {showNonTrollstoreApps && (
+          <>
+            {jailbreakInfo && (
+              <section className={"p-6 border-b @min-[720px]:flex-1"}>
+                {jailbreakApp && (
+                  <>
+                    <h2 className="text-2xl font-bold mb-2">
+                      Install Jailbreak
+                    </h2>
+                    <p className="mb-2">
+                      A sideloadable jailbreak is compatible with your device.
+                      Visit the{" "}
+                      <a
+                        onClick={(e) => {
+                          e.preventDefault();
+                          client.openUrl("https://ios.cfw.guide");
+                        }}
+                        className="text-blue-500 hover:underline cursor-pointer"
+                      >
+                        iOS CFW Guide
+                      </a>{" "}
+                      for more information.
+                    </p>
+                    <div className="flex flex-wrap gap-2 w-full">
+                      <div>
+                        <h3 className="font-bold text-md">Recommended</h3>
+                        <div className="my-2 flex gap-2 items-start">
+                          <Button
+                            variant={"outline"}
+                            onClick={() => {
+                              if (selectedJailbreakApp === jailbreakApp) {
+                                setSelectedJailbreakApp(null);
+                              } else {
+                                setSelectedJailbreakApp(jailbreakApp);
+                              }
+                              setSelectedApp(null);
+                              setImportedApp(null);
+                            }}
+                            className={cn(
+                              "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+                              selectedJailbreakApp === jailbreakApp &&
+                                selectedCardStyling,
+                            )}
+                          >
+                            {(jailbreakInfo.info.icon ||
+                              jailbreakApp[0].iconOverride) && (
+                              <img
+                                src={
+                                  jailbreakInfo.info.icon
+                                    ? "https://ios.cfw.guide/" +
+                                      jailbreakInfo.info.icon
+                                    : jailbreakApp[0].iconOverride
+                                }
+                                className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                              />
+                            )}
+                            <p className="text-base truncate">
+                              {jailbreakInfo.name}
+                            </p>
+                          </Button>
+                          {targetGuide && (
+                            <div className="mt-2 flex gap-2 items-start flex-wrap">
+                              <Button
+                                variant="outline"
+                                className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                                onClick={() => {
+                                  client.openUrl(
+                                    "https://ios.cfw.guide" + targetGuide,
+                                  );
+                                }}
+                              >
+                                <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
+                                  <p className="truncate">Installation Guide</p>
+                                </div>
+                                <ExternalLinkIcon className="size-5" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+                {!jailbreakApp && (
+                  <>
+                    <h2 className="text-2xl font-bold mb-2">Jailbreak</h2>
+                    <p className="mb-2">
+                      A jailbreak is compatible with your device, but iloader
+                      cannot install it. Visit the{" "}
+                      <a
+                        onClick={(e) => {
+                          e.preventDefault();
+                          client.openUrl("https://ios.cfw.guide");
+                        }}
+                        className="text-blue-500 hover:underline cursor-pointer"
+                      >
+                        iOS CFW Guide
+                      </a>{" "}
+                      for more information.
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
+            {appsToShow.length > 0 && (
+              <section
+                className={
+                  "p-6 border-b @min-[720px]:flex-1" +
+                  (jailbreakInfo ? " @min-[720px]:border-l" : "")
+                }
+              >
+                <h3 className="font-bold text-2xl mb-">Available Apps</h3>
+                <div className="mt-2 flex flex-wrap gap-2 w-full">
+                  {appsToShow.map((app) => (
+                    <div
+                      key={app.name}
                       className={cn(
-                        "h-auto p-2 flex flex-wrap gap-2 max-w-full",
-                        selectedJailbreakApp === jailbreakApp &&
-                          selectedCardStyling,
+                        "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto p-2 flex-wrap gap-2 max-w-full",
+                        selectedApp === app && selectedCardStyling,
                       )}
                     >
-                      {jailbreakInfo.info.icon ||
-                        (jailbreakApp?.iconOverride && (
-                          <img
-                            src={
-                              jailbreakInfo.info.icon
-                                ? "https://ios.cfw.guide/" +
-                                  jailbreakInfo.info.icon
-                                : jailbreakApp?.iconOverride
-                            }
-                            className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
-                          />
-                        ))}
-                      <p className="text-base truncate">{jailbreakInfo.name}</p>
-                    </Button>
-                  </div>
-                </div>
-              )}
-              {/* {jailbreakInfo.info.guide && (
-                <div>
-                  <h3 className="font-bold text-md">Guides</h3>
-                  <div className="mt-2 flex gap-2 items-start flex-wrap">
-                    {jailbreakInfo.info.guide.map((g) => (
                       <Button
-                        key={g.url}
-                        variant="outline"
-                        className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                        variant="ghost"
+                        className="h-auto min-w-0 flex-1 justify-start gap-2 p-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent dark:active:bg-transparent"
                         onClick={() => {
-                          console.log(jailbreakInfo.info.guide);
-                          client.openUrl("https://ios.cfw.guide" + g.url);
+                          if (selectedApp === app) {
+                            setSelectedApp(null);
+                          } else {
+                            setSelectedApp(app);
+                          }
+                          setImportedApp(null);
+                          setSelectedJailbreakApp(null);
                         }}
                       >
-                        <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
-                          <p className="truncate">{g.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {g.text}
-                          </p>
-                        </div>
-                        <ExternalLinkIcon className="size-5" />
+                        {app.iconUrl && (
+                          <img
+                            src={app.iconUrl}
+                            className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                          />
+                        )}
+                        <p className="text-base truncate">{app.name}</p>
                       </Button>
-                    ))}
-                  </div>
+                      {app.variants.length > 1 && (
+                        <Select
+                          value={
+                            variantOverrides[app.name] || app.variants[0].name
+                          }
+                          onValueChange={(value) => {
+                            setVariantOverrides((current) => ({
+                              ...current,
+                              [app.name]: value,
+                            }));
+                          }}
+                        >
+                          <SelectTrigger className="shrink-0">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {app.variants.map((variant) => (
+                              <SelectItem
+                                key={variant.name}
+                                value={variant.name}
+                              >
+                                {variant.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              )} */}
-            </div>
-          </section>
+              </section>
+            )}
+          </>
         )}
       </div>
       <section className="pt-4 flex-1 flex flex-col">

@@ -39,11 +39,13 @@ const selectedCardStyling =
 function Install({
   wizardMode,
   onInstallHandlerChange,
+  setDisabled,
 }: {
   wizardMode?: boolean;
   onInstallHandlerChange?: (
     handler: React.MouseEventHandler<HTMLButtonElement> | null,
   ) => void;
+  setDisabled?: (value: boolean) => void;
 }) {
   const {
     selectedDevice,
@@ -145,9 +147,17 @@ function Install({
   >(null);
   const [importedApp, setImportedApp] = useState<[string, string] | null>(null);
 
+  const [showNonTrollstoreApps, setShowNonTrollstoreApps] = useState(true);
+  const [trollstoreSelected, setTrollstoreSelected] = useState(true);
+
   const install = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (!selectedApp && !importedApp && !selectedJailbreakApp) {
+      if (
+        !selectedApp &&
+        !importedApp &&
+        !selectedJailbreakApp &&
+        !trollstoreSelected
+      ) {
         toast.error("No app selected");
         return;
       }
@@ -157,6 +167,21 @@ function Install({
       }
       if (!loggedInAs) {
         toast.error("Not logged in");
+        return;
+      }
+
+      if (trollstoreSelected && trollstoreMatch) {
+        if (!trollstoreMatch.rule.url) {
+          toast.error("iloader cannot install TrollStore on this device");
+        }
+        startOperation(
+          e.shiftKey && e.ctrlKey
+            ? exportOperation
+            : sideloadNoPairingOperation,
+          trollstoreMatch.entry.name,
+          trollstoreMatch.rule.url,
+          false,
+        );
         return;
       }
       if (selectedApp) {
@@ -184,6 +209,7 @@ function Install({
         );
         return;
       }
+
       if (selectedJailbreakApp) {
         startOperation(
           e.shiftKey && e.ctrlKey
@@ -207,6 +233,8 @@ function Install({
       loggedInAs,
       importedApp,
       selectedJailbreakApp,
+      trollstoreSelected,
+      trollstoreMatch,
       startOperation,
     ],
   );
@@ -229,9 +257,6 @@ function Install({
     }
   }, [trollstoreMatch, jailbreakApp]);
 
-  const [showNonTrollstoreApps, setShowNonTrollstoreApps] = useState(true);
-  const [trollstoreSelected, setTrollstoreSelected] = useState(true);
-
   useEffect(() => {
     if (trollstoreMatch) {
       setShowNonTrollstoreApps(false);
@@ -247,37 +272,128 @@ function Install({
     return () => onInstallHandlerChange?.(null);
   }, [install, onInstallHandlerChange]);
 
+  useEffect(() => {
+    if (
+      selectedApp ||
+      selectedJailbreakApp ||
+      importedApp ||
+      trollstoreSelected
+    ) {
+      setDisabled?.(false);
+    } else {
+      setDisabled?.(true);
+    }
+  }, [
+    selectedApp,
+    selectedJailbreakApp,
+    importedApp,
+    setDisabled,
+    trollstoreSelected,
+  ]);
+
+  // This is a lot of gross ui stuff (i hate frontend dev) to try to get the layout to look good on as many edge cases as possible.
+  // I most definitely missed something and there is most definitely a better way to do this
+  const hasTrollstore = Boolean(trollstoreMatch);
+  const hasJailbreak = Boolean(showNonTrollstoreApps && jailbreakInfo);
+  const hasApps = showNonTrollstoreApps && appsToShow.length > 0;
+  const sectionCount =
+    Number(hasTrollstore) + Number(hasJailbreak) + Number(hasApps);
+  const isSingleSection = sectionCount === 1;
+  const useThreeColumnLayout = sectionCount === 3;
+
+  const sectionLayoutClass = cn(
+    "p-6 min-w-0",
+    useThreeColumnLayout ? "@min-[900px]:flex-1" : "@min-[720px]:flex-1",
+    isSingleSection
+      ? "flex flex-col justify-center items-center text-center"
+      : "flex flex-col justify-start items-start text-left",
+  );
+
   const content = (
     <div className="@container flex flex-col min-h-full flex-1 grow w-full">
-      <div className="flex flex-col @min-[720px]:flex-row">
-        {trollstoreMatch && (
-          <div className="p-6 border-b flex flex-col justify-center items-center relative">
-            <h2 className="text-3xl font-bold mb-2">TrollStore</h2>
-            <p className="mb-2">TrollStore is compatible with your device.</p>
-            <div className="flex flex-wrap gap-2 items-center w-full justify-center">
-              <Button
-                variant={"outline"}
-                onClick={() => {
-                  setTrollstoreSelected((old) => !old);
+      <div
+        className={cn(
+          "flex flex-col",
+          sectionCount > 0 && "border-b divide-y divide-border",
+          useThreeColumnLayout
+            ? "@min-[900px]:flex-row @min-[900px]:divide-y-0 @min-[900px]:divide-x"
+            : "@min-[720px]:flex-row @min-[720px]:divide-y-0 @min-[720px]:divide-x",
+        )}
+      >
+        {hasTrollstore && trollstoreMatch && (
+          <section className={cn(sectionLayoutClass, "pb-10 relative")}>
+            <h2
+              className={cn(
+                "font-bold mb-2",
+                isSingleSection ? "text-3xl" : "text-2xl",
+              )}
+            >
+              TrollStore
+            </h2>
+            <p className="mb-2">
+              TrollStore is compatible with your device
+              {trollstoreMatch?.rule.url
+                ? ""
+                : ", but iloader cannot install it"}
+              . Visit the{" "}
+              <a
+                onClick={(e) => {
+                  e.preventDefault();
+                  client.openUrl("https://ios.cfw.guide");
                 }}
-                className={cn(
-                  "h-auto p-3 flex flex-wrap gap-2 max-w-full",
-                  trollstoreSelected && selectedCardStyling,
-                )}
+                className="text-blue-500 hover:underline cursor-pointer"
               >
-                <img
-                  src={
-                    "https://theapplewiki.com/images/applewiki/b/b9/TrollStore.png"
-                  }
-                  className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
-                />
-                <p className="text-lg truncate">
-                  {trollstoreMatch?.entry.name || "TrollStore"}
-                </p>
-              </Button>
+                iOS CFW Guide
+              </a>{" "}
+              for more information.
+            </p>
+            <div
+              className={cn(
+                "flex flex-wrap gap-2 items-center w-full",
+                isSingleSection ? "justify-center" : "justify-start",
+              )}
+            >
+              {trollstoreMatch?.rule.url && (
+                <Button
+                  variant={"outline"}
+                  onClick={() => {
+                    if (trollstoreSelected) {
+                      setTrollstoreSelected(false);
+                    } else {
+                      setTrollstoreSelected(true);
+                      setSelectedApp(null);
+                      setImportedApp(null);
+                      setSelectedJailbreakApp(null);
+                    }
+                  }}
+                  className={cn(
+                    "h-auto flex flex-wrap gap-2 max-w-full",
+                    isSingleSection ? "p-3" : "p-2",
+                    trollstoreSelected && selectedCardStyling,
+                  )}
+                >
+                  <img
+                    src={
+                      "https://theapplewiki.com/images/applewiki/b/b9/TrollStore.png"
+                    }
+                    className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
+                  />
+                  <p
+                    className={cn(
+                      "truncate",
+                      isSingleSection ? "text-lg" : "text-base",
+                    )}
+                  >
+                    {trollstoreMatch?.entry.name || "TrollStore"}
+                  </p>
+                </Button>
+              )}
               <Button
                 variant="outline"
-                className="h-auto p-3 flex flex-wrap gap-2 max-w-full"
+                className={cn(
+                  "h-auto flex flex-wrap gap-2 max-w-full",
+                  isSingleSection ? "p-3" : "p-2",
+                )}
                 onClick={() => {
                   client.openUrl(
                     "https://ios.cfw.guide" + trollstoreMatch.entry.guide,
@@ -285,7 +401,9 @@ function Install({
                 }}
               >
                 <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
-                  <p className="truncate text-base">Installation Guide</p>
+                  <p className={cn("truncate", isSingleSection && "text-base")}>
+                    Installation Guide
+                  </p>
                 </div>
                 <ExternalLinkIcon className="size-5" />
               </Button>
@@ -299,16 +417,21 @@ function Install({
             >
               {showNonTrollstoreApps ? "Hide" : "Show"} Other apps
             </Button>
-          </div>
+          </section>
         )}
         {showNonTrollstoreApps && (
           <>
-            {jailbreakInfo && (
-              <section className={"p-6 border-b @min-[720px]:flex-1"}>
+            {hasJailbreak && jailbreakInfo && (
+              <section className={sectionLayoutClass}>
                 {jailbreakApp && (
                   <>
-                    <h2 className="text-2xl font-bold mb-2">
-                      Install Jailbreak
+                    <h2
+                      className={cn(
+                        "font-bold mb-2",
+                        isSingleSection ? "text-3xl" : "text-2xl",
+                      )}
+                    >
+                      Jailbreak
                     </h2>
                     <p className="mb-2">
                       A sideloadable jailbreak is compatible with your device.
@@ -324,10 +447,22 @@ function Install({
                       </a>{" "}
                       for more information.
                     </p>
-                    <div className="flex flex-wrap gap-2 w-full">
+                    <div
+                      className={cn(
+                        "flex flex-wrap gap-2 w-full",
+                        isSingleSection && "justify-center",
+                      )}
+                    >
                       <div>
                         <h3 className="font-bold text-md">Recommended</h3>
-                        <div className="my-2 flex gap-2 items-start">
+                        <div
+                          className={cn(
+                            "my-2 flex flex-wrap gap-2",
+                            isSingleSection
+                              ? "items-center justify-center"
+                              : "items-start",
+                          )}
+                        >
                           <Button
                             variant={"outline"}
                             onClick={() => {
@@ -336,11 +471,13 @@ function Install({
                               } else {
                                 setSelectedJailbreakApp(jailbreakApp);
                               }
+                              setTrollstoreSelected(false);
                               setSelectedApp(null);
                               setImportedApp(null);
                             }}
                             className={cn(
-                              "h-auto p-2 flex flex-wrap gap-2 max-w-full",
+                              "h-auto flex flex-wrap gap-2 max-w-full",
+                              isSingleSection ? "p-3" : "p-2",
                               selectedJailbreakApp === jailbreakApp &&
                                 selectedCardStyling,
                             )}
@@ -357,15 +494,28 @@ function Install({
                                 className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
                               />
                             )}
-                            <p className="text-base truncate">
+                            <p
+                              className={cn(
+                                "truncate",
+                                isSingleSection ? "text-lg" : "text-base",
+                              )}
+                            >
                               {jailbreakInfo.name}
                             </p>
                           </Button>
                           {targetGuide && (
-                            <div className="mt-2 flex gap-2 items-start flex-wrap">
+                            <div
+                              className={cn(
+                                "flex gap-2 items-start flex-wrap",
+                                !isSingleSection && "mt-2",
+                              )}
+                            >
                               <Button
                                 variant="outline"
-                                className="h-auto p-2 flex flex-wrap gap-2 max-w-full"
+                                className={cn(
+                                  "h-auto flex flex-wrap gap-2 max-w-full",
+                                  isSingleSection ? "p-3" : "p-2",
+                                )}
                                 onClick={() => {
                                   client.openUrl(
                                     "https://ios.cfw.guide" + targetGuide,
@@ -373,7 +523,14 @@ function Install({
                                 }}
                               >
                                 <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
-                                  <p className="truncate">Installation Guide</p>
+                                  <p
+                                    className={cn(
+                                      "truncate",
+                                      isSingleSection && "text-base",
+                                    )}
+                                  >
+                                    Installation Guide
+                                  </p>
                                 </div>
                                 <ExternalLinkIcon className="size-5" />
                               </Button>
@@ -386,7 +543,14 @@ function Install({
                 )}
                 {!jailbreakApp && (
                   <>
-                    <h2 className="text-2xl font-bold mb-2">Jailbreak</h2>
+                    <h2
+                      className={cn(
+                        "font-bold mb-2",
+                        isSingleSection ? "text-3xl" : "text-2xl",
+                      )}
+                    >
+                      Jailbreak
+                    </h2>
                     <p className="mb-2">
                       A jailbreak is compatible with your device, but iloader
                       cannot install it. Visit the{" "}
@@ -405,20 +569,28 @@ function Install({
                 )}
               </section>
             )}
-            {appsToShow.length > 0 && (
-              <section
-                className={
-                  "p-6 border-b @min-[720px]:flex-1" +
-                  (jailbreakInfo ? " @min-[720px]:border-l" : "")
-                }
-              >
-                <h3 className="font-bold text-2xl mb-">Available Apps</h3>
-                <div className="mt-2 flex flex-wrap gap-2 w-full">
+            {hasApps && (
+              <section className={sectionLayoutClass}>
+                <h3
+                  className={cn(
+                    "font-bold mb-2",
+                    isSingleSection ? "text-3xl" : "text-2xl",
+                  )}
+                >
+                  Available Apps
+                </h3>
+                <div
+                  className={cn(
+                    "mt-2 flex flex-wrap gap-2 w-full",
+                    isSingleSection && "justify-center",
+                  )}
+                >
                   {appsToShow.map((app) => (
                     <div
                       key={app.name}
                       className={cn(
-                        "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto p-2 flex-wrap gap-2 max-w-full",
+                        "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-auto flex-wrap gap-2 max-w-full",
+                        isSingleSection ? "p-3" : "p-2",
                         selectedApp === app && selectedCardStyling,
                       )}
                     >
@@ -431,6 +603,7 @@ function Install({
                           } else {
                             setSelectedApp(app);
                           }
+                          setTrollstoreSelected(false);
                           setImportedApp(null);
                           setSelectedJailbreakApp(null);
                         }}
@@ -441,7 +614,14 @@ function Install({
                             className="w-10 h-10 rounded-[22.37%] [corner-shape:squircle]"
                           />
                         )}
-                        <p className="text-base truncate">{app.name}</p>
+                        <p
+                          className={cn(
+                            "truncate",
+                            isSingleSection ? "text-lg" : "text-base",
+                          )}
+                        >
+                          {app.name}
+                        </p>
                       </Button>
                       {app.variants.length > 1 && (
                         <Select
@@ -489,6 +669,7 @@ function Install({
             client.selectIpa().then((result) => {
               if (result) {
                 setImportedApp(result);
+                setTrollstoreSelected(false);
                 setSelectedApp(null);
                 setSelectedJailbreakApp(null);
               }

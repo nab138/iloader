@@ -26,21 +26,21 @@ import { Cog } from "lucide-react";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
 import { SettingsFields } from "./Settings";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 
 function Guided() {
   const { selectedDevice, guidedStep, setGuidedStep, loggedInAs } =
     useSideloader();
   const { t } = useTranslation();
-  const installHandler = useRef<React.MouseEventHandler<HTMLButtonElement> | null>(
-    null,
-  );
+  const installHandler =
+    useRef<React.MouseEventHandler<HTMLButtonElement> | null>(null);
   const registerInstallHandler = useCallback(
     (handler: React.MouseEventHandler<HTMLButtonElement> | null) => {
       installHandler.current = handler;
     },
     [],
   );
+  const [disabled, setDisabled] = useState<boolean>(false);
 
   return (
     <Card className="h-full flex flex-col">
@@ -92,6 +92,7 @@ function Guided() {
           <Install
             wizardMode
             onInstallHandlerChange={registerInstallHandler}
+            setDisabled={setDisabled}
           />
         )}
       </CardContent>
@@ -143,7 +144,10 @@ function Guided() {
             </Button>
           )}
           {guidedStep === 3 && (
-            <Button onClick={(event) => installHandler.current?.(event)}>
+            <Button
+              onClick={(event) => installHandler.current?.(event)}
+              disabled={disabled}
+            >
               {t("next.guided.step_3_title")}
             </Button>
           )}

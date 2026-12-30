@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ConnectionType, type AccountInfo, type DeviceInfo } from "./client";
+import { type AccountInfo, type DeviceInfo } from "./client";
 import { client } from "@/App";
 import {
   getJailbreakDownloadUrl,
@@ -78,16 +78,9 @@ export const SideloaderContext = createContext<{
 export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>({
-    udid: "00000000-0000-0000-0000-000000000002",
-    name: "Test iPhone 13 Pro (16.3)",
-    connection_type: ConnectionType.USB,
-    version: "16.3",
-    build: "20D47",
-    model: "iPhone14,2",
-  });
+  const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
   const [loggedInAs, setLoggedInAs] = useState<AccountInfo | null>(null);
-  const [guidedStep, setGuidedStep] = useState<number>(3);
+  const [guidedStep, setGuidedStep] = useState<number>(1);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [isPairing, setIsPairing] = useState<boolean>(false);
   const [wirelessPairingState, setWirelessPairingState] = useState<
@@ -192,13 +185,13 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [trollstore, deviceMatchContext]);
 
-  const [dummy, setDummy] = useState<DeviceInfo | null>(null);
+  // const [dummy, setDummy] = useState<DeviceInfo | null>(null);
 
   return (
     <SideloaderContext.Provider
       value={{
         selectedDevice,
-        setSelectedDevice: setDummy,
+        setSelectedDevice,
         loggedInAs,
         setLoggedInAs,
         guidedStep,

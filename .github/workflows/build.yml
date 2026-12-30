@@ -39,6 +39,8 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          submodules: recursive
 
       - name: Cache Rust and bun dependencies
         uses: actions/cache@v5

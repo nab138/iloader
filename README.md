@@ -28,6 +28,12 @@ For your convenience, a `dev` script is available to handle compiling the wasm, 
 
 This guide assumes you have [bun](https://bun.sh) and [rust](https://rust-lang.org/learn/get-started/) installed. On windows, you will also need [llvm](https://github.com/llvm/llvm-project/releases) installed (the version from the visual studio installer is NOT sufficient).
 
+Clone Repository:
+
+```
+git clone --recurse-submodules https://github.com/nab138/iloader-next.git
+```
+
 Install dependencies:
 
 ```

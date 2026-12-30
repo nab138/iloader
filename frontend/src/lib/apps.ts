@@ -19,6 +19,6 @@ export type Variant =
       altSourceUrl: string;
     };
 
-import appData from "../../../apps.json";
+import appData from "../../../apps/apps.json";
 
 export const apps: App[] = appData;

@@ -1,0 +1,3 @@
+[submodule "apps"]
+	path = apps
+	url = https://github.com/nab138/iloader-apps

@@ -62,9 +62,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
             </p>
             <Button
               onClick={() =>
-                client.openUrl(
-                  "https://github.com/nab138/iloader-next/releases",
-                )
+                client.openUrl("https://github.com/nab138/iloader/releases")
               }
             >
               {t("next.incompatibility.download_desktop")}
@@ -172,9 +170,7 @@ function PlatformGate({ children }: { children: React.ReactNode }) {
               </Field>
               <Button
                 onClick={() =>
-                  client.openUrl(
-                    "https://github.com/nab138/iloader-next/releases",
-                  )
+                  client.openUrl("https://github.com/nab138/iloader/releases")
                 }
               >
                 {t("next.incompatibility.download_desktop")}

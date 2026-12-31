@@ -153,9 +153,7 @@ function Account({
               </Field>
               <Button
                 onClick={() =>
-                  client.openUrl(
-                    "https://github.com/nab138/iloader-next/releases",
-                  )
+                  client.openUrl("https://github.com/nab138/iloader/releases")
                 }
               >
                 Download Desktop App

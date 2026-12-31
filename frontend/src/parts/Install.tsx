@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { ExternalLinkIcon, SquareArrowDownEnter } from "lucide-react";
 import {
   exportOperation,
@@ -35,6 +35,21 @@ const selectedStyling =
   " border-1 border-primary/60 bg-primary/10 hover:bg-primary/15 active:bg-primary/20 dark:bg-primary/10 dark:hover:bg-primary/15 dark:active:bg-primary/20";
 const selectedCardStyling =
   "border-1 border-primary/80 bg-primary/15 hover:bg-primary/20 active:bg-primary/25 dark:border-primary/80 dark:bg-primary/15 dark:hover:bg-primary/20 dark:active:bg-primary/25";
+
+function CfwGuideButton({ children }: { children?: React.ReactNode }) {
+  return (
+    <Button
+      variant="link"
+      className="p-0 m-0 h-fit w-fit align-baseline border-none border-0 box-content relative top-[0.5px]"
+      onClick={(e) => {
+        e.preventDefault();
+        client.openUrl("https://ios.cfw.guide");
+      }}
+    >
+      {children}
+    </Button>
+  );
+}
 
 function Install({
   wizardMode,
@@ -328,24 +343,16 @@ function Install({
                 isSingleSection ? "text-3xl" : "text-2xl",
               )}
             >
-              TrollStore
+              {t("next.install.trollstore.title")}
             </h2>
             <p className="mb-2">
-              TrollStore is compatible with your device
               {trollstoreMatch?.rule.url
-                ? ""
-                : ", but iloader cannot install it"}
-              . Visit the{" "}
-              <a
-                onClick={(e) => {
-                  e.preventDefault();
-                  client.openUrl("https://ios.cfw.guide");
-                }}
-                className="text-blue-500 hover:underline cursor-pointer"
-              >
-                iOS CFW Guide
-              </a>{" "}
-              for more information.
+                ? t("next.install.trollstore.sideloadable")
+                : t("next.install.trollstore.not_sideloadable")}{" "}
+              <Trans
+                i18nKey="next.install.visit_cfw_guide"
+                components={{ guide: <CfwGuideButton /> }}
+              />
             </p>
             <div
               className={cn(
@@ -389,7 +396,7 @@ function Install({
                 </Button>
               )}
               <Button
-                variant="outline"
+                variant="secondary"
                 className={cn(
                   "h-auto flex flex-wrap gap-2 max-w-full",
                   isSingleSection ? "p-3" : "p-2",
@@ -402,7 +409,7 @@ function Install({
               >
                 <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
                   <p className={cn("truncate", isSingleSection && "text-base")}>
-                    Installation Guide
+                    {t("next.install.installation_guide")}
                   </p>
                 </div>
                 <ExternalLinkIcon className="size-5" />
@@ -415,7 +422,10 @@ function Install({
                 setShowNonTrollstoreApps((old) => !old);
               }}
             >
-              {showNonTrollstoreApps ? "Hide" : "Show"} Other apps
+              {t(
+                "next.install.trollstore." +
+                  (showNonTrollstoreApps ? "hide_others" : "show_others"),
+              )}
             </Button>
           </section>
         )}
@@ -431,21 +441,16 @@ function Install({
                         isSingleSection ? "text-3xl" : "text-2xl",
                       )}
                     >
-                      Jailbreak
+                      {t("next.install.jailbreak.title")}
                     </h2>
                     <p className="mb-2">
-                      A sideloadable jailbreak is compatible with your device.
-                      Visit the{" "}
-                      <a
-                        onClick={(e) => {
-                          e.preventDefault();
-                          client.openUrl("https://ios.cfw.guide");
+                      {t("next.install.jailbreak.sideloadable")}{" "}
+                      <Trans
+                        i18nKey="next.install.visit_cfw_guide"
+                        components={{
+                          guide: <CfwGuideButton />,
                         }}
-                        className="text-blue-500 hover:underline cursor-pointer"
-                      >
-                        iOS CFW Guide
-                      </a>{" "}
-                      for more information.
+                      />
                     </p>
                     <div
                       className={cn(
@@ -454,7 +459,9 @@ function Install({
                       )}
                     >
                       <div>
-                        <h3 className="font-bold text-md">Recommended</h3>
+                        <h3 className="font-bold text-md">
+                          {t("next.install.jailbreak.recommended")}
+                        </h3>
                         <div
                           className={cn(
                             "my-2 flex flex-wrap gap-2",
@@ -511,7 +518,7 @@ function Install({
                               )}
                             >
                               <Button
-                                variant="outline"
+                                variant="link"
                                 className={cn(
                                   "h-auto flex flex-wrap gap-2 max-w-full",
                                   isSingleSection ? "p-3" : "p-2",
@@ -529,7 +536,9 @@ function Install({
                                       isSingleSection && "text-base",
                                     )}
                                   >
-                                    Installation Guide
+                                    {t(
+                                      "next.install.jailbreak.installation_guide",
+                                    )}
                                   </p>
                                 </div>
                                 <ExternalLinkIcon className="size-5" />
@@ -549,21 +558,14 @@ function Install({
                         isSingleSection ? "text-3xl" : "text-2xl",
                       )}
                     >
-                      Jailbreak
+                      {t("next.install.jailbreak.title")}
                     </h2>
                     <p className="mb-2">
-                      A jailbreak is compatible with your device, but iloader
-                      cannot install it. Visit the{" "}
-                      <a
-                        onClick={(e) => {
-                          e.preventDefault();
-                          client.openUrl("https://ios.cfw.guide");
-                        }}
-                        className="text-blue-500 hover:underline cursor-pointer"
-                      >
-                        iOS CFW Guide
-                      </a>{" "}
-                      for more information.
+                      {t("next.install.jailbreak.not_sideloadable")}{" "}
+                      <Trans
+                        i18nKey="next.install.visit_cfw_guide"
+                        components={{ guide: <CfwGuideButton /> }}
+                      />
                     </p>
                   </>
                 )}
@@ -577,7 +579,7 @@ function Install({
                     isSingleSection ? "text-3xl" : "text-2xl",
                   )}
                 >
-                  Available Apps
+                  {t("next.install.available_apps")}
                 </h3>
                 <div
                   className={cn(
@@ -678,7 +680,11 @@ function Install({
         >
           <SquareArrowDownEnter className="size-6 lg:size-10" />
           <p className="text-base lg:text-lg">
-            {importedApp ? "Imported " + importedApp[0] : "Or, Import .IPA"}
+            {importedApp
+              ? t("next.install.import.imported", { name: importedApp[0] })
+              : sectionCount === 0
+                ? t("next.install.import.import")
+                : t("next.install.import.or")}
           </p>
         </Button>
       </section>
@@ -724,7 +730,7 @@ function Install({
           }
           onClick={install}
         >
-          Install
+          {t("next.install.title")}
         </Button>
       </CardFooter>
     </Card>

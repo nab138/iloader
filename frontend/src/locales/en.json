@@ -368,7 +368,28 @@
       "description": "Install apps on your device",
       "variant_description": "Choose what to install",
       "variant_hint": "Stable versions are reccommended for all users.",
-      "drag_drop_hint": "Drop .IPA here"
+      "drag_drop_hint": "Drop .IPA here",
+      "visit_cfw_guide": "Visit the <guide>iOS CFW Guide</guide> for more information.",
+      "installation_guide": "Installation Guide",
+      "trollstore": {
+        "title": "TrollStore",
+        "not_sideloadable": "TrollStore is comaptible with your device, but iloader cannot install it.",
+        "sideloadable": "TrollStore is compatible with your device.",
+        "show_others": "Show other apps",
+        "hide_others": "Hide other apps"
+      },
+      "jailbreak": {
+        "title": "Jailbreak",
+        "recommended": "Recommended",
+        "not_sideloadable": "A Jailbreak is compatible with your device, but iloader cannot install it.",
+        "sideloadable": "A sideloadable jailbreak is compatible with your device."
+      },
+      "available_apps": "Available Apps",
+      "import": {
+        "or": "Or, Import .IPA",
+        "import:": "Import .IPA",
+        "imported": "Imported {{name}}"
+      }
     },
     "operations": {
       "export_title": "Export Signed IPA",

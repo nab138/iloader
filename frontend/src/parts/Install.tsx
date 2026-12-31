@@ -356,7 +356,7 @@ function Install({
             </p>
             <div
               className={cn(
-                "flex flex-wrap gap-2 items-center w-full",
+                "flex flex-wrap gap-2 items-stretch w-full",
                 isSingleSection ? "justify-center" : "justify-start",
               )}
             >
@@ -407,7 +407,7 @@ function Install({
                   );
                 }}
               >
-                <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
+                <div className="flex flex-col items-start justify-center gap-1 max-w-[calc(100%-1rem)]">
                   <p className={cn("truncate", isSingleSection && "text-base")}>
                     {t("next.install.installation_guide")}
                   </p>
@@ -465,9 +465,8 @@ function Install({
                         <div
                           className={cn(
                             "my-2 flex flex-wrap gap-2",
-                            isSingleSection
-                              ? "items-center justify-center"
-                              : "items-start",
+                            isSingleSection && "justify-center",
+                            "items-stretch",
                           )}
                         >
                           <Button
@@ -513,12 +512,12 @@ function Install({
                           {targetGuide && (
                             <div
                               className={cn(
-                                "flex gap-2 items-start flex-wrap",
+                                "flex gap-2 items-stretch flex-wrap",
                                 !isSingleSection && "mt-2",
                               )}
                             >
                               <Button
-                                variant="link"
+                                variant="secondary"
                                 className={cn(
                                   "h-auto flex flex-wrap gap-2 max-w-full",
                                   isSingleSection ? "p-3" : "p-2",
@@ -529,16 +528,14 @@ function Install({
                                   );
                                 }}
                               >
-                                <div className="flex flex-col items-start gap-1 max-w-[calc(100%-1rem)]">
+                                <div className="flex flex-col items-start justify-center gap-1 max-w-[calc(100%-1rem)]">
                                   <p
                                     className={cn(
                                       "truncate",
                                       isSingleSection && "text-base",
                                     )}
                                   >
-                                    {t(
-                                      "next.install.jailbreak.installation_guide",
-                                    )}
+                                    {t("next.install.installation_guide")}
                                   </p>
                                 </div>
                                 <ExternalLinkIcon className="size-5" />

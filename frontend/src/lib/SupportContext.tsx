@@ -74,7 +74,7 @@ export const SupportProvider: React.FC<{ children: React.ReactNode }> = ({
               className="w-fit"
               onClick={() => {
                 copyError(error, platform, anisetteServer, t);
-                client.openUrl("https://discord.gg/EA6yVgydBz");
+                client.openUrl("https://discord.gg/dH2GzkYfyp");
               }}
             >
               {t("next.error.discord")}

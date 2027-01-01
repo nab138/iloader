@@ -15,6 +15,9 @@ jobs:
   build:
     permissions:
       contents: write
+    env:
+      HAVE_SIGNING_SECRETS: ${{ secrets.DEV_ID_P12_BASE64 != '' && secrets.DEV_ID_P12_PASSWORD != '' && secrets.DEV_IDENTITY_NAME != '' }}
+      HAVE_NOTARIZE_SECRETS: ${{ secrets.NOTARIZE_APPLE_ID != '' && secrets.NOTARIZE_APP_SPECIFIC_PASS != '' && secrets.NOTARIZE_TEAM_ID != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -92,10 +95,34 @@ jobs:
           bunx rimraf target/x86_64-apple-darwin/release/bundle
           bunx rimraf target/universal-apple-darwin/release/bundle
 
+      - name: Export Apple signing secrets (release only)
+        if: matrix.platform == 'macos-latest' && env.HAVE_SIGNING_SECRETS == 'true'
+        run: |
+          echo "APPLE_CERTIFICATE=${{ secrets.DEV_ID_P12_BASE64 }}" >> $GITHUB_ENV
+          echo "APPLE_CERTIFICATE_PASSWORD=${{ secrets.DEV_ID_P12_PASSWORD }}" >> $GITHUB_ENV
+          echo "APPLE_SIGNING_IDENTITY=${{ secrets.DEV_IDENTITY_NAME }}" >> $GITHUB_ENV
+          echo "APPLE_TEAM_ID=${{ secrets.NOTARIZE_TEAM_ID }}" >> $GITHUB_ENV
+
       - name: Build
         env:
           TAURI_BUILD: true
         run: cd frontend && bun run build && bun run tauri:build -- ${{ matrix.args }}
+
+      - name: Notarize & Staple DMG
+        if: matrix.platform == 'macos-latest' && env.HAVE_NOTARIZE_SECRETS == 'true'
+        run: |
+          DMG_PATH=$(find src-tauri/target -name "*.dmg" -print -quit)
+          if [ -z "$DMG_PATH" ]; then
+            echo "No DMG found to notarize" >&2
+            exit 1
+          fi
+          echo "Submitting $DMG_PATH to Apple notarization…"
+          xcrun notarytool submit "$DMG_PATH" \
+            --apple-id "${{ secrets.NOTARIZE_APPLE_ID }}" \
+            --password "${{ secrets.NOTARIZE_APP_SPECIFIC_PASS }}" \
+            --team-id "${{ secrets.NOTARIZE_TEAM_ID }}" \
+            --wait --verbose
+          xcrun stapler staple "$DMG_PATH"
 
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v7

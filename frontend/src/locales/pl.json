@@ -7,9 +7,8 @@
     "dismiss": "Zamknij",
     "refresh": "Odśwież",
     "delete": "Usuń",
-    "copy_to_clipboard": "Skopiuj do schowka",
+    "copy_to_clipboard": "Skopiuj błąd do schowka",
     "more_details": "Więcej szczegółów",
-    "no_error": "Brak błędu",
     "copied_success": "Skopiowano do schowka"
   },
   "dropdown": {
@@ -22,19 +21,16 @@
   "app": {
     "language": "Język",
     "github": "GitHub",
-    "open_github_failed": "Nie można otworzyć linku do GitHub",
     "section_account": "Konto",
     "section_placeholder": "Element zastępczy",
     "section_management": "Zarządzanie",
     "manage_pairing_file": "Zarządzaj plikiem parowania",
-    "refresh_devices": "Odśwież urządzenia",
     "certificates": "Certyfikaty",
     "app_ids": "ID aplikacji",
     "devices": "Urządzenia",
     "active_device": "Aktywne: {{name}}",
     "select_device": "Wybierz urządzenie",
     "installers": "Instalatory",
-    "choose_build": "Wybierz kompilację",
     "sidestore_stable": "SideStore (stabilna)",
     "sidestore_nightly": "SideStore (nightly)",
     "livecontainer_sidestore_stable": "LiveContainer + SideStore (stabilna)",
@@ -63,8 +59,6 @@
     "deleted_success": "Usunięto pomyślnie!",
     "add_account": "Dodaj konto +",
     "new_login": "Nowe logowanie",
-    "email_placeholder": "E-mail Apple ID...",
-    "password_placeholder": "Hasło Apple ID...",
     "save_credentials": "Zapisz dane logowania",
     "enter_email_password": "Wprowadź e-mail i hasło.",
     "valid_email": "Wprowadź prawidłowy adres e-mail.",
@@ -75,48 +69,34 @@
     "valid_6digit": "Wprowadź prawidłowy 6-cyfrowy kod.",
     "submit": "Wyślij",
     "max_certs_title": "Osiągnięto maksymalną liczbę certyfikatów",
-    "max_certs_desc": "iloader unieważni Twoje istniejące certyfikaty i wygeneruje nowy.",
     "hide_certificate_list": "Ukryj listę certyfikatów",
-    "choose_what_to_revoke": "Wybierz, co unieważnić",
     "continue": "Kontynuuj",
     "no_keyring_available": "Nie można zapisać danych logowania na tym urządzeniu."
   },
   "device": {
     "title": "iDevice",
-    "failed_select_prefix": "Nie udało się wybrać urządzenia: ",
     "loading_devices": "Ładowanie urządzeń...",
     "no_devices_found": "Nie znaleziono urządzeń",
     "found_device": "Znaleziono urządzenie",
     "found_devices": "Znaleziono urządzenia",
-    "unable_load_devices_prefix": "Nie można załadować urządzeń: ",
+    "unable_load_devices_prefix": "Nie można załadować urządzeń",
     "no_devices_found_period": "Nie znaleziono urządzeń.",
     "selected": "Wybrane",
     "pairing_in_progress_header": "Parowanie z {{device}}...",
-    "pairing_in_progress_hint": "Odblokuj urządzenie i kliknij „Zaufaj”, a następnie wprowadź kod, jeśli pojawi się monit.",
-    "pairing_cancel": "Anuluj",
+    "pairing_in_progress_hint": "Odblokuj urządzenie i kliknij \"Zaufaj\", a następnie wprowadź kod, jeśli pojawi się monit.",
     "failed_select": "Nie udało się wybrać urządzenia"
   },
   "operation": {
     "failed": "Operacja nie powiodła się.",
     "completed": "Operacja zakończona",
-    "please_wait": "Proszę czekać...",
-    "copy_error_clipboard": "Skopiuj błąd do schowka"
+    "please_wait": "Proszę czekać..."
   },
   "operations": {
-    "install_sidestore_title": "Instalowanie SideStore",
-    "install_sidestore_success_title": "SideStore zainstalowany!",
     "install_sidestore_success_message": "Otwórz SideStore i odśwież go, aby dokończyć instalację!",
-    "install_sidestore_step_download": "Pobieranie SideStore",
-    "install_sidestore_step_install": "Podpisywanie i instalowanie SideStore",
     "install_sidestore_step_pairing": "Umieszczanie pliku parowania",
     "install_livecontainer_title": "Instalowanie LiveContainer+SideStore",
-    "install_livecontainer_success_title": "LiveContainer+SideStore zainstalowany!",
     "install_livecontainer_success_message": "Aby dokończyć instalację, otwórz LiveContainer, wybierz ustawienia i kliknij \"Importuj certyfikat z SideStore\". Następnie wybierz aplikacje, kliknij ikonę SideStore i odśwież LiveContainer.",
-    "install_livecontainer_step_download": "Pobieranie LiveContainer+SideStore",
-    "install_livecontainer_step_install": "Podpisywanie i instalowanie LiveContainer+SideStore",
-    "install_livecontainer_step_pairing": "Umieszczanie pliku parowania",
-    "sideload_title": "Instalowanie aplikacji",
-    "sideload_step_install": "Podpisywanie i instalowanie aplikacji"
+    "sideload_title": "Instalowanie aplikacji"
   },
   "certificates": {
     "manage": "Zarządzaj certyfikatami",
@@ -168,11 +148,11 @@
     "pairing_file_exported_success": "Plik parowania wyeksportowano pomyślnie!",
     "failed_export_pairing_file": "Nie udało się wyeksportować pliku parowania",
     "export_not_recommended": "Eksportuj (niezalecane)",
-    "refresh_installed_apps": "Odśwież zainstalowane aplikacje",
+    "refresh_installed_apps": "Ponownie wyszukaj zainstalowane aplikacje",
     "place_all": "Umieść we wszystkich aplikacjach"
   },
   "settings": {
-    "anisette_server": "Serwer Anisette:",
+    "anisette_server": "Serwer Anisette",
     "custom_anisette_placeholder": "Własny serwer Anisette",
     "custom_anisette": "Własny",
     "use_custom_anisette": "Użyj własnego serwera Anisette",
@@ -201,14 +181,11 @@
     "dont_use_keyring_message": "To zmniejsza bezpieczeństwo iloadera, ponieważ pliki parowania, stan anisette i certyfikaty będą zapisywane na dysku. Włącz to tylko wtedy, gdy domyślne przechowywanie w keyringu nie działa i rozumiesz ryzyko."
   },
   "dialog": {
-    "confirm": "Potwierdź",
-    "cancel": "Anuluj"
+    "confirm": "Potwierdź"
   },
   "error": {
     "title": "Wystąpił błąd: {{msg}}",
     "unknown": "Nieznany",
-    "support_message": "Jeśli problem będzie się powtarzać, naciśnij \"Skopiuj do schowka\" i wyślij skopiowany błąd na <discord>Discord</discord> lub jako <github>zgłoszenie GitHub</github>, aby uzyskać pomoc.",
-    "suggestions_heading": "Sugestie",
     "suggestions": {
       "underage": [
         "Twoje Apple ID może nie spełniać wymaganego wieku do korzystania z usług deweloperskich."
@@ -223,7 +200,7 @@
         "2FA z kluczem bezpieczeństwa nie jest obsługiwane. Jeśli to możliwe, użyj Apple ID bez 2FA lub z 2FA opartym o zaufane urządzenie."
       ],
       "download": [
-        "Pobierz SideStore ręcznie z ((link:https://github.com/SideStore/SideStore/releases)) i użyj przycisku „Importuj IPA”, aby go zainstalować."
+        "Pobierz SideStore ręcznie z ((link:https://github.com/SideStore/SideStore/releases)) i użyj przycisku \"Importuj IPA\", aby go zainstalować."
       ],
       "house_arrest": [
         "[ios::26.3]Upewnij się, że urządzenie nie działa na deweloperskiej becie iOS 26.3, ponieważ zawiera błąd związany z house arrest"
@@ -237,8 +214,8 @@
       "operation_update": [],
       "usbmuxd": [
         "[platform::windows]Upewnij się, że masz zainstalowany ((link:https://apple.co/ms:iTunes)) i sprawdź, czy wykrywa urządzenie.",
-        "[platform::windows]Odinstaluj iTunes i Apple Mobile Device Support, a następnie zainstaluj „Apple Devices” ze sklepu Microsoft Store.",
-        "[platform::linux]Upewnij się, że usbmuxd jest zainstalowany i uruchomiony."
+        "[platform::windows]Jeśli zainstalowany program iTunes nie działa prawidłowo, odinstaluj iTunes oraz Apple Mobile Device Support, a następnie zainstaluj aplikację \"Urządzenia Apple\" ze sklepu Microsoft Store.",
+        "[platform::linux]Upewnij się, że usługa ((link:https://github.com/libimobiledevice/usbmuxd:usbmuxd)) jest zainstalowana i uruchomiona."
       ],
       "trust": [
         "Odblokuj urządzenie, przejdź do ekranu głównego i zaakceptuj wszystkie pojawiające się monity o zaufanie."
@@ -247,19 +224,15 @@
         "Upewnij się, że urządzenie jest poprawnie podłączone do komputera.",
         "Odłącz i podłącz urządzenie ponownie. Jeśli problem nadal występuje, spróbuj innego portu USB i kabla."
       ],
-      "not_logged_in": [
-        "Najpierw zaloguj się do swojego Apple ID."
-      ],
-      "no_device_selected": [
-        "Wybierz urządzenie przed kontynuowaniem."
-      ],
+      "not_logged_in": ["Najpierw zaloguj się do swojego Apple ID."],
+      "no_device_selected": ["Wybierz urządzenie przed kontynuowaniem."],
       "anisette": [
         "Upewnij się, że komputer jest połączony z internetem.",
         "Zmień serwer anisette. Spróbuj kilku różnych serwerów.",
         "Upewnij się, że możesz otworzyć ((link:{{anisetteServerUrl}})) w przeglądarce."
       ],
       "keyring": [
-        "Spróbuj włączyć w ustawieniach opcję „Nie używaj keyringu”, aby obejść ten problem. Pamiętaj, że jest to mniej bezpieczne."
+        "Spróbuj włączyć w ustawieniach opcję \"Nie używaj keyringu\", aby obejść ten problem. Pamiętaj, że jest to mniej bezpieczne."
       ],
       "misc": [
         "Spróbuj ponownie. Pomóc może też ponowne uruchomienie aplikacji, komputera i/lub telefonu."
@@ -271,14 +244,23 @@
         "Upewnij się, że iloader ma uprawnienia do odczytu i zapisu plików w systemie."
       ],
       "not_enough_app_ids": [
-        "Nie masz wystarczającej liczby dostępnych ID aplikacji, aby zainstalować tę aplikację.",
-        "Poczekaj 7 dni, aż ID aplikacji wygasną (nie można ich usunąć wcześniej), a następnie spróbuj ponownie.",
-        "Instalacja aplikacji z SideStore czasami pozwala użyć mniejszej liczby ID aplikacji, więc spróbuj zainstalować stamtąd."
+        "Do instalacji tej aplikacji potrzeba więcej wolnych identyfikatorów.",
+        "Na jedno konto Apple przypada maksymalnie 10 identyfikatorów aplikacji. Jedna aplikacja może korzystać z kilku, więc limit można osiągnąć już przy mniejszej liczbie aplikacji.",
+        "Usunięcie innych aplikacji nie zwolni identyfikatorów. Poczekaj 7 dni, aż dotychczasowe identyfikatory wygasną.",
+        "Spróbuj zainstalować aplikację przez SideStore. Czasami wymaga to mniej identyfikatorów."
+      ],
+      "web_usb": [
+        "[platform::web]Zamknij przeglądarkę, odłącz urządzenie i podłącz je ponownie. Następnie otwórz przeglądarkę i spróbuj jeszcze raz."
+      ],
+      "wireless_pairing": [
+        "Upewnij się, że urządzenie i komputer są połączone z tą samą siecią Wi-Fi.",
+        "Upewnij się, że na urządzeniu jest zainstalowany system iOS 27 lub nowszy.",
+        "Wyzeruj zapisane dane parowania bezprzewodowego (Sparuj bezprzewodowo > Połącz ze sparowanym urządzeniem > Wyzeruj dane parowania bezprzewodowego), a następnie ponownie sparuj urządzenie."
       ],
       "max_apps": [
-        "Z darmowym Apple ID możesz mieć jednocześnie zainstalowane tylko 3 sideloadowane aplikacje.",
-        "Usuń inne sideloadowane aplikacje, aby zwolnić miejsce dla tej.",
-        "Wygasłe aplikacje nadal wliczają się do limitu 3 aplikacji."
+        "Bezpłatne Apple ID pozwala mieć jednocześnie tylko 3 aplikacje zainstalowane przez sideloading.",
+        "Usuń inne aplikacje zainstalowane w ten sposób, aby zwolnić miejsce na tę aplikację.",
+        "Aplikacje, których ważność wygasła, nadal wliczają się do limitu 3 aplikacji."
       ]
     }
   },
@@ -287,5 +269,179 @@
     "updating": "Aktualizowanie...",
     "downloaded_restarting": "Aktualizacja pobrana! Ponowne uruchamianie aplikacji...",
     "failed_download": "Nie udało się pobrać aktualizacji: {{error}}"
+  },
+  "next": {
+    "incompatibility": {
+      "windows_title": "Wersja internetowa nie obsługuje systemu Windows",
+      "windows_message": "Ze względu na ograniczenia technologii internetowych aplikacja iloader w wersji przeglądarkowej nie obsługuje systemu Windows.",
+      "windows_message_2": "Skorzystaj z aplikacji komputerowej dla systemu Windows.",
+      "browser_title": "Brak obsługi WebUSB",
+      "browser_message": "Wygląda na to, że Twoja przeglądarka nie obsługuje WebUSB.",
+      "browser_message_2": "Użyj zgodnej przeglądarki, takiej jak Chrome, Edge lub Opera, albo skorzystaj z aplikacji iloader na komputer.",
+      "download_desktop": "Pobierz aplikację na komputer",
+      "continue_button": "Kontynuuj mimo to",
+      "continue_description": "W tej przeglądarce lub na tym komputerze iloader nie będzie mógł instalować aplikacji na telefonie. Możesz skorzystać z pozostałych funkcji, ale ta konfiguracja nie jest obsługiwana."
+    },
+    "web_warnings": {
+      "official_banner": "<strong>Uwaga!</strong> Strona <url>{{address}}</url> to <strong>jedyna oficjalna</strong> wersja internetowa iloader. Nie podawaj danych logowania do Apple ID na żadnej innej stronie podającej się za iloader.",
+      "unofficial_banner": "<strong>Uwaga!</strong> To <strong>nie jest</strong> oficjalna wersja internetowa iloader! <strong>Nie podawaj danych logowania do Apple ID</strong>, chyba że samodzielnie hostujesz tę stronę. Skorzystaj z oficjalnej wersji pod adresem <url>{{address}}</url>.",
+      "general": {
+        "notices": [
+          "Żądania do serwerów Apple są przesyłane przez serwer proxy.",
+          "Kod źródłowy serwera proxy jest otwarty, ale serwer, z którym się łączysz, może zostać podmieniony.",
+          "Jeśli serwer proxy jest pod kontrolą osoby o złych zamiarach, może ona przejąć Twoje konto.",
+          "Nie podawaj danych logowania na ŻADNEJ stronie, jeśli nie rozumiesz ryzyka lub nie masz do niej pełnego zaufania!",
+          "Najbezpieczniej jest korzystać z aplikacji iloader na komputerze. Jeśli korzystasz z wersji internetowej, użyj osobnego Apple ID utworzonego tylko do tego celu."
+        ],
+        "title": "Ostrzeżenie dotyczące wersji internetowej",
+        "description": "Korzystanie z wersji internetowej iloader wiąże się z dodatkowym ryzykiem. Zanim przejdziesz dalej, uważnie przeczytaj poniższe ostrzeżenia.",
+        "pledge_prompt": "Jeśli rozumiesz ryzyko i chcesz nadal korzystać z wersji internetowej, wpisz \"Rozumiem ryzyko\".",
+        "pledge_placeholder": "Wpisz tutaj swój certyfikat",
+        "pledge": "Rozumiem ryzyko"
+      },
+      "login": {
+        "notices": [
+          "Fałszywe strony mogą podszywać się pod iloader i wykraść Twoje dane logowania. Zawsze sprawdzaj, czy jesteś na oficjalnej stronie iloader (iloader.app).",
+          "Żądania do serwerów Apple są przesyłane przez serwer proxy. Jeśli serwer proxy jest pod kontrolą osoby o złych zamiarach, może ona przejąć Twoje konto.",
+          "Najbezpieczniej jest korzystać z aplikacji iloader na komputerze. Jeśli korzystasz z wersji internetowej, użyj osobnego Apple ID utworzonego tylko do tego celu.",
+          "Nie podawaj danych logowania na ŻADNEJ stronie, jeśli nie rozumiesz ryzyka lub nie masz do niej pełnego zaufania!"
+        ],
+        "title": "Ostrzeżenie dotyczące logowania w przeglądarce",
+        "description": "Za chwilę zalogujesz się na konto Apple w wersji internetowej iloader. Zanim przejdziesz dalej, uważnie przeczytaj poniższe ostrzeżenia.",
+        "confirm_prompt": "Kontynuuj tylko wtedy, gdy w pełni rozumiesz ryzyko."
+      }
+    },
+    "apple_id": {
+      "description": "Zarządzaj kontem Apple",
+      "email_label": "Adres e-mail Apple ID",
+      "password_label": "Hasło Apple ID",
+      "send_sms_prompt": "Możesz też wybrać numer, na który ma zostać wysłany kod SMS:",
+      "send_devices_prompt": "Możesz też wysłać kod na zaufane urządzenia:",
+      "send_devices_prompt_unknown": "Wyślij kod na zaufane urządzenia:",
+      "send_to_devices": "Wyślij na zaufane urządzenia",
+      "two_factor_prompt_sms": "Wprowadź kod wysłany na numer {{number}}.",
+      "unknown_two_factor": "Ostatnia próba uwierzytelnienia dwuskładnikowego (2FA) nie powiodła się. Wybierz inną metodę.",
+      "resend_code": "Wyślij kod ponownie",
+      "max_certs_desc": "Aby wygenerować nowy certyfikat, iloader musi unieważnić Twoje dotychczasowe certyfikaty.",
+      "max_certs_warning": "Wszystkie kopie SideStore zainstalowane przy użyciu tego Apple ID przestaną działać.",
+      "choose_what_to_revoke": "Wybierz ręcznie certyfikaty do unieważnienia"
+    },
+    "device": {
+      "description": "Wybierz urządzenie",
+      "desktop_get_started": "Aby rozpocząć, podłącz urządzenie i kliknij \"Odśwież\".",
+      "web_get_started": "Aby rozpocząć, podłącz urządzenie i kliknij \"Połącz\".",
+      "web_connect": "Połącz"
+    },
+    "wireless_pairing": {
+      "button": "Sparuj bezprzewodowo",
+      "new": "Sparuj nowe urządzenie",
+      "title": "Parowanie bezprzewodowe",
+      "description": "Jeśli masz iOS 27 lub nowszy, możesz korzystać z aplikacji iloader bez kabla. Wystarczy, że urządzenie i komputer są połączone z tą samą siecią Wi-Fi.",
+      "instructions": "Na iPhonie z systemem iOS 27 lub nowszym otwórz Ustawienia > Prywatność i ochrona > Tryb deweloperski. Gdy na liście pojawi się \"iloader-next\", stuknij tę pozycję, a następnie stuknij \"Połącz w parę\".",
+      "pin": "Wprowadź ten kod PIN na iPhonie, aby zakończyć parowanie.",
+      "waiting": "Oczekiwanie na urządzenie...",
+      "reconnect": "Połącz ze sparowanym urządzeniem",
+      "reset": "Wyzeruj dane parowania bezprzewodowego",
+      "failed_reset": "Nie udało się wyzerować danych parowania bezprzewodowego",
+      "success_reset": "Wyzerowano dane parowania bezprzewodowego!",
+      "resetting": "Zerowanie danych parowania bezprzewodowego...",
+      "unable_load_devices": "Nie udało się wczytać listy urządzeń sparowanych wcześniej przez Wi-Fi",
+      "failed": "Nie udało się sparować urządzenia bezprzewodowo",
+      "reconnecting": "Łączenie z urządzeniem...",
+      "reconnect_failed": "Nie udało się ponownie połączyć z urządzeniem",
+      "reconnect_success": "Ponownie połączono z urządzeniem!"
+    },
+    "settings": {
+      "logs_description": "Wyświetl logi aplikacji",
+      "title": "Narzędzia",
+      "description": "Narzędzia i ustawienia",
+      "certificates_description": "Wyświetl lub unieważnij certyfikaty deweloperskie",
+      "pairing_description": "Automatycznie umieść plik parowania w obsługiwanych aplikacjach",
+      "anisette_server_extended_desc": "Serwery Anisette generują dane identyfikacyjne fikcyjnego Maca. Wszystkie działają tak samo, ale zarządzają nimi różne osoby. Twoje dane logowania nigdy nie trafiają na te serwery.",
+      "extension_behavior": "Obsługa rozszerzeń aplikacji",
+      "extension_behavior_extended_desc": "Rozszerzenia aplikacji, takie jak widżety, również wymagają identyfikatorów aplikacji i profili aprowizacji. Aby oszczędzać identyfikatory, iloader może przypisać rozszerzeniom identyfikator i profil głównej aplikacji.",
+      "reuse_main": "Użyj profilu głównej aplikacji",
+      "register_all": "Zarejestruj wszystkie profile"
+    },
+    "install": {
+      "title": "Zainstaluj",
+      "description": "Instaluj aplikacje na urządzeniu",
+      "variant_description": "Wybierz, co chcesz zainstalować",
+      "variant_hint": "Wszystkim użytkownikom zalecamy wersje stabilne.",
+      "drag_drop_hint": "Upuść tutaj plik .IPA",
+      "visit_cfw_guide": "Więcej informacji znajdziesz w poradniku <guide>iOS CFW Guide</guide>.",
+      "installation_guide": "Instrukcja instalacji",
+      "trollstore": {
+        "title": "TrollStore",
+        "not_sideloadable": "TrollStore jest zgodny z Twoim urządzeniem, ale iloader nie może go zainstalować.",
+        "sideloadable": "TrollStore jest zgodny z Twoim urządzeniem.",
+        "show_others": "Pokaż inne aplikacje",
+        "hide_others": "Ukryj inne aplikacje"
+      },
+      "jailbreak": {
+        "title": "Jailbreak",
+        "recommended": "Zalecane",
+        "not_sideloadable": "Istnieje narzędzie do jailbreaku zgodne z Twoim urządzeniem, ale iloader nie może go zainstalować.",
+        "sideloadable": "Dla Twojego urządzenia jest dostępne narzędzie do jailbreaku, które można zainstalować przez sideloading."
+      },
+      "available_apps": "Dostępne aplikacje",
+      "import": {
+        "or": "Lub zaimportuj plik .IPA",
+        "import:": "Importuj plik .IPA",
+        "imported": "Zaimportowano {{name}}"
+      }
+    },
+    "operations": {
+      "export_title": "Eksport podpisanego pliku IPA",
+      "step_export": "Eksportowanie",
+      "sideload_step_download": "Pobieranie aplikacji {{app}}",
+      "sideload_step_sign": "Podpisywanie aplikacji {{app}}",
+      "sideload_step_install": "Instalowanie aplikacji {{app}}",
+      "sideload_title": "Instalowanie aplikacji {{app}}",
+      "sideload_success_title": "Zainstalowano aplikację {{app}}!"
+    },
+    "misc": {
+      "developed_by": "Aplikacja autorstwa nab138",
+      "advanced_mode": "Tryb zaawansowany",
+      "advanced_mode_hint": "Wróć do kreatora",
+      "guided_mode": "Tryb z kreatorem",
+      "guided_mode_hint": "Przełącz na tryb zaawansowany"
+    },
+    "guided": {
+      "title": "Kreator iloader",
+      "description": "Z pomocą kreatora zainstalujesz aplikację metodą sideloadingu w 3 prostych krokach.",
+      "step_1_title": "Wybierz urządzenie",
+      "step_2_title": "Zaloguj się",
+      "step_3_title": "Zainstaluj aplikację",
+      "back": "Wstecz",
+      "next": "Dalej"
+    },
+    "pairing_in_progress_unknown": "Parowanie z urządzeniem...",
+    "error_description": "Zanim skontaktujesz się z pomocą techniczną, przeczytaj i wypróbuj WSZYSTKIE proponowane rozwiązania.",
+    "max_apps": {
+      "title": "Osiągnięto limit aplikacji instalowanych przez sideloading",
+      "description": "Bezpłatne Apple ID pozwala mieć jednocześnie tylko 3 aplikacje zainstalowane przez sideloading. Usuń inne aplikacje zainstalowane w ten sposób, aby zwolnić miejsce na nową. Do limitu wliczają się również aplikacje, których ważność wygasła.",
+      "installed_sideloaded_apps": "Aplikacje zainstalowane przez sideloading",
+      "delete_hint": "Wybierz aplikację do usunięcia."
+    },
+    "altstore": {
+      "title": "Instalowanie AltStore",
+      "success_title": "Zainstalowano AltStore!",
+      "success_message": "Otwórz AltStore i wybierz serwer w ustawieniach, aby dokończyć konfigurację."
+    },
+    "error": {
+      "support_message": "Przeczytaj i zastosuj WSZYSTKIE wskazówki. Jeśli problem nadal występuje, kliknij \"Uzyskaj pomoc\".",
+      "suggestions_heading": "Co jeszcze możesz wypróbować?",
+      "suggestions_subheading": "Te wskazówki dotyczą dokładnie tego błędu.",
+      "get_support": "Uzyskaj pomoc",
+      "get_support_description": "Problem nadal występuje? Postaramy się pomóc. Z szacunku dla osób udzielających pomocy zastosuj się do poniższych wskazówek.",
+      "guidelines": [
+        "Zanim poprosisz o pomoc, wypróbuj wszystkie rozwiązania zaproponowane przez iloader. Kliknij \"Zamknij\", aby ponownie je wyświetlić.",
+        "Sprawdź kanał #common-issues na Discordzie lub poszukaj zgłoszeń dotyczących tego samego problemu w serwisie GitHub.",
+        "Podaj treść komunikatu o błędzie i jak najdokładniej opisz, w jakich okolicznościach się pojawił."
+      ],
+      "final_get_support": "Aby uzyskać pomoc, dołącz do serwera na Discordzie lub utwórz zgłoszenie w serwisie GitHub. Komunikat o błędzie zostanie automatycznie skopiowany do schowka.",
+      "discord": "Dołącz do serwera na Discordzie"
+    }
   }
 }

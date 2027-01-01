@@ -1,9 +1,9 @@
 name: "Deploy iloader"
 
 on:
-  push:
-    branches:
-      - "next"
+  # push:
+  #   branches:
+  #     - "*"
   # pull_request:
   #   branches:
   #     - "*"

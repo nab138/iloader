@@ -169,16 +169,14 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "apple-codesign-quick"
-version = "0.2.0"
-source = "git+https://github.com/nab138/apple-crates?branch=tangled-import#4ab84a60f1c5dadb1c81a2474679a38583143541"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1003eba3147ba9930d3913bd2c3c14385b71ac5b1f2ccbc5e973d4d852ff9f71"
 dependencies = [
  "byteorder",
  "cms 0.2.3",
  "const-oid 0.9.6",
  "der 0.7.10",
- "getrandom 0.2.17",
- "getrandom 0.4.4",
- "isideload-vfs",
  "macho-ac",
  "memmap2",
  "pem-rfc7468 0.7.0",
@@ -190,7 +188,6 @@ dependencies = [
  "sha2 0.11.3",
  "spki 0.7.3",
  "thiserror 2.0.24",
- "web-time",
  "x509-cert 0.2.5",
 ]
 
@@ -2790,7 +2787,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "idevice",
@@ -2814,7 +2811,7 @@ dependencies = [
 
 [[package]]
 name = "iloader-wasm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
@@ -2845,7 +2842,7 @@ dependencies = [
 
 [[package]]
 name = "iloader_tauri"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "futures",
  "idevice",
@@ -2970,9 +2967,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isideload"
-version = "1.0.2"
+version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fcbbe9e7027fc94abfc89d6e8d74c10c0fd9e4d77c767fd98102b69ac37e3dd"
+checksum = "1fe655d960e8da4b8584f1640ea0327877d395bc736ed9d561a1c7efb8d53f99"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm 0.11.1",
@@ -3424,7 +3421,8 @@ dependencies = [
 [[package]]
 name = "macho-ac"
 version = "0.2.0"
-source = "git+https://github.com/nab138/apple-crates?branch=tangled-import#4ab84a60f1c5dadb1c81a2474679a38583143541"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4cceaab785285c00f8e7725c86b04407447231a4388e6d99943ddbdffd3ca48c"
 dependencies = [
  "byteorder",
  "thiserror 2.0.24",
@@ -8085,3 +8083,8 @@ dependencies = [
  "syn 3.0.10",
  "winnow",
 ]
+
+[[patch.unused]]
+name = "apple-codesign-quick"
+version = "0.2.0"
+source = "git+https://github.com/nab138/apple-crates?branch=tangled-import#4ab84a60f1c5dadb1c81a2474679a38583143541"

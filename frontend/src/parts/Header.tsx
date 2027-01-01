@@ -26,7 +26,7 @@ function Header() {
           {BETA ? "Beta " : ""}v{__APP_VERSION__}
         </Badge>
       </div>
-      <div className="flex gap-4 flex-wrap justify-center">
+      <div className="flex gap-4 flex-wrap justify-center items-center">
         <div className="flex flex-col items-center gap-1">
           <p className="text-sm font-mono">
             {advancedMode

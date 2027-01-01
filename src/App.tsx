@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
-import { AppleID } from "./AppleID";
+import { AppleID, ActiveTeam, type AccountInfo } from "./AppleID";
 import { Device, DeviceInfo } from "./Device";
 import { invoke } from "@tauri-apps/api/core";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
@@ -34,7 +34,7 @@ function App() {
   const [operationState, setOperationState] = useState<OperationState | null>(
     null,
   );
-  const [loggedInAs, setLoggedInAs] = useState<string | null>(null);
+  const [account, setAccount] = useState<AccountInfo | null>(null);
   const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null);
   const [openModal, setOpenModal] = useState<
     null | "certificates" | "appids" | "pairing"
@@ -138,10 +138,10 @@ function App() {
   );
 
   const ensuredLoggedIn = useCallback((): boolean => {
-    if (loggedInAs) return true;
-    toast.error(t("app.must_be_logged_in"));
+    if (account?.teamId) return true;
+    toast.error(account ? t("apple_id.choose_team") : t("app.must_be_logged_in"));
     return false;
-  }, [loggedInAs, t]);
+  }, [account, t]);
 
   const ensureSelectedDevice = useCallback((): boolean => {
     if (selectedDevice) return true;
@@ -234,8 +234,9 @@ function App() {
             </div>
             <GlassCard className="panel">
               <AppleID
-                loggedInAs={loggedInAs}
-                setLoggedInAs={setLoggedInAs}
+                account={account}
+                busy={!!operationState || !!openModal}
+                setAccount={setAccount}
                 noKeyringAvailable={noKeyringAvailable}
               />
             </GlassCard>
@@ -421,9 +422,11 @@ function App() {
         isOpen={openModal === "certificates"}
         close={() => setOpenModal(null)}
       >
+        <ActiveTeam account={account} />
         <Certificates />
       </Modal>
       <Modal isOpen={openModal === "appids"} close={() => setOpenModal(null)}>
+        <ActiveTeam account={account} />
         <AppIds />
       </Modal>
       <Modal isOpen={openModal === "pairing"} close={() => setOpenModal(null)}>

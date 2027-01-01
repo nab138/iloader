@@ -6,19 +6,44 @@ import { load } from "@tauri-apps/plugin-store";
 import { Modal } from "./components/Modal";
 import { toast } from "sonner";
 import { useStore } from "./StoreContext";
+import type { AppError } from "./errors";
 import { useError } from "./ErrorContext";
 import { Certificate } from "./pages/Certificates";
 import { useTranslation } from "react-i18next";
 
 const storePromise = load("data.json");
 
+type DeveloperTeam = {
+  teamId: string;
+  name: string | null;
+  teamType: string | null;
+};
+
+export type AccountInfo = {
+  email: string;
+  teams: DeveloperTeam[];
+  teamId: string | null;
+};
+
+export const ActiveTeam = ({ account }: { account: AccountInfo | null }) => {
+  const team = account?.teams.find((team) => team.teamId === account.teamId);
+  if (!team) return null;
+  return (
+    <div className="active-team">
+      {team.name && `${team.name} · `}Team ID {team.teamId}
+    </div>
+  );
+};
+
 export const AppleID = ({
-  loggedInAs,
-  setLoggedInAs,
+  account,
+  setAccount,
+  busy,
   noKeyringAvailable,
 }: {
-  loggedInAs: string | null;
-  setLoggedInAs: (id: string | null) => void;
+  account: AccountInfo | null;
+  setAccount: (account: AccountInfo | null) => void;
+  busy: boolean;
   noKeyringAvailable: boolean;
 }) => {
   const { t } = useTranslation();
@@ -38,11 +63,22 @@ export const AppleID = ({
   const [selectedSerials, setSelectedSerials] = useState<string[]>([]);
   const [chooseCertsOpen, setChooseCertsOpen] = useState<boolean>(false);
   const { err } = useError();
+  const [switchingTeam, setSwitchingTeam] = useState(false);
+
+  const selectTeam = async (teamId: string) => {
+    setSwitchingTeam(true);
+    try {
+      setAccount(await invoke<AccountInfo>("select_team", { teamId }));
+    } catch (e) {
+      err(t("apple_id.team_failed"), e as AppError);
+    } finally {
+      setSwitchingTeam(false);
+    }
+  };
 
   useEffect(() => {
-    let getLoggedInAs = async () => {
-      let account = await invoke<string | null>("logged_in_as");
-      setLoggedInAs(account);
+    let getAccount = async () => {
+      setAccount(await invoke<AccountInfo | null>("logged_in_as"));
     };
     let getStoredIds = async () => {
       const store = await storePromise;
@@ -50,7 +86,7 @@ export const AppleID = ({
       setStoredIds(ids);
     };
 
-    getLoggedInAs();
+    getAccount();
     getStoredIds();
   }, [forceUpdateIds]);
 
@@ -100,13 +136,40 @@ export const AppleID = ({
   return (
     <>
       <h2 style={{ marginTop: 0 }}>{t("apple_id.title")}</h2>
-      <div className="credentials-container">
-        {loggedInAs && (
+      <div className="credentials-container" inert={busy}>
+        {account && (
           <div className="logged-in-as card green">
             <div className="logged-info">
               <span className="logged-label">{t("apple_id.logged_in_as")}</span>
-              <span className="logged-value">{loggedInAs}</span>
+              <span className="logged-value">{account.email}</span>
             </div>
+            <fieldset className="developer-teams" disabled={switchingTeam}>
+              <legend className="logged-label">
+                {account.teamId ? t("apple_id.team") : t("apple_id.choose_team")}
+              </legend>
+              {account.teams.map(({ teamId, name, teamType }) => {
+                const personal = teamType?.toLowerCase() === "individual";
+                const type = personal ? t("apple_id.personal_team") : teamType;
+                return (
+                  <label className="developer-team" key={teamId}>
+                    {(account.teams.length > 1 || !account.teamId) && (
+                      <input
+                        type="radio"
+                        name="developer-team"
+                        value={teamId}
+                        checked={teamId === account.teamId}
+                        onChange={() => selectTeam(teamId)}
+                      />
+                    )}
+                    <span>
+                      {name && <strong>{name}</strong>}
+                      {type && type !== name && <span>{type}</span>}
+                      <small>Team ID {teamId}</small>
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
             <div className="action-row">
               <button
                 type="button"
@@ -136,7 +199,7 @@ export const AppleID = ({
                 <div key={id} className="stored">
                   <div className="stored-email">{id}</div>
                   <div className="action-row">
-                    {!loggedInAs && (
+                    {!account && (
                       <button
                         type="button"
                         className="action-button primary"
@@ -191,7 +254,7 @@ export const AppleID = ({
             </div>
           </div>
         )}
-        {((loggedInAs === null && storedIds.length === 0) ||
+        {((account === null && storedIds.length === 0) ||
           addAccountOpen) && (
           <div className="new-login">
             {storedIds.length > 0 && <h3>{t("apple_id.new_login")}</h3>}
@@ -214,6 +277,8 @@ export const AppleID = ({
                     saveCredentials: saveCredentials,
                     anisetteServer,
                   });
+                  setAddAccountOpen(false);
+                  setPasswordInput("");
                   setForceUpdateIds((v) => v + 1);
                 };
                 toast.promise(promise, {
@@ -293,6 +358,7 @@ export const AppleID = ({
       </Modal>
       <Modal sizeFit isOpen={certs !== null} zIndex={2000}>
         <h2 className="cert-header">{t("apple_id.max_certs_title")}</h2>
+        <ActiveTeam account={account} />
         <p className="certs-desc">{t("apple_id.max_certs_desc")}</p>
         <p
           className="certs-see"

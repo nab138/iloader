@@ -527,6 +527,7 @@ pub async fn installed_pairing_apps(
 pub async fn get_sidestore_info(
     device: &DeviceInfo,
     live_container: bool,
+    team_id: &str,
 ) -> Result<Option<PairingAppInfo>, AppError> {
     let provider = get_provider(device).await?;
     let mut installation_proxy =
@@ -546,13 +547,22 @@ pub async fn get_sidestore_info(
             AppError::DeviceComsWithMessage("Failed to get installed apps".into(), e.to_string())
         })?;
 
+    let expected_name = if live_container {
+        "LiveContainer"
+    } else {
+        "SideStore"
+    };
     for (bundle_id, app) in installed_apps {
+        // Multiple copies can be installed under different developer teams.
+        if bundle_id.rsplit_once('.').map(|(_, id)| id) != Some(team_id) {
+            continue;
+        }
         let n = app
             .as_dictionary()
             .and_then(|x| x.get("CFBundleDisplayName").and_then(|x| x.as_string()))
             .ok_or(AppError::Misc("Failed to parse installed apps".to_string()))?;
 
-        if n == "SideStore" || (live_container && n == "LiveContainer") {
+        if n == expected_name {
             return Ok(Some(PairingAppInfo {
                 name: n.to_string(),
                 bundle_id: bundle_id.to_string(),

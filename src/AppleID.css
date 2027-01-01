@@ -195,3 +195,63 @@
 .credentials-warning {
   margin: 0;
 }
+
+.logged-value,
+.stored-email,
+.developer-team,
+.active-team {
+  overflow-wrap: anywhere;
+}
+
+.developer-teams {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.developer-teams legend {
+  padding: 0;
+}
+
+.developer-team {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.developer-team:has(input) {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.developer-team:has(input:checked) {
+  background: rgba(10, 132, 255, 0.12);
+  border-color: var(--accent-primary);
+}
+
+.developer-team input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent-primary);
+}
+
+.developer-team > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.developer-team small,
+.active-team {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+}
+
+.active-team {
+  margin: 0 1rem 0.5rem 0;
+}

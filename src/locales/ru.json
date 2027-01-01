@@ -49,6 +49,10 @@
   "apple_id": {
     "title": "Apple ID",
     "logged_in_as": "Вход выполнен как",
+    "team": "Команда разработчика",
+    "choose_team": "Выберите команду",
+    "personal_team": "Личная команда",
+    "team_failed": "Не удалось выбрать команду",
     "sign_out": "Выйти",
     "signing_out": "Выход...",
     "sign_out_failed": "Не удалось выйти",

@@ -21,6 +21,7 @@
   "app": {
     "language": "Language",
     "github": "GitHub",
+    "donate": "Donate",
     "section_account": "Account",
     "section_placeholder": "Placeholder",
     "section_management": "Management",
@@ -401,7 +402,6 @@
       "sideload_success_title": "{{app}} Installed!"
     },
     "misc": {
-      "developed_by": "Developed by nab138",
       "advanced_mode": "Advanced Mode",
       "advanced_mode_hint": "Return to guided mode",
       "guided_mode": "Guided Mode",

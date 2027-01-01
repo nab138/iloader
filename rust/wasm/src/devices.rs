@@ -4,6 +4,7 @@ use iloader_core::{
     error::{AppError, WasmError},
     pairing::pairing_file,
 };
+use isideload::util::storage::SideloadingStorage;
 use std::sync::Mutex;
 use wasm_bindgen::prelude::*;
 use web_sys::console;
@@ -140,8 +141,9 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
         AppError::LockdownPairing("Failed to get pairing file".into(), e.to_string())
     })?;
 
+    let storage: Box<dyn SideloadingStorage> = Box::new(LocalStorage::new()?);
     let pairing_result = pairing_file(
-        &LocalStorage::new()?,
+        &storage,
         pairing,
         &mut provider,
         &device.clone(),

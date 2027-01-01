@@ -7,7 +7,7 @@ use iloader_core::{
     error::AppError,
 };
 use isideload::{
-    anisette::remote_v3::RemoteV3AnisetteProvider,
+    anisette::remote_v3::{ANISETTE_STATE_KEY, RemoteV3AnisetteProvider},
     auth::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
         builder::AppleAccountBuilder,
@@ -32,6 +32,7 @@ pub mod device;
 pub mod logging;
 pub mod operation;
 pub mod pairing;
+pub mod secure_storage;
 pub mod wireless_pairing;
 pub mod zip;
 pub type DeviceMutex = Mutex<Option<DeviceInfoWithPairing>>;
@@ -52,6 +53,7 @@ use crate::{
     app_ops::{export_operation, import_operation, sideload_operation},
     device::get_selected_device,
     pairing::{delete_stored_pairing, installed_pairing_apps, place_pairing_cmd},
+    secure_storage::create_sideloading_storage,
     wireless_pairing::{
         connect_new_wireless, list_wireless_devices, reconnect_wireless_device,
         reset_wireless_pairing,
@@ -273,6 +275,25 @@ async fn revoke_certificate(
 }
 
 #[tauri::command]
+fn reset_anisette_state(
+    app: AppHandle, // sideloader_state: State<'_, SideloaderMutex>,
+) -> Result<bool, AppError> {
+    // I failed to consider when designing the api like this that it would require you to be signed in...
+    // maybe i should try thinking ahead
+    // let mut sideloader = SideloaderGuard::take(&sideloader_state)?;
+    // let provider_guard = sideloader
+    //     .get_mut()
+    //     .get_dev_session()
+    //     .get_anisette_provider();
+    // let provider = provider_guard.read().await;
+    // let res = provider.reset_anisette_state()?;
+
+    let storage = create_sideloading_storage(&app)?;
+    let res = storage.delete(ANISETTE_STATE_KEY)?;
+    Ok(res)
+}
+
+#[tauri::command]
 async fn cancel_pairing(cancel_state: State<'_, CancelMutex>) -> Result<(), AppError> {
     let mut guard = cancel_state.lock().await;
     if let Some(token) = guard.take() {
@@ -347,6 +368,7 @@ pub fn run() {
             sideload_operation,
             delete_account,
             reset_wireless_pairing,
+            reset_anisette_state
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

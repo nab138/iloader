@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { IdCard, InfoIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import Logs from "./settings/Logs";
 import Certificates from "./settings/Certificates";
 import Pairing from "./settings/Pairing";
@@ -29,6 +29,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { client } from "@/App";
+import { useError } from "@/lib/ErrorContext";
 
 // TODO: Fetch anisette list from server
 // Old android servers
@@ -69,10 +71,10 @@ function Settings() {
       </CardContent>
       <CardFooter className="flex gap-2 flex-wrap">
         <Certificates />
-        <Button variant="outline" onClick={() => toast("Not implemented yet")}>
+        {/* <Button variant="outline" onClick={() => toast("Not implemented yet")}>
           <IdCard />
           {t("app_ids.manage")}
-        </Button>
+        </Button> */}
         <Pairing />
         <Logs />
       </CardFooter>
@@ -90,6 +92,7 @@ export function SettingsFields() {
     useStore<ExtensionsBehavior>("extensionBehavior", "reuse_main");
 
   const { t } = useTranslation();
+  const { err } = useError();
 
   return (
     <>
@@ -123,6 +126,21 @@ export function SettingsFields() {
             </SelectGroup>
           </SelectContent>
         </Select>
+        <Button
+          variant="destructive"
+          onClick={() => {
+            toast.promise(client.resetAnisetteState(), {
+              loading: t("settings.resetting_anisette_state"),
+              success: (didReset) =>
+                didReset
+                  ? t("settings.anisette_state_reset_success")
+                  : t("settings.anisette_state_not_found"),
+              error: (e) => err(t("settings.failed_reset_anisette_state"), e),
+            });
+          }}
+        >
+          {t("settings.reset_anisette_title")}
+        </Button>
       </Field>
       <Field className="w-full">
         <FieldLabel>

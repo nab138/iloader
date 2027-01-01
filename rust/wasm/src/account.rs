@@ -3,7 +3,7 @@ use iloader_core::{
     error::WasmError,
 };
 use isideload::{
-    anisette::remote_v3::RemoteV3AnisetteProvider,
+    anisette::remote_v3::{ANISETTE_STATE_KEY, RemoteV3AnisetteProvider},
     auth::{
         apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
         builder::AppleAccountBuilder,
@@ -154,4 +154,11 @@ pub fn logout() -> Result<(), WasmError> {
     let mut sideloader_lock = sideloader_mutex.lock().unwrap();
     *sideloader_lock = None;
     Ok(())
+}
+
+#[wasm_bindgen]
+pub async fn reset_anisette_state() -> Result<bool, WasmError> {
+    let storage = LocalStorage::new()?;
+    let res = storage.delete(ANISETTE_STATE_KEY)?;
+    Ok(res)
 }

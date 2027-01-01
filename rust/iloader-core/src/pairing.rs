@@ -53,7 +53,7 @@ async fn generate_lockdown_plist(
 
 async fn generate_rppairing_plist(
     provider: &dyn IdeviceProvider,
-    storage: &dyn SideloadingStorage,
+    storage: &Box<dyn SideloadingStorage>,
     udid: &str,
 ) -> Result<(plist::Value, Vec<u8>), IdeviceError> {
     let hostname =
@@ -93,7 +93,7 @@ fn parse_version_component(segment: Option<&str>) -> u32 {
 }
 
 pub async fn pairing_file(
-    storage: &dyn SideloadingStorage,
+    storage: &Box<dyn SideloadingStorage>,
     pairing: PairingFile,
     device: &dyn IdeviceProvider,
     device_info: &DeviceInfo,
@@ -197,7 +197,7 @@ fn host_label_key(udid: &str) -> String {
     format!("rppairing_host_label_{udid}")
 }
 
-pub fn host_label(storage: &dyn SideloadingStorage, udid: &str) -> Result<String, AppError> {
+pub fn host_label(storage: &Box<dyn SideloadingStorage>, udid: &str) -> Result<String, AppError> {
     let key = host_label_key(udid);
     if let Some(value) = storage.retrieve_data(&key).map_err(|e| {
         AppError::Storage(

@@ -28,7 +28,7 @@ idevice = { workspace = true, features = ["usbmuxd", "ring"] }
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 futures = "0.3.32"
-isideload = { version = "1.0.4" }#, path = "../../../isideload/isideload" }
+isideload = { version = "1.0.4", features = ["fs-storage"] }#, path = "../../../isideload/isideload" }
 rustls = { version = "0.23.40", default-features = false, features = ["ring"] }
 tauri-plugin-store = "2"
 tracing.workspace = true
@@ -38,7 +38,7 @@ tauri-plugin-dialog = "2"
 isideload-vfs.workspace = true # , path = "../../../isideload-apple-platform-rs/isideload-vfs" }
 tokio-util.workspace = true
 zip = { workspace = true, features = ["deflate"] }
-walkdir = "2.5"
+walkdir = "3.1.1"
 mdns-sd = "0.21.4"
 tokio.workspace = true
 keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "linux-native-sync-persistent"] }

@@ -12,7 +12,9 @@ use iloader_core::{
 use tauri::State;
 use tracing::{error, warn};
 
-use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
+use crate::{
+    CancelMutex, DeviceMutex, WirelessDeviceMutex, secure_storage::create_sideloading_storage,
+};
 
 pub async fn get_usbmuxd() -> Result<UsbmuxdConnection, AppError> {
     UsbmuxdConnection::default()
@@ -161,6 +163,7 @@ pub async fn get_devices(
 
 #[tauri::command]
 pub async fn select_device(
+    app: tauri::AppHandle,
     device_state: State<'_, DeviceMutex>,
     wireless_device_state: State<'_, WirelessDeviceMutex>,
     cancel_state: State<'_, CancelMutex>,
@@ -185,7 +188,7 @@ pub async fn select_device(
         }
     }
 
-    let store = isideload::util::storage::new_storage();
+    let store = create_sideloading_storage(&app)?;
 
     let pairing = usbmuxd.get_pair_record(&device.udid).await.map_err(|e| {
         AppError::LockdownPairing(

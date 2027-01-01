@@ -85,6 +85,8 @@ export interface iloaderAPI {
   deleteAccount(email: string): Promise<void>;
 
   selectIpa(): Promise<[string, string] | null>;
+
+  resetAnisetteState(): Promise<boolean>;
 }
 
 let clientInstance: iloaderAPI | null = null;

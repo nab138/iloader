@@ -13,6 +13,7 @@ import initWasm, {
   sideload_operation,
   export_operation,
   import_operation,
+  reset_anisette_state,
 } from "iloader-wasm";
 import type {
   AccountInfo,
@@ -214,6 +215,15 @@ export const wasmClient: iloaderAPI = {
         }
       };
       input.click();
+    });
+  },
+  resetAnisetteState: function (): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      try {
+        resolve(reset_anisette_state());
+      } catch (error) {
+        reject(error);
+      }
     });
   },
 };

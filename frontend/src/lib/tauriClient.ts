@@ -174,4 +174,7 @@ export const tauriClient: iloaderAPI = {
     let name = (file?.split("/").pop() ?? "").split("\\").pop() ?? "";
     return file ? [name, file] : null;
   },
+  resetAnisetteState: function (): Promise<boolean> {
+    return invoke<boolean>("reset_anisette_state");
+  },
 };

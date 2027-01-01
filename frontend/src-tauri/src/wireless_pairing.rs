@@ -38,7 +38,9 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 
-use crate::{CancelMutex, DeviceMutex, WirelessDeviceMutex};
+use crate::{
+    CancelMutex, DeviceMutex, WirelessDeviceMutex, secure_storage::create_sideloading_storage,
+};
 
 const REMOTE_PAIRING: &str = "_remotepairing._tcp.local.";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
@@ -124,7 +126,7 @@ pub async fn reconnect_wireless_device(
     let mut rppairing = RpPairingFile::from_bytes(&stored_device.pairing_file)
         .map_err(|_| AppError::Misc("Failed to parse RPPairing".into()))?;
 
-    let sideloading_storage = isideload::util::storage::new_storage();
+    let sideloading_storage = create_sideloading_storage(&app)?;
 
     let (handle, handshake) = connect_wireless(
         &sideloading_storage,
@@ -212,7 +214,7 @@ pub async fn connect_new_wireless(
         .store("wireless_pairing.json")
         .map_err(|e| AppError::Misc(e.to_string()))?;
 
-    let sideloading_storage = isideload::util::storage::new_storage();
+    let sideloading_storage = create_sideloading_storage(&app)?;
     let (peer_device, mut pairing) =
         wireless_pairing(&app, &sideloading_storage, &window, token.clone()).await?;
 
@@ -335,7 +337,7 @@ pub async fn connect_new_wireless(
 }
 
 async fn connect_wireless(
-    store: &dyn SideloadingStorage,
+    store: &Box<dyn SideloadingStorage>,
     pairing: &mut RpPairingFile,
     peer_device: &PeerDevice,
 ) -> Result<(AdapterHandle, RsdHandshake), Report> {
@@ -405,7 +407,7 @@ async fn connect_wireless(
 
 async fn wireless_pairing(
     app: &tauri::AppHandle,
-    storage: &dyn SideloadingStorage,
+    storage: &Box<dyn SideloadingStorage>,
     window: &tauri::Window,
     cancel: CancellationToken,
 ) -> Result<(PeerDevice, RpPairingFile), Report> {

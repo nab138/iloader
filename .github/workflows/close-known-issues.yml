@@ -32,12 +32,12 @@ jobs:
               {
                 id: "auth-20970",
                 pattern: /\bauth\s+error\s*[:：]?\s*-20970\b/i,
-                message: "This issue has been fixed in iloader v2.4.8+, please update. If you are on the latest version and still experiencing this error, it is likely not an iloader issue, please make sure your email and password were entered correctly."
+                message: "This issue has been fixed in iloader v2.4.9+, please update. If you are on the latest version and still experiencing this error, it is likely not an iloader issue, please make sure your email and password were entered correctly."
               },
               {
                 id: "auth-29004",
                 pattern: /\bauth\s+error\s*[:：]?\s*-29004\b/i,
-                message: "This issue has been fixed in iloader v2.4.8+, please update."
+                message: "This issue has been fixed in iloader v2.4.9+, please update."
               },
               {
                 id: "auth-20209",

@@ -111,7 +111,7 @@ jobs:
       - name: Notarize & Staple DMG
         if: matrix.platform == 'macos-latest' && env.HAVE_NOTARIZE_SECRETS == 'true'
         run: |
-          DMG_PATH=$(find frontend/src-tauri/target -name "*.dmg" -print -quit)
+          DMG_PATH=$(find target -name "*.dmg" -print -quit)
           if [ -z "$DMG_PATH" ]; then
             echo "No DMG found to notarize" >&2
             exit 1

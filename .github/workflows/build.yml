@@ -8,8 +8,8 @@ on:
     branches:
       - "*"
   workflow_dispatch:
-  release:
-    types: [published]
+  # release:
+  #   types: [published]
 
 jobs:
   build:

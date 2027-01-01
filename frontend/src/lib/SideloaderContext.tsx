@@ -126,6 +126,12 @@ export const SideloaderProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     (async () => {
+      if (!selectedDevice.build) {
+        console.warn(
+          "Selected device does not have a build version. Cannot fetch jailbreak info.",
+        );
+        return;
+      }
       const jailbreakInfoPromise = getDeviceJailbreak(
         selectedDevice.model,
         selectedDevice.build,

@@ -60,7 +60,7 @@ struct StoredDevice {
     peer_device: PeerDevice,
     pairing_file: Vec<u8>,
     version: String,
-    build: String,
+    build: Option<String>,
 }
 
 #[tauri::command]
@@ -266,24 +266,18 @@ pub async fn connect_new_wireless(
         AppError::DeviceComs("Product version was not a string".into())
     })?;
 
-    let build_value = lockdown
-        .get_value(Some("BuildVersion"), None)
-        .await
-        .map_err(|e| {
+    let build_value = lockdown.get_value(Some("BuildVersion"), None).await;
+
+    let build = match build_value {
+        Ok(value) => value.as_string().map(|s| s.to_string()),
+        Err(e) => {
             error!(
                 "Failed to fetch BuildVersion for {}: {e:?}",
                 peer_device.remotepairing_udid
             );
-            AppError::DeviceComsWithMessage("Failed to fetch BuildVersion".into(), e.to_string())
-        })?;
-
-    let build = build_value.as_string().ok_or_else(|| {
-        error!(
-            "BuildVersion for {} was not a string",
-            peer_device.remotepairing_udid
-        );
-        AppError::DeviceComs("Build version was not a string".into())
-    })?;
+            None
+        }
+    };
 
     let mut stored_devices: Vec<Value> = store
         .get("paired_devices")
@@ -303,7 +297,7 @@ pub async fn connect_new_wireless(
         serde_json::to_value(StoredDevice {
             peer_device: peer_device.clone(),
             pairing_file: pairing.to_bytes(),
-            build: build.to_string(),
+            build: build.clone(),
             version: version.to_string(),
         })
         .map_err(|e| AppError::Misc(e.to_string()))?,
@@ -316,7 +310,7 @@ pub async fn connect_new_wireless(
         udid: peer_device.remotepairing_udid,
         connection_type: ConnectionType::WirelesslyPaired,
         version: version.to_string(),
-        build: build.to_string(),
+        build,
         model: model.to_string(),
     };
 
@@ -415,7 +409,7 @@ async fn wireless_pairing(
     window: &tauri::Window,
     cancel: CancellationToken,
 ) -> Result<(PeerDevice, RpPairingFile), Report> {
-    let name = "iloader-next".to_string();
+    let name = "iloader".to_string();
     let model = "Mac17,7".to_string();
 
     let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))

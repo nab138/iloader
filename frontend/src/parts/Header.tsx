@@ -46,15 +46,15 @@ function Header() {
         <div className="flex flex-col items-end center">
           <Button
             variant="ghost"
-            onClick={() =>
-              client.openUrl("https://github.com/nab138/iloader-next")
-            }
+            onClick={() => client.openUrl("https://github.com/nab138/iloader")}
             className="pr-0"
           >
             {t("app.github")} <ExternalLinkIcon />
           </Button>
 
-          <p className="text-sm text-muted-foreground">Developed by nab138</p>
+          <p className="text-sm text-muted-foreground">
+            {t("next.misc.developed_by")}
+          </p>
         </div>
       </div>
     </header>

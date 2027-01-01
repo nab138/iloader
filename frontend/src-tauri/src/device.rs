@@ -125,28 +125,22 @@ pub async fn get_devices(
                     AppError::DeviceComs("Product version was not a string".into())
                 })?;
 
-                let build_value = lockdown_client
-                    .get_value(Some("BuildVersion"), None)
-                    .await
-                    .map_err(|e| {
-                        error!("Failed to fetch BuildVersion for {}: {e:?}", d.udid);
-                        AppError::DeviceComsWithMessage(
-                            "Failed to fetch BuildVersion".into(),
-                            e.to_string(),
-                        )
-                    })?;
+                let build_value = lockdown_client.get_value(Some("BuildVersion"), None).await;
 
-                let build = build_value.as_string().ok_or_else(|| {
-                    error!("BuildVersion for {} was not a string", d.udid);
-                    AppError::DeviceComs("Build version was not a string".into())
-                })?;
+                let build = match build_value {
+                    Ok(value) => value.as_string().map(|s| s.to_string()),
+                    Err(e) => {
+                        error!("Failed to fetch BuildVersion for {}: {e:?}", d.udid);
+                        None
+                    }
+                };
 
                 Ok::<DeviceInfo, AppError>(DeviceInfo {
                     name: device_name.to_string(),
                     udid: d.udid.clone(),
                     connection_type,
                     version: version.to_string(),
-                    build: build.to_string(),
+                    build: build,
                     model: model.to_string(),
                 })
             }

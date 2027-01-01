@@ -90,18 +90,15 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
         AppError::DeviceComs("Product version was not a string".into())
     })?;
 
-    let build_value = lockdown_client
-        .get_value(Some("BuildVersion"), None)
-        .await
-        .map_err(|e| {
-            console::error_1(&format!("Failed to fetch BuildVersion: {e:?}").into());
-            AppError::DeviceComsWithMessage("Failed to fetch BuildVersion".into(), e.to_string())
-        })?;
+    let build_value = lockdown_client.get_value(Some("BuildVersion"), None).await;
 
-    let build = build_value.as_string().ok_or_else(|| {
-        console::error_1(&format!("BuildVersion was not a string").into());
-        AppError::DeviceComs("Build version was not a string".into())
-    })?;
+    let build = match build_value {
+        Ok(value) => value.as_string().map(|s| s.to_string()),
+        Err(e) => {
+            console::error_1(&format!("Failed to fetch BuildVersion: {e:?}").into());
+            None
+        }
+    };
 
     let udid_value = lockdown_client
         .get_value(Some("UniqueDeviceID"), None)
@@ -121,7 +118,7 @@ pub async fn get_devices() -> Result<JsValue, WasmError> {
         udid: udid.to_string(),
         connection_type: ConnectionType::WebUSB,
         version: version.to_string(),
-        build: build.to_string(),
+        build,
         model: model.to_string(),
     }];
 

@@ -47,7 +47,7 @@ function LangSelect() {
               <span
                 onClick={() =>
                   client.openUrl(
-                    "https://github.com/nab138/iloader-next?tab=readme-ov-file#translating",
+                    "https://github.com/nab138/iloader?tab=readme-ov-file#translating",
                   )
                 }
                 role="link"

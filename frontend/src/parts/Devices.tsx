@@ -443,6 +443,7 @@ function Devices({ wizardMode }: { wizardMode?: boolean }) {
               onClick={async () => {
                 toast.promise(
                   client.resetWirelessPairing().then(() => {
+                    refreshWirelesslyPairedDevices();
                     setWirelessPairingState("deciding");
                   }),
                   {
